@@ -1,0 +1,14 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+export async function GET(req: NextRequest) {
+  const to = req.nextUrl.searchParams.get('to');
+  if (to === 'logout') {
+    const res = NextResponse.redirect(new URL('/', req.url));
+    res.cookies.delete('uid');
+    res.cookies.delete('view');
+    return res;
+  }
+  const res = NextResponse.redirect(new URL('/app', req.url));
+  if (to === 'adventurer' || to === 'hero') res.cookies.set('view', to, { path: '/' });
+  return res;
+}

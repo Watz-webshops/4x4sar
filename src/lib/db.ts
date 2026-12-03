@@ -1,0 +1,22 @@
+import { mkdirSync } from 'node:fs';
+import { PGlite } from '@electric-sql/pglite';
+import { drizzle, type PgliteDatabase } from 'drizzle-orm/pglite';
+import * as schema from './schema';
+import { DDL } from './ddl';
+
+type Db = PgliteDatabase<typeof schema>;
+const g = globalThis as unknown as { __db?: Promise<Db> };
+
+/** Local embedded Postgres (PGlite). Zero config; data lives in .data/pglite. */
+async function init(): Promise<Db> {
+  const dir = process.env.PGLITE_DIR ?? '.data/pglite';
+  mkdirSync(dir, { recursive: true });
+  const client = new PGlite(dir);
+  await client.exec(DDL);
+  return drizzle(client, { schema });
+}
+
+export function getDb(): Promise<Db> {
+  return (g.__db ??= init());
+}
+export { schema };

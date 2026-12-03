@@ -1,0 +1,27 @@
+export const DDL = `
+CREATE TABLE IF NOT EXISTS users (
+  id text PRIMARY KEY, name text NOT NULL, email text NOT NULL, roles text NOT NULL,
+  language text NOT NULL DEFAULT 'nl', rating double precision NOT NULL DEFAULT 0,
+  created_at timestamp NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS vehicles (
+  id text PRIMARY KEY, user_id text NOT NULL, brand text NOT NULL, model text NOT NULL,
+  year integer, weight_kg integer);
+CREATE TABLE IF NOT EXISTS hero_profiles (
+  user_id text PRIMARY KEY, radius_km integer, availability text NOT NULL DEFAULT 'ONLINE',
+  experience text NOT NULL DEFAULT 'REGELMATIG', equipment text NOT NULL DEFAULT '',
+  home_lat double precision NOT NULL, home_lng double precision NOT NULL,
+  last_known_lat double precision, last_known_lng double precision);
+CREATE TABLE IF NOT EXISTS incidents (
+  id text PRIMARY KEY, owner_id text NOT NULL, vehicle_id text, status text NOT NULL DEFAULT 'OPEN',
+  vehicle_lat double precision NOT NULL, vehicle_lng double precision NOT NULL,
+  description text, urgency text, assigned_hero_id text, assigned_at timestamp, eta_minutes integer,
+  created_at timestamp NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS incident_photos (
+  id text PRIMARY KEY, incident_id text NOT NULL, file text NOT NULL);
+CREATE TABLE IF NOT EXISTS incident_events (
+  id text PRIMARY KEY, incident_id text NOT NULL, event_type text NOT NULL,
+  created_at timestamp NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS hero_responses (
+  id text PRIMARY KEY, incident_id text NOT NULL, hero_id text NOT NULL, status text NOT NULL,
+  score double precision NOT NULL, distance_km double precision NOT NULL, eta integer);
+`;
