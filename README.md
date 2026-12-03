@@ -28,6 +28,11 @@ Op de landingspagina kies je een demo-login:
 
 Meldingen zijn in demo-modus een polling-scherm plus een log in de serverconsole (`[notify] ...`).
 
+## Testen vanaf je telefoon (GitHub Codespaces)
+1. Open in je mobiele browser (desktop-weergave) github.com/codespaces en kies *New codespace*.
+2. Repo `Watz-webshops/4x4sar`, branch `claude/pensive-tesla-tln116`.
+3. De Codespace installeert en start de app zelf. Open daarna poort 3000 (tabblad *Ports*) en kies de demo-login.
+
 ## Scripts
 `npm test` (matching unit tests), `npm run typecheck`, `npm run lint`, `npm run db:seed`.
 Data staat in `.data/` (verwijder die map om opnieuw te beginnen).

@@ -1,0 +1,8 @@
+{
+  "name": "Recovery Heroes",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:22",
+  "postCreateCommand": "npm install && npm run setup",
+  "postAttachCommand": "npm run dev",
+  "forwardPorts": [3000],
+  "portsAttributes": { "3000": { "label": "Recovery Heroes", "onAutoForward": "openBrowser" } }
+}
