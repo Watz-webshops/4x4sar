@@ -1,8 +1,10 @@
-import { and, eq, ne } from 'drizzle-orm';
+import { and, eq, inArray, ne } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import AutoRefresh from '@/components/AutoRefresh';
 import { acceptIncident, advanceIncident, declineIncident } from '@/app/actions';
+import ReviewForm from '@/components/ReviewForm';
+import { toHeroIncidentView } from '@/lib/views';
 
 const NEXT_LABEL: Record<string, string> = {
   ASSIGNED: 'Ik ben onderweg', EN_ROUTE: 'Ik ben aangekomen', ARRIVED: 'Recovery gestart', RECOVERING: 'Recovery voltooid',
@@ -18,6 +20,10 @@ export default async function HeroPage() {
     .where(and(eq(R.heroId, s.user.id), eq(R.status, 'NOTIFIED')));
   const mineActive = await db.select().from(I)
     .where(and(eq(I.assignedHeroId, s.user.id), ne(I.status, 'RESOLVED'), ne(I.status, 'CLOSED')));
+
+  const history = (await db.select().from(I)
+    .where(and(eq(I.assignedHeroId, s.user.id), inArray(I.status, ['RESOLVED', 'CLOSED'])))).slice(0, 5);
+  const myReviews = await db.select().from(schema.reviews).where(eq(schema.reviews.reviewerId, s.user.id));
 
   async function photosOf(id: string) {
     return db.select().from(P).where(eq(P.incidentId, id));
@@ -35,11 +41,14 @@ export default async function HeroPage() {
 
       <h2 className="font-semibold">Mijn interventies</h2>
       {mineActive.length === 0 && <p className="text-slate-500">Geen actieve interventie.</p>}
-      {mineActive.map((i) => (
+      {await Promise.all(mineActive.map(async (i) => {
+        const view = toHeroIncidentView(i, null, s.user.id);
+        const loc = view.exactLocation;
+        return (
         <div key={i.id} className="space-y-2 rounded-lg border bg-white p-4">
-          <p><b>{i.status}</b></p>
-          <p className="text-sm">Exacte locatie: {i.vehicleLat.toFixed(5)}, {i.vehicleLng.toFixed(5)}{' '}
-            (<a className="underline" target="_blank" href={`https://www.openstreetmap.org/?mlat=${i.vehicleLat}&mlon=${i.vehicleLng}#map=16/${i.vehicleLat}/${i.vehicleLng}`}>kaart</a>)</p>
+          <p><b>{view.status}</b></p>
+          {loc && <p className="text-sm">Exacte locatie: {loc.lat.toFixed(5)}, {loc.lng.toFixed(5)}{' '}
+            (<a className="underline" target="_blank" href={`https://www.openstreetmap.org/?mlat=${loc.lat}&mlon=${loc.lng}#map=16/${loc.lat}/${loc.lng}`}>kaart</a>)</p>}
           {NEXT_LABEL[i.status] && (
             <form action={advanceIncident}>
               <input type="hidden" name="incidentId" value={i.id} />
@@ -47,7 +56,19 @@ export default async function HeroPage() {
             </form>
           )}
         </div>
-      ))}
+        );
+      }))}
+
+      <h2 className="font-semibold">Afgeronde interventies</h2>
+      {history.length === 0 && <p className="text-slate-500">Nog geen afgeronde interventies.</p>}
+      {history.map((i) => {
+        const mine = myReviews.find((r) => r.incidentId === i.id);
+        return mine ? (
+          <p key={i.id} className="rounded bg-green-50 p-2 text-sm">Interventie afgerond. Jouw beoordeling: {mine.rating}★</p>
+        ) : (
+          <ReviewForm key={i.id} incidentId={i.id} label="Hoe was de avonturier? Geef een beoordeling." />
+        );
+      })}
 
       <h2 className="font-semibold">Nieuwe oproepen</h2>
       {calls.length === 0 && <p className="text-slate-500">Geen oproepen in jouw gebied.</p>}

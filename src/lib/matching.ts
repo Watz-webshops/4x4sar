@@ -13,11 +13,14 @@ export interface HeroCandidate {
   experience: Experience;
   rating: number; // 0..5
   equipment: string[];
+  /** Max weight the hero can recover; null = unknown/no limit */
+  maxRecoveryWeightKg?: number | null;
 }
 
 export interface IncidentInput {
   lat: number;
   lng: number;
+  vehicleWeightKg?: number | null;
 }
 
 export const ALL_EQUIPMENT = [
@@ -46,6 +49,7 @@ export interface Match {
 /** Filter: ONLINE, within radius. Returns distance or null when excluded. */
 export function passesFilter(h: HeroCandidate, i: IncidentInput): number | null {
   if (h.availability !== 'ONLINE') return null;
+  if (h.maxRecoveryWeightKg && i.vehicleWeightKg && i.vehicleWeightKg > h.maxRecoveryWeightKg) return null;
   const d = haversineKm(h.lat, h.lng, i.lat, i.lng);
   if (h.radiusKm !== null && d > h.radiusKm) return null;
   return d;

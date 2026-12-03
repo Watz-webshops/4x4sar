@@ -7,7 +7,7 @@ import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import { matchHeroes, type HeroCandidate } from '@/lib/matching';
 
-const { incidents, incidentPhotos, incidentEvents, heroResponses, heroProfiles, users } = schema;
+const { incidents, incidentPhotos, incidentEvents, heroResponses, heroProfiles, users, vehicles } = schema;
 
 async function logEvent(incidentId: string, eventType: string) {
   const db = await getDb();
@@ -60,9 +60,16 @@ export async function createIncident(formData: FormData) {
       experience: r.experience as HeroCandidate['experience'],
       rating: u?.rating ?? 0,
       equipment: r.equipment ? r.equipment.split(',') : [],
+      maxRecoveryWeightKg: r.maxRecoveryWeightKg,
     });
   }
-  const matches = matchHeroes(heroes, { lat, lng });
+  let vehicleWeightKg: number | null = null;
+  const vid = (formData.get('vehicleId') as string) || null;
+  if (vid) {
+    const [v] = await db.select().from(vehicles).where(eq(vehicles.id, vid));
+    vehicleWeightKg = v?.weightKg ?? null;
+  }
+  const matches = matchHeroes(heroes, { lat, lng, vehicleWeightKg });
   for (const m of matches) {
     await db.insert(heroResponses).values({
       id: randomUUID(), incidentId: id, heroId: m.heroId, status: 'NOTIFIED', score: m.score, distanceKm: m.distanceKm,

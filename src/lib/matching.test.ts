@@ -23,6 +23,12 @@ describe('matching', () => {
     expect(matchHeroes([{ ...far, radiusKm: 25 }], incident)).toHaveLength(0);
     expect(matchHeroes([{ ...far, radiusKm: null }], incident)).toHaveLength(1);
   });
+  it('excludes heroes whose recovery capacity is too low', () => {
+    const light = { ...base, maxRecoveryWeightKg: 2000 };
+    expect(matchHeroes([light], { ...incident, vehicleWeightKg: 2500 })).toHaveLength(0);
+    expect(matchHeroes([light], { ...incident, vehicleWeightKg: 1800 })).toHaveLength(1);
+    expect(matchHeroes([light], incident)).toHaveLength(1);
+  });
   it('scores with 40/30/20/10 weights', () => {
     const perfect: HeroCandidate = {
       ...base,

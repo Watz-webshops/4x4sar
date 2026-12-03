@@ -28,6 +28,15 @@ Op de landingspagina kies je een demo-login:
 
 Meldingen zijn in demo-modus een polling-scherm plus een log in de serverconsole (`[notify] ...`).
 
+## Nieuw in mijlpaal 2
+- **Profiel** (`/app/profile`): naam, bijnaam, rollen, voertuigen toevoegen/verwijderen, Hero-profiel (beschikbaarheid, werkgebied, ervaring, max. gewicht, uitrusting, thuislocatie).
+- **Publieke incidentpagina** (`/incident/{id}`, zonder login): status, voertuigtype, geanonimiseerde kaart, foto's, tijdlijn, deelknoppen (Facebook, WhatsApp, Messenger, Telegram, kopieer link) en Open Graph. Toont nooit telefoon, e-mail, nummerplaat of exacte GPS (afgedwongen in `src/lib/views.ts`, getest).
+- **Reviews** na een afgeronde interventie, in beide richtingen.
+- **Ranglijsten** (`/app/leaderboard`): Super Heroes en Unlucky Adventurers, altijd of deze maand; opt-out in je profiel.
+- Matching houdt nu ook rekening met het max. recovery-gewicht van de Hero.
+
+Bestaande lokale data blijft werken. Wil je opnieuw beginnen, verwijder dan de map `.data/` en voer `npm run setup` uit.
+
 ## Testen vanaf je telefoon (GitHub Codespaces)
 1. Open in je mobiele browser (desktop-weergave) github.com/codespaces en kies *New codespace*.
 2. Repo `Watz-webshops/4x4sar`, branch `claude/pensive-tesla-tln116`.

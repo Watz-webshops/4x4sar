@@ -1,10 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
-import { getSession } from '@/lib/session';
 
 export async function GET(_: Request, { params }: { params: Promise<{ name: string }> }) {
-  if (!(await getSession())) return new NextResponse('Niet ingelogd', { status: 401 });
+  // Photos are public (shown on /incident/{id}); names are random UUIDs.
   const { name } = await params;
   if (!/^[a-zA-Z0-9-]+\.jpg$/.test(name)) return new NextResponse('Ongeldig', { status: 400 });
   try {

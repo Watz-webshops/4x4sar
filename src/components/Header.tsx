@@ -2,8 +2,12 @@ import type { Session } from '@/lib/session';
 
 export default function Header({ s }: { s: Session }) {
   return (
-    <header className="flex items-center justify-between gap-2 border-b bg-white px-4 py-3 text-sm">
-      <a href="/app" className="font-bold">Recovery Heroes</a>
+    <header className="flex flex-wrap items-center justify-between gap-2 border-b bg-white px-4 py-3 text-sm">
+      <nav className="flex items-center gap-3">
+        <a href="/app" className="font-bold">Recovery Heroes</a>
+        <a href="/app/profile" className="underline">Profiel</a>
+        <a href="/app/leaderboard" className="underline">Ranglijst</a>
+      </nav>
       <div className="flex items-center gap-2">
         <span>{s.user.name} ({s.view === 'hero' ? 'Hero' : 'Avonturier'})</span>
         {s.roles.length > 1 && (

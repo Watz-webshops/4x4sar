@@ -11,3 +11,16 @@ export function haversineKm(aLat: number, aLng: number, bLat: number, bLng: numb
 
 /** Test location used when GPS is unavailable (Brussels). */
 export const TEST_LOCATION = { lat: 50.8503, lng: 4.3517 };
+
+/**
+ * Snap a coordinate to the centre of a grid cell of roughly `radiusM` metres,
+ * so the public page never reveals the exact position.
+ */
+export function anonymizeLocation(lat: number, lng: number, radiusM: number) {
+  const latStep = radiusM / 111_320;
+  const lngStep = radiusM / (111_320 * Math.max(0.01, Math.cos((lat * Math.PI) / 180)));
+  return {
+    lat: (Math.floor(lat / latStep) + 0.5) * latStep,
+    lng: (Math.floor(lng / lngStep) + 0.5) * lngStep,
+  };
+}

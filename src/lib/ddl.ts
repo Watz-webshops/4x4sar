@@ -24,4 +24,15 @@ CREATE TABLE IF NOT EXISTS incident_events (
 CREATE TABLE IF NOT EXISTS hero_responses (
   id text PRIMARY KEY, incident_id text NOT NULL, hero_id text NOT NULL, status text NOT NULL,
   score double precision NOT NULL, distance_km double precision NOT NULL, eta integer);
+CREATE TABLE IF NOT EXISTS reviews (
+  id text PRIMARY KEY, incident_id text NOT NULL, reviewer_id text NOT NULL, target_id text NOT NULL,
+  rating integer NOT NULL, comment text, created_at timestamp NOT NULL DEFAULT now(),
+  UNIQUE (incident_id, reviewer_id));
+ALTER TABLE users ADD COLUMN IF NOT EXISTS nickname text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS phone text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS show_in_leaderboard boolean NOT NULL DEFAULT true;
+ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS plate text;
+ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS deleted_at timestamp;
+ALTER TABLE hero_profiles ADD COLUMN IF NOT EXISTS max_recovery_weight_kg integer;
+ALTER TABLE incidents ADD COLUMN IF NOT EXISTS visibility_radius_m integer NOT NULL DEFAULT 500;
 `;

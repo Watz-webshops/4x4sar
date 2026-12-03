@@ -4,6 +4,8 @@ import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import AutoRefresh from '@/components/AutoRefresh';
 import { closeIncident } from '@/app/actions';
+import ShareButtons from '@/components/ShareButtons';
+import ReviewForm from '@/components/ReviewForm';
 
 export default async function IncidentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -18,6 +20,9 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
   let hero: typeof schema.users.$inferSelect | undefined;
   if (inc.assignedHeroId) [hero] = await db.select().from(schema.users).where(eq(schema.users.id, inc.assignedHeroId));
   const open = inc.status !== 'CLOSED';
+  const [myReview] = await db.select().from(schema.reviews).where(eq(schema.reviews.incidentId, id))
+    .then((rs) => rs.filter((r) => r.reviewerId === s.user.id));
+  const done = ['RESOLVED', 'CLOSED'].includes(inc.status);
   return (
     <div className="space-y-4">
       {open && <AutoRefresh seconds={3} />}
@@ -42,6 +47,16 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
           <li key={e.id}>{e.createdAt.toLocaleTimeString('nl-BE')} — {e.eventType}</li>
         ))}
       </ol>
+      {!done && (
+        <section className="space-y-2">
+          <h2 className="font-semibold">Deel je oproep voor extra hulp</h2>
+          <ShareButtons path={`/incident/${inc.id}`} text="Recovery nodig. Bekijk details:" />
+          <a href={`/incident/${inc.id}`} className="text-sm underline">Bekijk de publieke pagina</a>
+        </section>
+      )}
+      {done && hero && (myReview
+        ? <p className="rounded bg-green-50 p-2 text-sm">Je gaf {hero.name} {myReview.rating}★. Bedankt!</p>
+        : <ReviewForm incidentId={inc.id} label={`Hoe was de hulp van ${hero.name}?`} />)}
       {inc.status === 'RESOLVED' && (
         <form action={closeIncident}>
           <input type="hidden" name="incidentId" value={inc.id} />
