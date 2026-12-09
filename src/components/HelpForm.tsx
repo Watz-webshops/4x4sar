@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { createIncident } from '@/app/actions';
+import { DISCLAIMER_TEXT } from '@/lib/consent';
 
 const TEST = { lat: 50.8503, lng: 4.3517 };
 
@@ -19,7 +20,8 @@ async function compress(file: File, max = 1600): Promise<File> {
   }
 }
 
-export default function HelpForm({ vehicles }: { vehicles: { id: string; label: string }[] }) {
+export default function HelpForm({ vehicles, needsDisclaimer }: { vehicles: { id: string; label: string }[]; needsDisclaimer: boolean }) {
+  const [accepted, setAccepted] = useState(!needsDisclaimer);
   const [loc, setLoc] = useState<{ lat: number; lng: number } | null>(null);
   const [locMsg, setLocMsg] = useState('');
   const [photo, setPhoto] = useState<File | null>(null);
@@ -49,7 +51,7 @@ export default function HelpForm({ vehicles }: { vehicles: { id: string; label: 
     await createIncident(fd);
   }
 
-  const ready = !!loc && !!photo && !busy;
+  const ready = !!loc && !!photo && !busy && accepted;
   return (
     <form action={action} className="space-y-5">
       <section className="rounded-lg border p-4 space-y-2">
@@ -80,6 +82,12 @@ export default function HelpForm({ vehicles }: { vehicles: { id: string; label: 
           <textarea name="description" placeholder="Beschrijving" className="w-full rounded border p-2" rows={3} />
         </div>
       </details>
+      {needsDisclaimer && (
+        <label className="flex gap-2 rounded-lg border bg-amber-50 p-3 text-sm">
+          <input type="checkbox" name="disclaimer" onChange={(e) => setAccepted(e.target.checked)} />
+          <span>{DISCLAIMER_TEXT}</span>
+        </label>
+      )}
       <button disabled={!ready} className="w-full rounded-lg bg-red-600 px-4 py-5 text-xl font-bold text-white disabled:opacity-40">
         {busy ? 'Versturen...' : 'VERSTUUR OPROEP'}
       </button>

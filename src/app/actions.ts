@@ -6,6 +6,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import { matchHeroes, type HeroCandidate } from '@/lib/matching';
+import { needsIncidentDisclaimer } from '@/lib/consent';
 
 const { incidents, incidentPhotos, incidentEvents, heroResponses, heroProfiles, users, vehicles } = schema;
 
@@ -17,6 +18,11 @@ async function logEvent(incidentId: string, eventType: string) {
 export async function createIncident(formData: FormData) {
   const s = await getSession();
   if (!s) redirect('/');
+  if (needsIncidentDisclaimer(s.user)) {
+    if (formData.get('disclaimer') !== 'on') throw new Error('Je moet de disclaimer accepteren');
+    const dbc = await getDb();
+    await dbc.update(users).set({ incidentDisclaimerAcceptedAt: new Date() }).where(eq(users.id, s.user.id));
+  }
   const lat = Number(formData.get('lat'));
   const lng = Number(formData.get('lng'));
   const photos = formData.getAll('photo').filter((f): f is File => f instanceof File && f.size > 0);

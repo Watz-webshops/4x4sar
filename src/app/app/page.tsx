@@ -1,11 +1,11 @@
 import { desc, eq } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 import { getDb, schema } from '@/lib/db';
-import { getSession } from '@/lib/session';
+import { requireSession } from '@/lib/session';
 import AutoRefresh from '@/components/AutoRefresh';
 
 export default async function Dashboard() {
-  const s = (await getSession())!;
+  const s = await requireSession();
   if (s.view === 'hero') redirect('/app/hero');
   const db = await getDb();
   const mine = await db.select().from(schema.incidents)

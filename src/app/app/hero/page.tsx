@@ -1,6 +1,6 @@
 import { and, eq, inArray, ne } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
-import { getSession } from '@/lib/session';
+import { requireSession } from '@/lib/session';
 import AutoRefresh from '@/components/AutoRefresh';
 import { acceptIncident, advanceIncident, declineIncident } from '@/app/actions';
 import ReviewForm from '@/components/ReviewForm';
@@ -11,7 +11,7 @@ const NEXT_LABEL: Record<string, string> = {
 };
 
 export default async function HeroPage() {
-  const s = (await getSession())!;
+  const s = await requireSession();
   const db = await getDb();
   const { incidents: I, heroResponses: R, incidentPhotos: P, vehicles: V, heroProfiles: H } = schema;
   const [profile] = await db.select().from(H).where(eq(H.userId, s.user.id));

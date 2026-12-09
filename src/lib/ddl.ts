@@ -35,4 +35,21 @@ ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS plate text;
 ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS deleted_at timestamp;
 ALTER TABLE hero_profiles ADD COLUMN IF NOT EXISTS max_recovery_weight_kg integer;
 ALTER TABLE incidents ADD COLUMN IF NOT EXISTS visibility_radius_m integer NOT NULL DEFAULT 500;
+CREATE TABLE IF NOT EXISTS accounts (
+  provider text NOT NULL, provider_account_id text NOT NULL, user_id text NOT NULL,
+  type text NOT NULL, PRIMARY KEY (provider, provider_account_id));
+CREATE TABLE IF NOT EXISTS verification_tokens (
+  identifier text NOT NULL, token text NOT NULL, expires timestamp NOT NULL, PRIMARY KEY (identifier, token));
+CREATE TABLE IF NOT EXISTS reports (
+  id text PRIMARY KEY, reporter_id text NOT NULL, target_type text NOT NULL, target_id text NOT NULL,
+  reason text NOT NULL, status text NOT NULL DEFAULT 'OPEN',
+  created_at timestamp NOT NULL DEFAULT now(), resolved_at timestamp);
+ALTER TABLE users ALTER COLUMN roles SET DEFAULT 'adventurer';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified timestamp;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS phone_verified boolean NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS phone_code text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS disclaimer_accepted_at timestamp;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS incident_disclaimer_accepted_at timestamp;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin boolean NOT NULL DEFAULT false;
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_idx ON users (lower(email));
 `;

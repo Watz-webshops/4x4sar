@@ -11,10 +11,11 @@ export async function GET(req: NextRequest) {
     hero: { uid: DEMO.hero, view: 'hero' },
     both: { uid: DEMO.both, view: 'adventurer' },
     farhero: { uid: DEMO.farHero, view: 'hero' },
+    admin: { uid: DEMO.admin, view: 'adventurer' },
   };
   const pick = map[as];
   if (!pick) return new NextResponse('Onbekend', { status: 400 });
-  const res = NextResponse.redirect(new URL('/app', req.url));
+  const res = NextResponse.redirect(new URL(as === 'admin' ? '/admin/reports' : '/app', req.url));
   res.cookies.set('uid', pick.uid, { path: '/', httpOnly: true, sameSite: 'lax' });
   res.cookies.set('view', pick.view, { path: '/', sameSite: 'lax' });
   return res;

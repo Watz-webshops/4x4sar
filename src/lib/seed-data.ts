@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { getDb, schema } from './db';
 
 export const DEMO = {
@@ -6,6 +6,7 @@ export const DEMO = {
   hero: 'demo-hero',
   both: 'demo-both',
   farHero: 'demo-hero-far',
+  admin: 'demo-admin',
 };
 
 /** Idempotent: safe to run on every demo-login and on existing databases. */
@@ -20,7 +21,13 @@ export async function seed() {
     { id: DEMO.hero, name: 'Hugo Hero', nickname: 'Hugo', email: 'hugo@demo.test', phone: '+32 400 00 00 02', roles: 'hero', rating: 4.6 },
     { id: DEMO.both, name: 'Bea Beide', nickname: 'Bea', email: 'bea@demo.test', phone: '+32 400 00 00 03', roles: 'adventurer,hero', rating: 4.2 },
     { id: DEMO.farHero, name: 'Felix Ver-weg', nickname: 'Felix', email: 'felix@demo.test', phone: '+32 400 00 00 04', roles: 'hero', rating: 4.9 },
+    { id: DEMO.admin, name: 'Mo Moderator', nickname: 'Mo', email: 'mo@demo.test', roles: 'adventurer', isAdmin: true },
   ]).onConflictDoNothing();
+  // Demo users count as registered and verified; admin flag stays on the demo admin.
+  const now = new Date();
+  await db.update(users).set({ disclaimerAcceptedAt: now, emailVerified: now })
+    .where(inArray(users.id, Object.values(DEMO)));
+  await db.update(users).set({ isAdmin: true }).where(eq(users.id, DEMO.admin));
   await db.insert(vehicles).values([
     { id: 'v-ann', userId: DEMO.adventurer, brand: 'Toyota', model: 'Land Cruiser 80', year: 1995, weightKg: 2300, plate: '1-ABC-123' },
     { id: 'v-bea', userId: DEMO.both, brand: 'Land Rover', model: 'Defender 110', year: 2008, weightKg: 2100, plate: '1-XYZ-789' },

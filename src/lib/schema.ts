@@ -5,7 +5,13 @@ export const users = pgTable('users', {
   name: text('name').notNull(),
   email: text('email').notNull(),
   /** comma separated: adventurer,hero */
-  roles: text('roles').notNull(),
+  roles: text('roles').notNull().default('adventurer'),
+  emailVerified: timestamp('email_verified'),
+  phoneVerified: boolean('phone_verified').notNull().default(false),
+  phoneCode: text('phone_code'),
+  disclaimerAcceptedAt: timestamp('disclaimer_accepted_at'),
+  incidentDisclaimerAcceptedAt: timestamp('incident_disclaimer_accepted_at'),
+  isAdmin: boolean('is_admin').notNull().default(false),
   nickname: text('nickname'),
   phone: text('phone'),
   showInLeaderboard: boolean('show_in_leaderboard').notNull().default(true),
@@ -85,4 +91,28 @@ export const reviews = pgTable('reviews', {
   rating: integer('rating').notNull(),
   comment: text('comment'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
+});
+
+export const accounts = pgTable('accounts', {
+  provider: text('provider').notNull(),
+  providerAccountId: text('provider_account_id').notNull(),
+  userId: text('user_id').notNull(),
+  type: text('type').notNull(),
+});
+
+export const verificationTokens = pgTable('verification_tokens', {
+  identifier: text('identifier').notNull(),
+  token: text('token').notNull(),
+  expires: timestamp('expires').notNull(),
+});
+
+export const reports = pgTable('reports', {
+  id: text('id').primaryKey(),
+  reporterId: text('reporter_id').notNull(),
+  targetType: text('target_type').notNull(), // USER | INCIDENT | PHOTO
+  targetId: text('target_id').notNull(),
+  reason: text('reason').notNull(),
+  status: text('status').notNull().default('OPEN'), // OPEN | IN_REVIEW | RESOLVED | DISMISSED
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  resolvedAt: timestamp('resolved_at'),
 });

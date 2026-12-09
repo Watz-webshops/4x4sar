@@ -37,6 +37,14 @@ Meldingen zijn in demo-modus een polling-scherm plus een log in de serverconsole
 
 Bestaande lokale data blijft werken. Wil je opnieuw beginnen, verwijder dan de map `.data/` en voer `npm run setup` uit.
 
+## Nieuw in mijlpaal 3
+- **Echte accounts naast de demo-login**: inloggen of registreren met je e-mailadres (magic link). In testmodus (`DEV_SHOW_MAGIC_LINK=true`) verschijnt de link op het scherm en in de serverconsole (`[mail] ...`); met `RESEND_API_KEY` wordt echt gemaild. Google en Apple verschijnen automatisch zodra `AUTH_GOOGLE_*` / `AUTH_APPLE_*` in `.env` staan.
+- **Welkomstscherm** voor nieuwe gebruikers: naam, telefoon, taal, rol (Avonturier / Hero / Beide) en de verplichte disclaimer. De disclaimer moet je opnieuw aanvinken bij je eerste oproep.
+- **Verificatie** op het profiel: e-mail (via de magic link) en telefoon (testcode op het scherm).
+- **Melden** van incident, foto en gebruiker (`/app/report`) en een **moderatiepagina** `/admin/reports` voor admins. Demo-login "Moderator (Mo)".
+
+Gebruik na een `git pull` eenmalig `npm run setup`: dat voegt `AUTH_SECRET` toe aan je bestaande `.env`.
+
 ## Testen vanaf je telefoon (GitHub Codespaces)
 1. Open in je mobiele browser (desktop-weergave) github.com/codespaces en kies *New codespace*.
 2. Repo `Watz-webshops/4x4sar`, branch `claude/pensive-tesla-tln116`.

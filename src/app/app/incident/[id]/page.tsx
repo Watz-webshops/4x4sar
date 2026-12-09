@@ -1,7 +1,7 @@
 import { asc, eq } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
 import { getDb, schema } from '@/lib/db';
-import { getSession } from '@/lib/session';
+import { requireSession } from '@/lib/session';
 import AutoRefresh from '@/components/AutoRefresh';
 import { closeIncident } from '@/app/actions';
 import ShareButtons from '@/components/ShareButtons';
@@ -9,7 +9,7 @@ import ReviewForm from '@/components/ReviewForm';
 
 export default async function IncidentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const s = (await getSession())!;
+  const s = await requireSession();
   const db = await getDb();
   const [inc] = await db.select().from(schema.incidents).where(eq(schema.incidents.id, id));
   if (!inc || inc.ownerId !== s.user.id) notFound();
@@ -33,7 +33,8 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
         <p className="text-sm">{responses.length} Hero(es) genotificeerd</p>
         {hero && (
           <p className="mt-2 rounded bg-emerald-50 p-2">
-            <b>{hero.name}</b> komt helpen{inc.etaMinutes ? ` — ETA ${inc.etaMinutes} min` : ''}.
+            <b>{hero.name}</b> komt helpen{inc.etaMinutes ? ` — ETA ${inc.etaMinutes} min` : ''}.{' '}
+            <a className="text-xs underline" href={`/app/report?type=USER&id=${hero.id}`}>Meld Hero</a>
           </p>
         )}
         {!hero && open && <p className="mt-2 text-sm text-slate-600">Wachten op een Hero...</p>}

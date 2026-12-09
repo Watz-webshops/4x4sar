@@ -1,13 +1,14 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
-import { getSession } from '@/lib/session';
+import { requireSession } from '@/lib/session';
 import { addVehicle, deleteVehicle, saveHeroProfile, saveProfile } from '@/app/profile-actions';
+import { sendPhoneCode, verifyPhoneCode } from '@/app/auth-actions';
 import { AVAILABILITY_LABELS, EQUIPMENT_LABELS, EXPERIENCE_LABELS, RADIUS_OPTIONS } from '@/lib/labels';
 import HomeLocation from '@/components/HomeLocation';
 
-export default async function Profile({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
-  const { saved } = await searchParams;
-  const s = (await getSession())!;
+export default async function Profile({ searchParams }: { searchParams: Promise<{ saved?: string; code?: string }> }) {
+  const { saved, code } = await searchParams;
+  const s = await requireSession();
   const db = await getDb();
   const vs = await db.select().from(schema.vehicles)
     .where(and(eq(schema.vehicles.userId, s.user.id), isNull(schema.vehicles.deletedAt)));
@@ -32,6 +33,27 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
         <label className="flex gap-2"><input type="checkbox" name="showInLeaderboard" defaultChecked={u.showInLeaderboard} /> Toon mij in ranglijsten</label>
         <button className="w-full rounded bg-slate-800 p-3 text-white">Opslaan</button>
       </form>
+
+      <section className="space-y-2 rounded-lg border bg-white p-4">
+        <h2 className="font-bold">Verificatie</h2>
+        <p className="text-sm">E-mail: {u.emailVerified ? 'geverifieerd ✓' : 'niet geverifieerd'}</p>
+        <p className="text-sm">Telefoon: {!u.phone ? 'geen nummer ingevuld' : u.phoneVerified ? 'geverifieerd ✓' : 'niet geverifieerd'}</p>
+        {u.phone && !u.phoneVerified && (
+          <div className="space-y-2">
+            <form action={sendPhoneCode}><button className="rounded border px-3 py-2 text-sm">Stuur verificatiecode</button></form>
+            {code === 'sent' && (
+              <form action={verifyPhoneCode} className="flex gap-2">
+                <input name="code" placeholder="6-cijferige code" className="flex-1 rounded border p-2" />
+                <button className="rounded bg-slate-800 px-3 text-white">Bevestig</button>
+              </form>
+            )}
+            {code === 'sent' && process.env.DEV_SHOW_MAGIC_LINK === 'true' && process.env.NODE_ENV !== 'production' && u.phoneCode && (
+              <p className="rounded bg-amber-50 p-2 text-xs">Testmodus: code {u.phoneCode}</p>
+            )}
+            {code === 'wrong' && <p className="text-sm text-red-700">Onjuiste code.</p>}
+          </div>
+        )}
+      </section>
 
       <section className="space-y-2 rounded-lg border bg-white p-4">
         <h2 className="font-bold">Mijn voertuigen</h2>

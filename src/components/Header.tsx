@@ -7,6 +7,7 @@ export default function Header({ s }: { s: Session }) {
         <a href="/app" className="font-bold">Recovery Heroes</a>
         <a href="/app/profile" className="underline">Profiel</a>
         <a href="/app/leaderboard" className="underline">Ranglijst</a>
+        {s.user.isAdmin && <a href="/admin/reports" className="underline">Moderatie</a>}
       </nav>
       <div className="flex items-center gap-2">
         <span>{s.user.name} ({s.view === 'hero' ? 'Hero' : 'Avonturier'})</span>

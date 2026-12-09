@@ -1,0 +1,62 @@
+'use server';
+import { redirect } from 'next/navigation';
+import { eq } from 'drizzle-orm';
+import { signIn } from '@/auth';
+import { getDb, schema } from '@/lib/db';
+import { getSession } from '@/lib/session';
+import { revalidatePath } from 'next/cache';
+
+export async function requestMagicLink(formData: FormData) {
+  const email = String(formData.get('email') || '').trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) redirect('/?error=email');
+  await signIn('email', { email, redirect: false, redirectTo: '/app' });
+  redirect(`/login/check?email=${encodeURIComponent(email)}`);
+}
+
+export async function oauthLogin(formData: FormData) {
+  await signIn(String(formData.get('provider')), { redirectTo: '/app' });
+}
+
+export async function completeRegistration(formData: FormData) {
+  const s = await getSession();
+  if (!s) redirect('/');
+  if (formData.get('disclaimer') !== 'on') redirect('/welcome?error=disclaimer');
+  const roles = (['adventurer', 'hero'] as const).filter((r) => formData.get(`role_${r}`) === 'on');
+  if (roles.length === 0) roles.push('adventurer');
+  const db = await getDb();
+  const { users, heroProfiles } = schema;
+  await db.update(users).set({
+    name: String(formData.get('name') || s.user.name).slice(0, 80),
+    phone: String(formData.get('phone') || '').slice(0, 30) || null,
+    language: ['nl', 'fr', 'en', 'de'].includes(String(formData.get('language'))) ? String(formData.get('language')) : 'nl',
+    roles: roles.join(','),
+    disclaimerAcceptedAt: new Date(),
+  }).where(eq(users.id, s.user.id));
+  if (roles.includes('hero')) {
+    await db.insert(heroProfiles).values({ userId: s.user.id, homeLat: 50.8503, homeLng: 4.3517 }).onConflictDoNothing();
+  }
+  revalidatePath('/app', 'layout');
+  redirect(roles.includes('hero') ? '/app/profile?saved=1' : '/app');
+}
+
+/** Phone verification stub: the code is logged (and shown on the profile page when DEV_SHOW_MAGIC_LINK=true). */
+export async function sendPhoneCode() {
+  const s = await getSession();
+  if (!s || !s.user.phone) redirect('/app/profile');
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const db = await getDb();
+  await db.update(schema.users).set({ phoneCode: code }).where(eq(schema.users.id, s.user.id));
+  console.log(`[sms] code voor ${s.user.phone}: ${code}`);
+  redirect('/app/profile?code=sent');
+}
+
+export async function verifyPhoneCode(formData: FormData) {
+  const s = await getSession();
+  if (!s) redirect('/');
+  const db = await getDb();
+  if (s.user.phoneCode && String(formData.get('code')).trim() === s.user.phoneCode) {
+    await db.update(schema.users).set({ phoneVerified: true, phoneCode: null }).where(eq(schema.users.id, s.user.id));
+    redirect('/app/profile?saved=1');
+  }
+  redirect('/app/profile?code=wrong');
+}
