@@ -73,7 +73,7 @@ export default async function PublicIncident({ params }: { params: Promise<{ id:
       <p className="text-sm"><a className="underline" href={`/app/report?type=INCIDENT&id=${v.id}`}>Meld dit incident</a>
         {v.photos.length > 0 && <> · <a className="underline" href={`/app/report?type=PHOTO&id=${v.photos[0].split('/').pop()}`}>Meld een foto</a></>}</p>
       <h2 className="font-semibold">Deel deze oproep</h2>
-      <ShareButtons path={`/incident/${v.id}`} text={`Recovery nodig${v.vehicleType ? `: ${v.vehicleType}` : ''}. Bekijk details:`} />
+      <ShareButtons incidentId={v.id} path={`/incident/${v.id}`} text={`Recovery nodig${v.vehicleType ? `: ${v.vehicleType}` : ''}. Bekijk details:`} />
     </main>
   );
 }

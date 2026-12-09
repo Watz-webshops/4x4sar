@@ -1,14 +1,28 @@
 'use server';
 import { redirect } from 'next/navigation';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { signIn } from '@/auth';
 import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import { revalidatePath } from 'next/cache';
+import { encryptPII } from '@/lib/crypto';
+import { audit } from '@/lib/audit';
+import { clientIp, consume } from '@/lib/ratelimit';
 
 export async function requestMagicLink(formData: FormData) {
   const email = String(formData.get('email') || '').trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) redirect('/?error=email');
+  // Existing accounts count as login (20/hour/IP), new addresses as registration (5/day/IP).
+  const ip = await clientIp();
+  const db = await getDb();
+  const [known] = await db.select({ id: schema.users.id }).from(schema.users).where(sql`lower(${schema.users.email}) = ${email}`);
+  const kind = known ? 'login' : 'register';
+  const rl = await consume(kind, ip);
+  if (!rl.ok) {
+    await audit('RATE_LIMITED', { detail: kind, ip });
+    redirect(`/?error=rate&retry=${Math.ceil(rl.retryAfterSec / 60)}`);
+  }
+  await audit('LOGIN_REQUESTED', { actorId: known?.id, detail: kind, ip });
   await signIn('email', { email, redirect: false, redirectTo: '/app' });
   redirect(`/login/check?email=${encodeURIComponent(email)}`);
 }
@@ -27,7 +41,7 @@ export async function completeRegistration(formData: FormData) {
   const { users, heroProfiles } = schema;
   await db.update(users).set({
     name: String(formData.get('name') || s.user.name).slice(0, 80),
-    phone: String(formData.get('phone') || '').slice(0, 30) || null,
+    phone: encryptPII(String(formData.get('phone') || '').slice(0, 30)),
     language: ['nl', 'fr', 'en', 'de'].includes(String(formData.get('language'))) ? String(formData.get('language')) : 'nl',
     roles: roles.join(','),
     disclaimerAcceptedAt: new Date(),
@@ -35,6 +49,7 @@ export async function completeRegistration(formData: FormData) {
   if (roles.includes('hero')) {
     await db.insert(heroProfiles).values({ userId: s.user.id, homeLat: 50.8503, homeLng: 4.3517 }).onConflictDoNothing();
   }
+  await audit('REGISTERED', { actorId: s.user.id, detail: roles.join(',') });
   revalidatePath('/app', 'layout');
   redirect(roles.includes('hero') ? '/app/profile?saved=1' : '/app');
 }

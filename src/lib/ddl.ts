@@ -63,4 +63,12 @@ ALTER TABLE hero_responses ADD COLUMN IF NOT EXISTS round integer NOT NULL DEFAU
 ALTER TABLE hero_responses ADD COLUMN IF NOT EXISTS notified_at timestamp;
 ALTER TABLE incidents ADD COLUMN IF NOT EXISTS escalation_step integer NOT NULL DEFAULT 0;
 ALTER TABLE incidents ADD COLUMN IF NOT EXISTS share_suggested_at timestamp;
+CREATE TABLE IF NOT EXISTS rate_events (
+  id text PRIMARY KEY, key text NOT NULL, created_at timestamp NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS rate_events_key_idx ON rate_events (key, created_at);
+CREATE TABLE IF NOT EXISTS audit_log (
+  id text PRIMARY KEY, actor_id text, action text NOT NULL, target_type text, target_id text,
+  detail text, ip text, created_at timestamp NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS audit_log_created_idx ON audit_log (created_at);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS deleted_at timestamp;
 `;

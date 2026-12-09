@@ -80,7 +80,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
       {!done && (
         <section className="space-y-2">
           <h2 className="font-semibold">Deel je oproep voor extra hulp</h2>
-          <ShareButtons path={`/incident/${inc.id}`} text="Recovery nodig. Bekijk details:" />
+          <ShareButtons incidentId={inc.id} path={`/incident/${inc.id}`} text="Recovery nodig. Bekijk details:" />
           <a href={`/incident/${inc.id}`} className="text-sm underline">Bekijk de publieke pagina</a>
         </section>
       )}

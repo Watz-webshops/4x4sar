@@ -10,6 +10,8 @@ import { logEvent } from '@/lib/events';
 import { processIncident } from '@/lib/escalate';
 import { splitRounds } from '@/lib/escalation';
 import { demoEnabled } from '@/lib/session';
+import { consume, clientIp } from '@/lib/ratelimit';
+import { audit } from '@/lib/audit';
 
 const { incidents, incidentPhotos, photoBlobs, heroResponses, heroProfiles, users, vehicles } = schema;
 
@@ -23,9 +25,16 @@ export async function createIncident(formData: FormData) {
   }
   const lat = Number(formData.get('lat'));
   const lng = Number(formData.get('lng'));
-  const photos = formData.getAll('photo').filter((f): f is File => f instanceof File && f.size > 0);
+  const photos = formData.getAll('photo').filter((f): f is File => f instanceof File && f.size > 0).slice(0, 5);
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) throw new Error('Locatie ontbreekt');
   if (photos.length < 1) throw new Error('Minstens 1 foto is verplicht');
+  // Rate limits: 10 incidents and 50 photos per day per user.
+  const rlIncident = await consume('incident', s.user.id);
+  const rlPhoto = rlIncident.ok ? await consume('photo', s.user.id, photos.length) : rlIncident;
+  if (!rlIncident.ok || !rlPhoto.ok) {
+    await audit('RATE_LIMITED', { actorId: s.user.id, detail: !rlIncident.ok ? 'incident' : 'photo', ip: await clientIp() });
+    redirect(`/app/help?error=rate`);
+  }
 
   const db = await getDb();
   const id = randomUUID();
@@ -39,6 +48,7 @@ export async function createIncident(formData: FormData) {
     urgency: (formData.get('urgency') as string) || null,
   });
   await logEvent(id, 'INCIDENT_CREATED');
+  await audit('INCIDENT_CREATED', { actorId: s.user.id, targetType: 'INCIDENT', targetId: id, ip: await clientIp() });
 
   for (const f of photos.slice(0, 5)) {
     const file = `${randomUUID()}.jpg`;
@@ -107,6 +117,7 @@ export async function acceptIncident(formData: FormData) {
       .where(and(eq(heroResponses.incidentId, incidentId), eq(heroResponses.heroId, s.user.id)));
     await db.update(heroProfiles).set({ availability: 'BUSY' }).where(eq(heroProfiles.userId, s.user.id));
     await logEvent(incidentId, 'HERO_ACCEPTED');
+    await audit('HERO_ACCEPTED', { actorId: s.user.id, targetType: 'INCIDENT', targetId: incidentId });
     await logEvent(incidentId, 'HERO_ASSIGNED');
   }
   redirect('/app/hero');

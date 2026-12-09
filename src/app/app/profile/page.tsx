@@ -3,11 +3,12 @@ import { getDb, schema } from '@/lib/db';
 import { requireSession } from '@/lib/session';
 import { addVehicle, deleteVehicle, saveHeroProfile, saveProfile } from '@/app/profile-actions';
 import { sendPhoneCode, verifyPhoneCode } from '@/app/auth-actions';
+import { deleteAccount } from '@/app/gdpr-actions';
 import { AVAILABILITY_LABELS, EQUIPMENT_LABELS, EXPERIENCE_LABELS, RADIUS_OPTIONS } from '@/lib/labels';
 import HomeLocation from '@/components/HomeLocation';
 
-export default async function Profile({ searchParams }: { searchParams: Promise<{ saved?: string; code?: string }> }) {
-  const { saved, code } = await searchParams;
+export default async function Profile({ searchParams }: { searchParams: Promise<{ saved?: string; code?: string; delete?: string }> }) {
+  const { saved, code, delete: del } = await searchParams;
   const s = await requireSession();
   const db = await getDb();
   const vs = await db.select().from(schema.vehicles)
@@ -106,6 +107,22 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
           <button className="w-full rounded bg-emerald-700 p-3 text-white">Hero-profiel opslaan</button>
         </form>
       )}
+
+      <section className="space-y-3 rounded-lg border border-red-200 bg-white p-4">
+        <h2 className="font-bold">Privacy en gegevens</h2>
+        <a href="/app/profile/export" className="block rounded border p-3 text-center">Download al mijn gegevens (JSON)</a>
+        <form action={deleteAccount} className="space-y-2">
+          <p className="text-sm text-slate-600">
+            Account verwijderen wist je naam, e-mail, telefoon, nummerplaten en foto&apos;s. Je oproepen blijven anoniem bewaard voor statistiek.
+            Typ <b>VERWIJDER</b> om te bevestigen.
+          </p>
+          {del === 'confirm' && <p className="text-sm text-red-700">Typ het woord VERWIJDER om te bevestigen.</p>}
+          {del === 'OPEN_INCIDENT' && <p className="text-sm text-red-700">Je hebt nog een lopende oproep. Sluit die eerst af.</p>}
+          {del === 'ACTIVE_INTERVENTION' && <p className="text-sm text-red-700">Je hebt nog een lopende interventie. Rond die eerst af.</p>}
+          <input name="confirm" placeholder="VERWIJDER" className="w-full rounded border p-2" />
+          <button className="w-full rounded bg-red-700 p-3 text-white">Account definitief verwijderen</button>
+        </form>
+      </section>
     </div>
   );
 }

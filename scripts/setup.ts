@@ -2,6 +2,7 @@ import { appendFileSync, copyFileSync, existsSync, readFileSync, writeFileSync }
 import { randomBytes } from 'node:crypto';
 import * as webpushModule from 'web-push';
 import { seed } from '../src/lib/seed-data';
+import { loadEnv } from './load-env';
 
 const webpush = (webpushModule as unknown as { default?: typeof webpushModule }).default ?? webpushModule;
 
@@ -23,6 +24,12 @@ if (!/^VAPID_PUBLIC_KEY=./m.test(env)) {
   appendFileSync('.env', `\nVAPID_PUBLIC_KEY=${keys.publicKey}\nVAPID_PRIVATE_KEY=${keys.privateKey}\nVAPID_SUBJECT=mailto:noreply@example.com\n`);
   console.log('VAPID-sleutels voor Web Push gegenereerd.');
 }
+if (!/^PII_KEY=[0-9a-f]{64}/m.test(env)) {
+  appendFileSync('.env', `\nPII_KEY=${randomBytes(32).toString('hex')}\n`);
+  console.log('PII_KEY gegenereerd (versleuteling van telefoon en nummerplaat). Bewaar deze sleutel goed: zonder kan je die gegevens niet meer lezen.');
+}
+// The new keys must be visible to the seed (it encrypts phone numbers and plates).
+loadEnv();
 seed().then((created) => {
   console.log(created ? 'Database + demo-gebruikers klaar.' : 'Database al klaar.');
   console.log('Start nu: npm run dev  ->  http://localhost:3000');

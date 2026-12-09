@@ -1,5 +1,6 @@
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import { getDb, schema } from './db';
+import { encryptExistingPII } from './gdpr';
 
 export const DEMO = {
   adventurer: 'demo-adventurer',
@@ -16,22 +17,31 @@ export async function seed() {
   const existing = await db.select().from(users).where(eq(users.id, DEMO.adventurer));
   const first = existing.length === 0;
 
-  await db.insert(users).values([
+  const demoUsers = [
     { id: DEMO.adventurer, name: 'Ann Avonturier', nickname: 'Ann', email: 'ann@demo.test', phone: '+32 400 00 00 01', roles: 'adventurer', rating: 4.5 },
     { id: DEMO.hero, name: 'Hugo Hero', nickname: 'Hugo', email: 'hugo@demo.test', phone: '+32 400 00 00 02', roles: 'hero', rating: 4.6 },
     { id: DEMO.both, name: 'Bea Beide', nickname: 'Bea', email: 'bea@demo.test', phone: '+32 400 00 00 03', roles: 'adventurer,hero', rating: 4.2 },
     { id: DEMO.farHero, name: 'Felix Ver-weg', nickname: 'Felix', email: 'felix@demo.test', phone: '+32 400 00 00 04', roles: 'hero', rating: 4.9 },
     { id: DEMO.admin, name: 'Mo Moderator', nickname: 'Mo', email: 'mo@demo.test', roles: 'adventurer', isAdmin: true },
-  ]).onConflictDoNothing();
+  ];
+  await db.insert(users).values(demoUsers).onConflictDoNothing();
+  // A demo user that deleted their account (to test GDPR deletion) is restored.
+  for (const u of demoUsers) {
+    await db.update(users).set({ ...u, deletedAt: null }).where(and(eq(users.id, u.id), isNotNull(users.deletedAt)));
+  }
   // Demo users count as registered and verified; admin flag stays on the demo admin.
   const now = new Date();
   await db.update(users).set({ disclaimerAcceptedAt: now, emailVerified: now })
     .where(inArray(users.id, Object.values(DEMO)));
   await db.update(users).set({ isAdmin: true }).where(eq(users.id, DEMO.admin));
-  await db.insert(vehicles).values([
+  const demoVehicles = [
     { id: 'v-ann', userId: DEMO.adventurer, brand: 'Toyota', model: 'Land Cruiser 80', year: 1995, weightKg: 2300, plate: '1-ABC-123' },
     { id: 'v-bea', userId: DEMO.both, brand: 'Land Rover', model: 'Defender 110', year: 2008, weightKg: 2100, plate: '1-XYZ-789' },
-  ]).onConflictDoNothing();
+  ];
+  await db.insert(vehicles).values(demoVehicles).onConflictDoNothing();
+  for (const v of demoVehicles) {
+    await db.update(vehicles).set({ plate: v.plate, deletedAt: null }).where(and(eq(vehicles.id, v.id), isNotNull(vehicles.deletedAt)));
+  }
   await db.insert(heroProfiles).values([
     { userId: DEMO.hero, radiusKm: 50, experience: 'GEVORDERD', homeLat: 50.88, homeLng: 4.4, maxRecoveryWeightKg: 3500,
       equipment: 'winch,snatch_strap,kinetic_rope,sand_tracks,first_aid' },
@@ -65,5 +75,6 @@ export async function seed() {
     { id: 'seed-r8', incidentId: 'seed-5', reviewerId: DEMO.hero, targetId: DEMO.both, rating: 5 },
     { id: 'seed-r9', incidentId: 'seed-6', reviewerId: DEMO.farHero, targetId: DEMO.both, rating: 4 },
   ]).onConflictDoNothing();
+  await encryptExistingPII();
   return first;
 }

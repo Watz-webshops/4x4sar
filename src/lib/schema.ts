@@ -18,6 +18,7 @@ export const users = pgTable('users', {
   disclaimerAcceptedAt: timestamp('disclaimer_accepted_at'),
   incidentDisclaimerAcceptedAt: timestamp('incident_disclaimer_accepted_at'),
   isAdmin: boolean('is_admin').notNull().default(false),
+  deletedAt: timestamp('deleted_at'),
   nickname: text('nickname'),
   phone: text('phone'),
   showInLeaderboard: boolean('show_in_leaderboard').notNull().default(true),
@@ -153,4 +154,21 @@ export const notifications = pgTable('notifications', {
 export const photoBlobs = pgTable('photo_blobs', {
   file: text('file').primaryKey(),
   data: bytea('data').notNull(),
+});
+
+export const rateEvents = pgTable('rate_events', {
+  id: text('id').primaryKey(),
+  key: text('key').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});
+
+export const auditLog = pgTable('audit_log', {
+  id: text('id').primaryKey(),
+  actorId: text('actor_id'),
+  action: text('action').notNull(),
+  targetType: text('target_type'),
+  targetId: text('target_id'),
+  detail: text('detail'),
+  ip: text('ip'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
 });

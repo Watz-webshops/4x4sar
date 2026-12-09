@@ -7,6 +7,7 @@ import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import { TEST_LOCATION } from '@/lib/geo';
 import { EQUIPMENT_LABELS } from '@/lib/labels';
+import { encryptPII } from '@/lib/crypto';
 
 const { users, vehicles, heroProfiles, reviews, incidents } = schema;
 const num = (v: FormDataEntryValue | null) => (v === null || v === '' ? null : Number(v));
@@ -20,7 +21,7 @@ export async function saveProfile(formData: FormData) {
   await db.update(users).set({
     name: String(formData.get('name') || s.user.name).slice(0, 80),
     nickname: String(formData.get('nickname') || '').slice(0, 40) || null,
-    phone: String(formData.get('phone') || '').slice(0, 30) || null,
+    phone: encryptPII(String(formData.get('phone') || '').slice(0, 30)),
     language: ['nl', 'fr', 'en', 'de'].includes(String(formData.get('language'))) ? String(formData.get('language')) : 'nl',
     showInLeaderboard: formData.get('showInLeaderboard') === 'on',
     roles: roles.join(','),
@@ -43,7 +44,7 @@ export async function addVehicle(formData: FormData) {
   await db.insert(vehicles).values({
     id: randomUUID(), userId: s.user.id, brand: brand.slice(0, 40), model: model.slice(0, 60),
     year: num(formData.get('year')), weightKg: num(formData.get('weightKg')),
-    plate: String(formData.get('plate') || '').slice(0, 20) || null,
+    plate: encryptPII(String(formData.get('plate') || '').slice(0, 20)),
   });
   redirect('/app/profile?saved=1');
 }

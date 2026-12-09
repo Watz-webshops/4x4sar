@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { eq } from 'drizzle-orm';
 import { auth } from '@/auth';
 import { getDb, schema } from './db';
+import { decryptPII } from './crypto';
 
 export type View = 'adventurer' | 'hero';
 export interface Session {
@@ -27,7 +28,8 @@ export async function getSession(): Promise<Session | null> {
   if (!uid) return null;
   const db = await getDb();
   const [user] = await db.select().from(schema.users).where(eq(schema.users.id, uid));
-  if (!user) return null;
+  if (!user || user.deletedAt) return null;
+  user.phone = decryptPII(user.phone);
   const roles = user.roles.split(',').filter(Boolean);
   const wanted = jar.get('view')?.value as View | undefined;
   const view: View = wanted && roles.includes(wanted) ? wanted : ((roles[0] as View) ?? 'adventurer');

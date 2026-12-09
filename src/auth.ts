@@ -3,6 +3,7 @@ import Google from 'next-auth/providers/google';
 import Apple from 'next-auth/providers/apple';
 import type { Provider } from 'next-auth/providers';
 import { DrizzleAdapter } from './lib/auth-adapter';
+import { audit } from './lib/audit';
 
 const g = globalThis as unknown as { __magicLinks?: Map<string, string> };
 /** Dev only: last magic link per e-mail, shown on /login/check when DEV_SHOW_MAGIC_LINK=true. */
@@ -59,6 +60,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: process.env.AUTH_SECRET ?? (process.env.NODE_ENV !== 'production' ? 'dev-only-secret-change-me' : undefined),
   trustHost: true,
   pages: { signIn: '/', verifyRequest: '/login/check' },
+  events: {
+    async signIn({ user }) { await audit('LOGIN', { actorId: user.id }); },
+  },
   callbacks: {
     session({ session, token }) {
       if (token.sub) session.user.id = token.sub;
