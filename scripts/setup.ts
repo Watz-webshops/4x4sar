@@ -1,6 +1,9 @@
 import { appendFileSync, copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
+import * as webpushModule from 'web-push';
 import { seed } from '../src/lib/seed-data';
+
+const webpush = (webpushModule as unknown as { default?: typeof webpushModule }).default ?? webpushModule;
 
 if (!existsSync('.env')) {
   copyFileSync('.env.example', '.env');
@@ -15,6 +18,11 @@ if (!/^AUTH_SECRET=(?!change-me)/m.test(env)) {
   console.log('AUTH_SECRET gegenereerd.');
 }
 if (!/^DEV_SHOW_MAGIC_LINK=/m.test(env)) appendFileSync('.env', '\nDEV_SHOW_MAGIC_LINK=true\n');
+if (!/^VAPID_PUBLIC_KEY=./m.test(env)) {
+  const keys = webpush.generateVAPIDKeys();
+  appendFileSync('.env', `\nVAPID_PUBLIC_KEY=${keys.publicKey}\nVAPID_PRIVATE_KEY=${keys.privateKey}\nVAPID_SUBJECT=mailto:noreply@example.com\n`);
+  console.log('VAPID-sleutels voor Web Push gegenereerd.');
+}
 seed().then((created) => {
   console.log(created ? 'Database + demo-gebruikers klaar.' : 'Database al klaar.');
   console.log('Start nu: npm run dev  ->  http://localhost:3000');

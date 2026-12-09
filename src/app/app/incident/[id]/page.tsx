@@ -3,13 +3,17 @@ import { notFound } from 'next/navigation';
 import { getDb, schema } from '@/lib/db';
 import { requireSession } from '@/lib/session';
 import AutoRefresh from '@/components/AutoRefresh';
-import { closeIncident } from '@/app/actions';
+import { closeIncident, demoFastForward } from '@/app/actions';
+import { processEscalations } from '@/lib/escalate';
+import { demoEnabled } from '@/lib/session';
+import { ESCALATION_STEPS } from '@/lib/escalation';
 import ShareButtons from '@/components/ShareButtons';
 import ReviewForm from '@/components/ReviewForm';
 
 export default async function IncidentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const s = await requireSession();
+  await processEscalations();
   const db = await getDb();
   const [inc] = await db.select().from(schema.incidents).where(eq(schema.incidents.id, id));
   if (!inc || inc.ownerId !== s.user.id) notFound();
@@ -23,6 +27,8 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
   const [myReview] = await db.select().from(schema.reviews).where(eq(schema.reviews.incidentId, id))
     .then((rs) => rs.filter((r) => r.reviewerId === s.user.id));
   const done = ['RESOLVED', 'CLOSED'].includes(inc.status);
+  const waiting = ['OPEN', 'MATCHING'].includes(inc.status);
+  const STEP_LABELS = ['Eerste Heroes gemeld', 'Tweede ronde gemeld (T+5)', 'E-mailfallback (T+10)', 'Delen voorgesteld (T+15)'];
   return (
     <div className="space-y-4">
       {open && <AutoRefresh seconds={3} />}
@@ -48,6 +54,29 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
           <li key={e.id}>{e.createdAt.toLocaleTimeString('nl-BE')} — {e.eventType}</li>
         ))}
       </ol>
+      {waiting && (
+        <section className="space-y-2 rounded-lg border bg-white p-4 text-sm">
+          <p className="font-semibold">Escalatie</p>
+          <ol className="space-y-1">
+            {ESCALATION_STEPS.map((st, i) => (
+              <li key={st.step} className={inc.escalationStep >= st.step ? 'text-emerald-700' : 'text-slate-400'}>
+                {inc.escalationStep >= st.step ? '✓' : '○'} {STEP_LABELS[i]}
+              </li>
+            ))}
+          </ol>
+          {demoEnabled() && inc.escalationStep < 4 && (
+            <form action={demoFastForward}>
+              <input type="hidden" name="incidentId" value={inc.id} />
+              <button className="rounded border px-3 py-2">⏩ Demo: ga naar de volgende stap</button>
+            </form>
+          )}
+        </section>
+      )}
+      {inc.shareSuggestedAt && waiting && (
+        <p className="rounded border border-amber-300 bg-amber-50 p-3 text-sm font-semibold">
+          Nog geen Hero onderweg. Deel je oproep voor extra hulp:
+        </p>
+      )}
       {!done && (
         <section className="space-y-2">
           <h2 className="font-semibold">Deel je oproep voor extra hulp</h2>

@@ -5,6 +5,8 @@ import AutoRefresh from '@/components/AutoRefresh';
 import { acceptIncident, advanceIncident, declineIncident } from '@/app/actions';
 import ReviewForm from '@/components/ReviewForm';
 import { toHeroIncidentView } from '@/lib/views';
+import { processEscalations } from '@/lib/escalate';
+import { desc } from 'drizzle-orm';
 
 const NEXT_LABEL: Record<string, string> = {
   ASSIGNED: 'Ik ben onderweg', EN_ROUTE: 'Ik ben aangekomen', ARRIVED: 'Recovery gestart', RECOVERING: 'Recovery voltooid',
@@ -12,6 +14,7 @@ const NEXT_LABEL: Record<string, string> = {
 
 export default async function HeroPage() {
   const s = await requireSession();
+  await processEscalations();
   const db = await getDb();
   const { incidents: I, heroResponses: R, incidentPhotos: P, vehicles: V, heroProfiles: H } = schema;
   const [profile] = await db.select().from(H).where(eq(H.userId, s.user.id));
@@ -24,6 +27,9 @@ export default async function HeroPage() {
   const history = (await db.select().from(I)
     .where(and(eq(I.assignedHeroId, s.user.id), inArray(I.status, ['RESOLVED', 'CLOSED'])))).slice(0, 5);
   const myReviews = await db.select().from(schema.reviews).where(eq(schema.reviews.reviewerId, s.user.id));
+
+  const log = await db.select().from(schema.notifications)
+    .where(eq(schema.notifications.userId, s.user.id)).orderBy(desc(schema.notifications.createdAt)).limit(6);
 
   async function photosOf(id: string) {
     return db.select().from(P).where(eq(P.incidentId, id));
@@ -103,6 +109,14 @@ export default async function HeroPage() {
           </div>
         );
       }))}
+
+      <h2 className="font-semibold">Meldingenlog</h2>
+      {log.length === 0 && <p className="text-sm text-slate-500">Nog geen meldingen.</p>}
+      <ul className="space-y-1 text-xs text-slate-600">
+        {log.map((n) => (
+          <li key={n.id}>{n.createdAt.toLocaleTimeString('nl-BE')} · <b>{n.channel}</b> {n.status}{n.detail ? ` (${n.detail})` : ''} — {n.title}</li>
+        ))}
+      </ul>
     </div>
   );
 }

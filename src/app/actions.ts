@@ -1,19 +1,17 @@
 'use server';
 import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
 import { redirect } from 'next/navigation';
 import { and, eq, isNull } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import { matchHeroes, type HeroCandidate } from '@/lib/matching';
 import { needsIncidentDisclaimer } from '@/lib/consent';
+import { logEvent } from '@/lib/events';
+import { processIncident } from '@/lib/escalate';
+import { splitRounds } from '@/lib/escalation';
+import { demoEnabled } from '@/lib/session';
 
-const { incidents, incidentPhotos, incidentEvents, heroResponses, heroProfiles, users, vehicles } = schema;
-
-async function logEvent(incidentId: string, eventType: string) {
-  const db = await getDb();
-  await db.insert(incidentEvents).values({ id: randomUUID(), incidentId, eventType });
-}
+const { incidents, incidentPhotos, photoBlobs, heroResponses, heroProfiles, users, vehicles } = schema;
 
 export async function createIncident(formData: FormData) {
   const s = await getSession();
@@ -42,10 +40,9 @@ export async function createIncident(formData: FormData) {
   });
   await logEvent(id, 'INCIDENT_CREATED');
 
-  await mkdir('.data/uploads', { recursive: true });
   for (const f of photos.slice(0, 5)) {
     const file = `${randomUUID()}.jpg`;
-    await writeFile(`.data/uploads/${file}`, Buffer.from(await f.arrayBuffer()));
+    await db.insert(photoBlobs).values({ file, data: Buffer.from(await f.arrayBuffer()) });
     await db.insert(incidentPhotos).values({ id: randomUUID(), incidentId: id, file });
     await logEvent(id, 'PHOTO_ADDED');
   }
@@ -76,15 +73,18 @@ export async function createIncident(formData: FormData) {
     vehicleWeightKg = v?.weightKg ?? null;
   }
   const matches = matchHeroes(heroes, { lat, lng, vehicleWeightKg });
-  for (const m of matches) {
-    await db.insert(heroResponses).values({
-      id: randomUUID(), incidentId: id, heroId: m.heroId, status: 'NOTIFIED', score: m.score, distanceKm: m.distanceKm,
-    });
-    await logEvent(id, 'HERO_NOTIFIED');
-    // Demo mode: "email log" instead of real notifications
-    console.log(`[notify] hero=${m.heroId} incident=${id} distance=${m.distanceKm}km score=${m.score}`);
+  // Queue every match; the escalation steps decide when each hero is actually notified.
+  const [round1, round2] = splitRounds(matches);
+  for (const [round, group] of [[1, round1], [2, round2]] as const) {
+    for (const m of group) {
+      await db.insert(heroResponses).values({
+        id: randomUUID(), incidentId: id, heroId: m.heroId, status: 'QUEUED', round, score: m.score, distanceKm: m.distanceKm,
+      });
+    }
   }
   await db.update(incidents).set({ status: matches.length ? 'MATCHING' : 'OPEN' }).where(eq(incidents.id, id));
+  const [created] = await db.select().from(incidents).where(eq(incidents.id, id));
+  await processIncident(created); // step 1 (T+0): notify the first round right away
   redirect(`/app/incident/${id}`);
 }
 
@@ -94,6 +94,9 @@ export async function acceptIncident(formData: FormData) {
   const incidentId = String(formData.get('incidentId'));
   const eta = Math.max(1, Math.min(600, Number(formData.get('eta')) || 30));
   const db = await getDb();
+  const [mine] = await db.select().from(heroResponses)
+    .where(and(eq(heroResponses.incidentId, incidentId), eq(heroResponses.heroId, s.user.id), eq(heroResponses.status, 'NOTIFIED')));
+  if (!mine) redirect('/app/hero');
   const won = await db
     .update(incidents)
     .set({ status: 'ASSIGNED', assignedHeroId: s.user.id, assignedAt: new Date(), etaMinutes: eta })
@@ -152,5 +155,22 @@ export async function closeIncident(formData: FormData) {
     .where(and(eq(incidents.id, incidentId), eq(incidents.ownerId, s.user.id), eq(incidents.status, 'RESOLVED')))
     .returning({ id: incidents.id });
   if (done.length) await logEvent(incidentId, 'INCIDENT_CLOSED');
+  redirect(`/app/incident/${incidentId}`);
+}
+
+/** Demo/test helper: jump to the next escalation step instead of waiting 5 minutes. */
+export async function demoFastForward(formData: FormData) {
+  const s = await getSession();
+  if (!s || !demoEnabled()) redirect('/');
+  const incidentId = String(formData.get('incidentId'));
+  const db = await getDb();
+  const [inc] = await db.select().from(incidents).where(and(eq(incidents.id, incidentId), eq(incidents.ownerId, s.user.id)));
+  if (inc && ['OPEN', 'MATCHING'].includes(inc.status) && inc.escalationStep < 4) {
+    const { ESCALATION_STEPS, escalationScale } = await import('@/lib/escalation');
+    const next = ESCALATION_STEPS.find((x) => x.step === inc.escalationStep + 1)!;
+    const target = new Date(Date.now() - next.atMinutes * escalationScale() * 60_000 - 1000);
+    await db.update(incidents).set({ createdAt: target }).where(eq(incidents.id, incidentId));
+    await processIncident({ ...inc, createdAt: target });
+  }
   redirect(`/app/incident/${incidentId}`);
 }

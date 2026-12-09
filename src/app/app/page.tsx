@@ -3,10 +3,12 @@ import { redirect } from 'next/navigation';
 import { getDb, schema } from '@/lib/db';
 import { requireSession } from '@/lib/session';
 import AutoRefresh from '@/components/AutoRefresh';
+import { processEscalations } from '@/lib/escalate';
 
 export default async function Dashboard() {
   const s = await requireSession();
   if (s.view === 'hero') redirect('/app/hero');
+  await processEscalations();
   const db = await getDb();
   const mine = await db.select().from(schema.incidents)
     .where(eq(schema.incidents.ownerId, s.user.id)).orderBy(desc(schema.incidents.createdAt));

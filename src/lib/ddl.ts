@@ -52,4 +52,15 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS disclaimer_accepted_at timestamp;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS incident_disclaimer_accepted_at timestamp;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin boolean NOT NULL DEFAULT false;
 CREATE UNIQUE INDEX IF NOT EXISTS users_email_idx ON users (lower(email));
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id text PRIMARY KEY, user_id text NOT NULL, endpoint text NOT NULL UNIQUE, p256dh text NOT NULL, auth text NOT NULL,
+  device_name text, last_seen_at timestamp NOT NULL DEFAULT now(), created_at timestamp NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS notifications (
+  id text PRIMARY KEY, user_id text NOT NULL, incident_id text, channel text NOT NULL, status text NOT NULL,
+  title text NOT NULL, body text, detail text, created_at timestamp NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS photo_blobs (file text PRIMARY KEY, data bytea NOT NULL);
+ALTER TABLE hero_responses ADD COLUMN IF NOT EXISTS round integer NOT NULL DEFAULT 1;
+ALTER TABLE hero_responses ADD COLUMN IF NOT EXISTS notified_at timestamp;
+ALTER TABLE incidents ADD COLUMN IF NOT EXISTS escalation_step integer NOT NULL DEFAULT 0;
+ALTER TABLE incidents ADD COLUMN IF NOT EXISTS share_suggested_at timestamp;
 `;

@@ -45,6 +45,22 @@ Bestaande lokale data blijft werken. Wil je opnieuw beginnen, verwijder dan de m
 
 Gebruik na een `git pull` eenmalig `npm run setup`: dat voegt `AUTH_SECRET` toe aan je bestaande `.env`.
 
+## Nieuw in mijlpaal 4
+- **Escalatie** van een oproep: T+0 de 3 beste Heroes (ronde 1), T+5 min de rest (ronde 2), T+10 min e-mailfallback voor wie nog niet reageerde, T+15 min wordt de avonturier gevraagd de oproep te delen (en WhatsApp als laatste redmiddel, achter `WHATSAPP_ENABLED`, voorlopig enkel logging). Na een acceptatie stopt de escalatie. Op de oproeppagina zie je de stappen; in demo-modus springt de knop **"Demo: ga naar de volgende stap"** meteen naar de volgende stap.
+- **Web Push**: zet in de header "Meldingen aanzetten". `npm run setup` genereert de VAPID-sleutels. Op iPhone werkt push alleen als je de app eerst toevoegt aan je beginscherm. Zonder toestel of sleutels valt het systeem terug op de andere kanalen; de **Meldingenlog** op het Hero-scherm toont per kanaal wat er gebeurde.
+- **E-mail** via Resend (`RESEND_API_KEY`), anders komt het bericht in de serverconsole.
+- **Foto's** staan nu in de database, zodat de app ook zonder schijf (Vercel) werkt.
+- **Echte Postgres** (Neon): zet `DATABASE_URL` en de app gebruikt die in plaats van de ingebouwde database. De tabellen worden automatisch aangemaakt.
+- `ESCALATION_SCALE=0.02` maakt 5 minuten 6 seconden (handig om de timers echt te zien). `/api/cron/escalate` (met `CRON_SECRET`) kan je elke minuut laten aanroepen door een scheduler; de stappen schuiven ook op zodra iemand een dashboard bekijkt.
+
+### Preview in de browser (Vercel + Neon)
+1. Maak een Neon-project en kopieer de connection string.
+2. Importeer de repo in Vercel (branch `claude/pensive-tesla-tln116`) en zet deze variabelen: `DATABASE_URL`, `AUTH_SECRET` (willekeurige lange string), `DEMO_MODE=true`, `DEV_SHOW_MAGIC_LINK=true`, `CRON_SECRET`, en voor push `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (de sleutels staan na `npm run setup` in je lokale `.env`).
+3. Deploy. Open daarna `/api/demo-login?as=adventurer` of de landingspagina. `DEV_SHOW_MAGIC_LINK` en de demo-login gelden alleen voor een testomgeving: zet ze uit zodra er echte gebruikers zijn.
+4. Laat een gratis scheduler (bv. cron-job.org) elke minuut `https://<jouw-app>/api/cron/escalate?secret=<CRON_SECRET>` aanroepen.
+
+Let op: `DEV_SHOW_MAGIC_LINK` wordt in een productiebuild genegeerd, dus voor inloggen via e-mail in zo'n omgeving heb je `RESEND_API_KEY` nodig. De demo-login blijft dan wel werken zolang `DEMO_MODE=true`.
+
 ## Testen vanaf je telefoon (GitHub Codespaces)
 1. Open in je mobiele browser (desktop-weergave) github.com/codespaces en kies *New codespace*.
 2. Repo `Watz-webshops/4x4sar`, branch `claude/pensive-tesla-tln116`.

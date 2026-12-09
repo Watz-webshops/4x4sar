@@ -5,7 +5,7 @@ import { toHeroIncidentView, toPublicIncidentView } from './views';
 const inc = {
   id: 'i1', ownerId: 'u-secret-owner', vehicleId: 'v1', status: 'ASSIGNED',
   vehicleLat: 50.851234, vehicleLng: 4.352345, description: 'GEHEIME BESCHRIJVING', urgency: 'HOOG',
-  assignedHeroId: 'hero1', assignedAt: new Date(), etaMinutes: 20, visibilityRadiusM: 500, createdAt: new Date(),
+  assignedHeroId: 'hero1', assignedAt: new Date(), etaMinutes: 20, visibilityRadiusM: 500, escalationStep: 0, shareSuggestedAt: null, createdAt: new Date(),
 };
 const veh = { id: 'v1', userId: 'u-secret-owner', brand: 'Toyota', model: 'Land Cruiser', year: 1995, weightKg: 2300, plate: '1-ABC-123', deletedAt: null };
 

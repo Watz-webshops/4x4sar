@@ -1,4 +1,6 @@
 import type { Session } from '@/lib/session';
+import PushToggle from './PushToggle';
+import { pushConfigured } from '@/lib/notify';
 
 export default function Header({ s }: { s: Session }) {
   return (
@@ -10,6 +12,7 @@ export default function Header({ s }: { s: Session }) {
         {s.user.isAdmin && <a href="/admin/reports" className="underline">Moderatie</a>}
       </nav>
       <div className="flex items-center gap-2">
+        {pushConfigured() && <PushToggle publicKey={process.env.VAPID_PUBLIC_KEY!} />}
         <span>{s.user.name} ({s.view === 'hero' ? 'Hero' : 'Avonturier'})</span>
         {s.roles.length > 1 && (
           <a href={`/api/switch?to=${s.view === 'hero' ? 'adventurer' : 'hero'}`} className="rounded border px-2 py-1">

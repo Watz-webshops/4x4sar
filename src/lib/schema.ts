@@ -1,4 +1,10 @@
-import { boolean, doublePrecision, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, customType, doublePrecision, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+
+const bytea = customType<{ data: Buffer; driverData: Uint8Array | Buffer }>({
+  dataType: () => 'bytea',
+  fromDriver: (v) => Buffer.from(v),
+  toDriver: (v) => v,
+});
 
 export const users = pgTable('users', {
   id: text('id').primaryKey(),
@@ -57,6 +63,8 @@ export const incidents = pgTable('incidents', {
   assignedAt: timestamp('assigned_at'),
   etaMinutes: integer('eta_minutes'),
   visibilityRadiusM: integer('visibility_radius_m').notNull().default(500),
+  escalationStep: integer('escalation_step').notNull().default(0),
+  shareSuggestedAt: timestamp('share_suggested_at'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 });
 
@@ -81,6 +89,8 @@ export const heroResponses = pgTable('hero_responses', {
   score: doublePrecision('score').notNull(),
   distanceKm: doublePrecision('distance_km').notNull(),
   eta: integer('eta'),
+  round: integer('round').notNull().default(1),
+  notifiedAt: timestamp('notified_at'),
 });
 
 export const reviews = pgTable('reviews', {
@@ -115,4 +125,32 @@ export const reports = pgTable('reports', {
   status: text('status').notNull().default('OPEN'), // OPEN | IN_REVIEW | RESOLVED | DISMISSED
   createdAt: timestamp('created_at').notNull().defaultNow(),
   resolvedAt: timestamp('resolved_at'),
+});
+
+export const pushSubscriptions = pgTable('push_subscriptions', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull(),
+  endpoint: text('endpoint').notNull().unique(),
+  p256dh: text('p256dh').notNull(),
+  auth: text('auth').notNull(),
+  deviceName: text('device_name'),
+  lastSeenAt: timestamp('last_seen_at').notNull().defaultNow(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});
+
+export const notifications = pgTable('notifications', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull(),
+  incidentId: text('incident_id'),
+  channel: text('channel').notNull(), // PUSH | EMAIL | WHATSAPP | INAPP
+  status: text('status').notNull(), // SENT | FAILED | SKIPPED
+  title: text('title').notNull(),
+  body: text('body'),
+  detail: text('detail'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});
+
+export const photoBlobs = pgTable('photo_blobs', {
+  file: text('file').primaryKey(),
+  data: bytea('data').notNull(),
 });
