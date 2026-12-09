@@ -1,0 +1,300 @@
+{
+  "common": {
+    "appName": "Recovery Heroes",
+    "tagline": "Van vastzitten naar hulp onderweg in enkele minuten.",
+    "back": "Terug",
+    "save": "Opslaan",
+    "language": "Taal",
+    "photoAlt": "Foto",
+    "unknownVehicle": "Voertuig onbekend"
+  },
+  "status": {
+    "OPEN": "Open",
+    "MATCHING": "Zoeken naar Heroes",
+    "HERO_INTERESTED": "Hero geïnteresseerd",
+    "ASSIGNED": "Toegewezen",
+    "EN_ROUTE": "Onderweg",
+    "ARRIVED": "Ter plaatse",
+    "RECOVERING": "Recovery bezig",
+    "RESOLVED": "Opgelost",
+    "CLOSED": "Gesloten"
+  },
+  "event": {
+    "INCIDENT_CREATED": "Oproep aangemaakt",
+    "PHOTO_ADDED": "Foto toegevoegd",
+    "MATCHING_STARTED": "Zoeken naar Heroes gestart",
+    "HERO_NOTIFIED": "Hero gemeld",
+    "HERO_ACCEPTED": "Hero heeft geaccepteerd",
+    "HERO_ASSIGNED": "Hero toegewezen",
+    "HERO_EN_ROUTE": "Hero onderweg",
+    "HERO_ARRIVED": "Hero ter plaatse",
+    "RECOVERY_STARTED": "Recovery gestart",
+    "RECOVERY_COMPLETED": "Recovery voltooid",
+    "INCIDENT_CLOSED": "Oproep gesloten",
+    "EMAIL_FALLBACK_SENT": "E-mailfallback verstuurd",
+    "SHARING_SUGGESTED": "Delen voorgesteld",
+    "SHARE_CLICKED": "Oproep gedeeld"
+  },
+  "equipment": {
+    "winch": "Lier",
+    "snatch_strap": "Sleeplint",
+    "kinetic_rope": "Kinetisch touw",
+    "sand_tracks": "Sand tracks",
+    "compressor": "Compressor",
+    "high_lift_jack": "High lift jack",
+    "first_aid": "EHBO-kit"
+  },
+  "experience": {
+    "BEGINNER": "Beginner",
+    "REGELMATIG": "Regelmatig",
+    "GEVORDERD": "Gevorderd",
+    "EXPERT": "Expert"
+  },
+  "availability": {
+    "ONLINE": "Online",
+    "BUSY": "Bezet",
+    "OFFLINE": "Offline"
+  },
+  "urgency": {
+    "label": "Urgentie",
+    "LAAG": "Laag",
+    "NORMAAL": "Normaal",
+    "HOOG": "Hoog"
+  },
+  "radius": {
+    "unlimited": "Onbeperkt",
+    "km": "{n} km"
+  },
+  "disclaimer": {
+    "text": "Recovery Heroes faciliteert uitsluitend contact tussen gebruikers. Alle interventies worden uitgevoerd onder eigen verantwoordelijkheid van de betrokken partijen."
+  },
+  "landing": {
+    "loginTitle": "Inloggen of registreren",
+    "emailPlaceholder": "jouw@email.be",
+    "sendLink": "Stuur me een inloglink",
+    "google": "Doorgaan met Google",
+    "apple": "Doorgaan met Apple",
+    "deleted": "Je account is verwijderd.",
+    "errorEmail": "Controleer je e-mailadres.",
+    "errorRate": "Te veel pogingen. Probeer opnieuw over {minutes} minuten.",
+    "demoTitle": "Demo-login",
+    "demoAdventurer": "Login als Avonturier (Ann)",
+    "demoHero": "Login als Hero (Hugo, in bereik)",
+    "demoBoth": "Login als Beide (Bea)",
+    "demoFar": "Hero buiten bereik (Felix)",
+    "demoAdmin": "Moderator (Mo)",
+    "demoTip": "Tip: open een tweede browserprofiel of incognito-venster om beide rollen tegelijk te testen."
+  },
+  "check": {
+    "title": "Check je mailbox",
+    "body": "We stuurden een inloglink naar {email}. De link is 15 minuten geldig.",
+    "devTitle": "Testmodus (DEV_SHOW_MAGIC_LINK)",
+    "devLink": "Klik hier om in te loggen"
+  },
+  "mail": {
+    "subject": "Inloggen bij Recovery Heroes",
+    "body": "Klik om in te loggen (15 minuten geldig):",
+    "button": "Inloggen"
+  },
+  "welcome": {
+    "title": "Welkom bij Recovery Heroes",
+    "intro": "Nog even je profiel afronden ({email}).",
+    "errorDisclaimer": "Je moet de disclaimer accepteren om verder te gaan.",
+    "name": "Naam",
+    "phone": "Telefoon (nooit publiek)",
+    "iAm": "Ik ben",
+    "roleAdventurer": "Avonturier (ik zoek hulp)",
+    "roleHero": "Hero (ik wil helpen)",
+    "submit": "Account afronden"
+  },
+  "role": {
+    "adventurer": "Avonturier",
+    "hero": "Hero"
+  },
+  "header": {
+    "profile": "Profiel",
+    "leaderboard": "Ranglijst",
+    "moderation": "Moderatie",
+    "switchTo": "Wissel naar {role}",
+    "logout": "Uit"
+  },
+  "push": {
+    "unsupported": "Meldingen niet beschikbaar",
+    "iosHint": "iPhone: voeg de app eerst toe aan je beginscherm",
+    "denied": "Meldingen geblokkeerd in je browser",
+    "enable": "Meldingen aanzetten",
+    "on": "Aan",
+    "onTitle": "Meldingen staan aan",
+    "failed": "Aanzetten mislukt"
+  },
+  "dashboard": {
+    "needHelp": "IK HEB HULP NODIG",
+    "myCalls": "Mijn oproepen",
+    "none": "Nog geen oproepen."
+  },
+  "help": {
+    "title": "Hulp nodig",
+    "rateLimit": "Je hebt de daglimiet bereikt (10 oproepen of 50 foto’s per dag). Probeer het morgen opnieuw, of deel je nood via sociale media.",
+    "step1": "1. Waar sta je vast?",
+    "gps": "Mijn GPS-locatie",
+    "testLocation": "Gebruik testlocatie",
+    "locating": "Locatie bepalen...",
+    "gpsFound": "GPS-locatie gevonden",
+    "gpsFailed": "GPS niet beschikbaar. Gebruik de testlocatie.",
+    "testLocationUsed": "Testlocatie (Brussel)",
+    "step2": "2. Foto (minstens 1)",
+    "photoReady": "Foto klaar ({kb} kB)",
+    "optional": "Optioneel",
+    "description": "Beschrijving",
+    "send": "VERSTUUR OPROEP",
+    "sending": "Versturen..."
+  },
+  "incident": {
+    "status": "Status",
+    "notified": "{n} Hero(es) genotificeerd",
+    "comes": "{name} komt helpen",
+    "eta": "ETA {min} min",
+    "reportHero": "Meld Hero",
+    "waiting": "Wachten op een Hero...",
+    "escalation": "Escalatie",
+    "step1": "Eerste Heroes gemeld",
+    "step2": "Tweede ronde gemeld (T+5)",
+    "step3": "E-mailfallback (T+10)",
+    "step4": "Delen voorgesteld (T+15)",
+    "demoNext": "⏩ Demo: ga naar de volgende stap",
+    "sharePrompt": "Nog geen Hero onderweg. Deel je oproep voor extra hulp:",
+    "shareTitle": "Deel je oproep voor extra hulp",
+    "shareText": "Recovery nodig. Bekijk details:",
+    "publicPage": "Bekijk de publieke pagina",
+    "rated": "Je gaf {name} {rating}★. Bedankt!",
+    "reviewQuestion": "Hoe was de hulp van {name}?",
+    "confirmClose": "Bevestig opgelost en sluit"
+  },
+  "hero": {
+    "availability": "Beschikbaarheid",
+    "notAvailable": "n.v.t.",
+    "myInterventions": "Mijn interventies",
+    "noneActive": "Geen actieve interventie.",
+    "exactLocation": "Exacte locatie",
+    "map": "kaart",
+    "next": {
+      "ASSIGNED": "Ik ben onderweg",
+      "EN_ROUTE": "Ik ben aangekomen",
+      "ARRIVED": "Recovery gestart",
+      "RECOVERING": "Recovery voltooid"
+    },
+    "history": "Afgeronde interventies",
+    "noHistory": "Nog geen afgeronde interventies.",
+    "finished": "Interventie afgerond. Jouw beoordeling: {rating}★",
+    "reviewAdventurer": "Hoe was de avonturier? Geef een beoordeling.",
+    "newCalls": "Nieuwe oproepen",
+    "noCalls": "Geen oproepen in jouw gebied.",
+    "callTitle": "Recovery nodig op {km} km",
+    "score": "score {score}",
+    "alreadyAssigned": "Deze hulpvraag werd reeds toegewezen.",
+    "etaAria": "ETA in minuten",
+    "accept": "Accepteren",
+    "decline": "Weigeren",
+    "notifLog": "Meldingenlog",
+    "noNotif": "Nog geen meldingen."
+  },
+  "review": {
+    "comment": "Feedback (optioneel)",
+    "submit": "Beoordeling versturen"
+  },
+  "profile": {
+    "saved": "Opgeslagen.",
+    "title": "Mijn profiel",
+    "name": "Naam",
+    "nickname": "Bijnaam (voor ranglijsten)",
+    "phone": "Telefoon (nooit publiek)",
+    "showInLeaderboard": "Toon mij in ranglijsten",
+    "verification": "Verificatie",
+    "emailVerified": "E-mail: geverifieerd ✓",
+    "emailNot": "E-mail: niet geverifieerd",
+    "phoneNone": "Telefoon: geen nummer ingevuld",
+    "phoneVerified": "Telefoon: geverifieerd ✓",
+    "phoneNot": "Telefoon: niet geverifieerd",
+    "sendCode": "Stuur verificatiecode",
+    "codePlaceholder": "6-cijferige code",
+    "confirm": "Bevestig",
+    "devCode": "Testmodus: code {code}",
+    "wrongCode": "Onjuiste code.",
+    "vehicles": "Mijn voertuigen",
+    "noVehicles": "Nog geen voertuigen.",
+    "remove": "Verwijder",
+    "brand": "Merk",
+    "model": "Model",
+    "year": "Bouwjaar",
+    "weight": "Gewicht (kg)",
+    "plate": "Nummerplaat (nooit publiek)",
+    "addVehicle": "Voertuig toevoegen",
+    "heroTitle": "Hero-profiel",
+    "radius": "Werkgebied",
+    "experience": "Ervaring",
+    "maxWeight": "Max. te recoveren gewicht (kg)",
+    "equipment": "Uitrusting",
+    "home": "Thuislocatie: {lat}, {lng}",
+    "useGps": "Gebruik mijn GPS",
+    "useTest": "Testlocatie (Brussel)",
+    "saveHero": "Hero-profiel opslaan",
+    "privacyTitle": "Privacy en gegevens",
+    "export": "Download al mijn gegevens (JSON)",
+    "deleteWord": "VERWIJDER",
+    "deleteIntro": "Account verwijderen wist je naam, e-mail, telefoon, nummerplaten en foto’s. Je oproepen blijven anoniem bewaard voor statistiek. Typ <b>{word}</b> om te bevestigen.",
+    "deleteConfirm": "Typ het woord {word} om te bevestigen.",
+    "deleteOpenIncident": "Je hebt nog een lopende oproep. Sluit die eerst af.",
+    "deleteActive": "Je hebt nog een lopende interventie. Rond die eerst af.",
+    "deleteButton": "Account definitief verwijderen"
+  },
+  "leaderboard": {
+    "always": "Altijd",
+    "month": "Deze maand",
+    "heroes": "🦸 Super Heroes",
+    "unlucky": "🙈 Unlucky Adventurers",
+    "recoveries": "recoveries",
+    "calls": "oproepen",
+    "nobody": "Nog niemand.",
+    "optOut": "Je kan je profiel verbergen in Profiel → \"Toon mij in ranglijsten\"."
+  },
+  "report": {
+    "thanks": "Bedankt, je melding is ontvangen. Een moderator bekijkt ze.",
+    "titleUSER": "Meld een gebruiker",
+    "titleINCIDENT": "Meld een incident",
+    "titlePHOTO": "Meld een foto",
+    "placeholder": "Wat is er mis? (bv. valse oproep, ongepaste foto)",
+    "submit": "Melding versturen",
+    "err": {
+      "type": "Ongeldig type",
+      "target": "Ongeldig doel",
+      "reason": "Geef een reden (minstens 3 tekens)"
+    }
+  },
+  "public": {
+    "title": "Recovery nodig",
+    "region": "Nabij {lat}, {lng} (±{radius} m)",
+    "mapTitle": "Geanonimiseerde locatie",
+    "photoAlt": "Foto van het incident",
+    "cta": "IK KAN HELPEN",
+    "reportIncident": "Meld dit incident",
+    "reportPhoto": "Meld een foto",
+    "share": "Deel deze oproep",
+    "shareText": "Recovery nodig{vehicle}. Bekijk details:",
+    "ogTitle": "Recovery nodig{vehicle} ({status})",
+    "ogDescription": "Een 4x4-rijder zit vast en zoekt hulp. Kan jij helpen? Recovery Heroes.",
+    "notFound": "Incident niet gevonden"
+  },
+  "share": {
+    "copy": "Kopieer link",
+    "copied": "Gekopieerd!",
+    "prompt": "Kopieer link"
+  },
+  "notify": {
+    "callTitle": "Recovery nodig op {km} km",
+    "emailSubject": "Recovery nodig op {km} km: nog geen Hero onderweg",
+    "emailBody": "Er is nog geen Hero onderweg naar een avonturier in jouw buurt. Open de app om te helpen.",
+    "shareTitle": "Nog geen Hero onderweg: deel je oproep",
+    "shareBody": "Deel je oproep via Facebook, WhatsApp, Telegram of Messenger.",
+    "sharePush": "Deel je oproep voor extra hulp."
+  }
+}

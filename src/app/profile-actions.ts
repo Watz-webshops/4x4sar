@@ -1,4 +1,6 @@
 'use server';
+import { cookies } from 'next/headers';
+import { isLocale } from '@/i18n/config';
 import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -30,6 +32,8 @@ export async function saveProfile(formData: FormData) {
     await db.insert(heroProfiles).values({ userId: s.user.id, homeLat: TEST_LOCATION.lat, homeLng: TEST_LOCATION.lng })
       .onConflictDoNothing();
   }
+  const lang = String(formData.get('language'));
+  if (isLocale(lang)) (await cookies()).set('lang', lang, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
   revalidatePath('/app', 'layout');
   redirect('/app/profile?saved=1');
 }

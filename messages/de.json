@@ -1,0 +1,300 @@
+{
+  "common": {
+    "appName": "Recovery Heroes",
+    "tagline": "Vom Festsitzen zur Hilfe unterwegs in wenigen Minuten.",
+    "back": "Zurück",
+    "save": "Speichern",
+    "language": "Sprache",
+    "photoAlt": "Foto",
+    "unknownVehicle": "Fahrzeug unbekannt"
+  },
+  "status": {
+    "OPEN": "Offen",
+    "MATCHING": "Suche nach Heroes",
+    "HERO_INTERESTED": "Hero interessiert",
+    "ASSIGNED": "Zugewiesen",
+    "EN_ROUTE": "Unterwegs",
+    "ARRIVED": "Vor Ort",
+    "RECOVERING": "Bergung läuft",
+    "RESOLVED": "Gelöst",
+    "CLOSED": "Geschlossen"
+  },
+  "event": {
+    "INCIDENT_CREATED": "Hilferuf erstellt",
+    "PHOTO_ADDED": "Foto hinzugefügt",
+    "MATCHING_STARTED": "Suche nach Heroes gestartet",
+    "HERO_NOTIFIED": "Hero benachrichtigt",
+    "HERO_ACCEPTED": "Hero hat angenommen",
+    "HERO_ASSIGNED": "Hero zugewiesen",
+    "HERO_EN_ROUTE": "Hero unterwegs",
+    "HERO_ARRIVED": "Hero vor Ort",
+    "RECOVERY_STARTED": "Bergung gestartet",
+    "RECOVERY_COMPLETED": "Bergung abgeschlossen",
+    "INCIDENT_CLOSED": "Hilferuf geschlossen",
+    "EMAIL_FALLBACK_SENT": "E-Mail-Ersatz gesendet",
+    "SHARING_SUGGESTED": "Teilen vorgeschlagen",
+    "SHARE_CLICKED": "Hilferuf geteilt"
+  },
+  "equipment": {
+    "winch": "Seilwinde",
+    "snatch_strap": "Abschleppgurt",
+    "kinetic_rope": "Kinetisches Bergeseil",
+    "sand_tracks": "Sandbleche",
+    "compressor": "Kompressor",
+    "high_lift_jack": "High-Lift-Wagenheber",
+    "first_aid": "Erste-Hilfe-Set"
+  },
+  "experience": {
+    "BEGINNER": "Anfänger",
+    "REGELMATIG": "Regelmäßig",
+    "GEVORDERD": "Fortgeschritten",
+    "EXPERT": "Experte"
+  },
+  "availability": {
+    "ONLINE": "Online",
+    "BUSY": "Beschäftigt",
+    "OFFLINE": "Offline"
+  },
+  "urgency": {
+    "label": "Dringlichkeit",
+    "LAAG": "Niedrig",
+    "NORMAAL": "Normal",
+    "HOOG": "Hoch"
+  },
+  "radius": {
+    "unlimited": "Unbegrenzt",
+    "km": "{n} km"
+  },
+  "disclaimer": {
+    "text": "Recovery Heroes vermittelt ausschließlich den Kontakt zwischen Nutzern. Alle Einsätze erfolgen auf eigene Verantwortung der Beteiligten."
+  },
+  "landing": {
+    "loginTitle": "Anmelden oder registrieren",
+    "emailPlaceholder": "du@email.de",
+    "sendLink": "Sende mir einen Anmeldelink",
+    "google": "Weiter mit Google",
+    "apple": "Weiter mit Apple",
+    "deleted": "Dein Konto wurde gelöscht.",
+    "errorEmail": "Überprüfe deine E-Mail-Adresse.",
+    "errorRate": "Zu viele Versuche. Versuche es in {minutes} Minuten erneut.",
+    "demoTitle": "Demo-Anmeldung",
+    "demoAdventurer": "Als Abenteurer anmelden (Ann)",
+    "demoHero": "Als Hero anmelden (Hugo, in Reichweite)",
+    "demoBoth": "Als beides anmelden (Bea)",
+    "demoFar": "Hero außer Reichweite (Felix)",
+    "demoAdmin": "Moderator (Mo)",
+    "demoTip": "Tipp: Öffne ein zweites Browserprofil oder ein privates Fenster, um beide Rollen gleichzeitig zu testen."
+  },
+  "check": {
+    "title": "Prüfe dein Postfach",
+    "body": "Wir haben einen Anmeldelink an {email} gesendet. Der Link ist 15 Minuten gültig.",
+    "devTitle": "Testmodus (DEV_SHOW_MAGIC_LINK)",
+    "devLink": "Hier klicken zum Anmelden"
+  },
+  "mail": {
+    "subject": "Anmeldung bei Recovery Heroes",
+    "body": "Klicke zum Anmelden (15 Minuten gültig):",
+    "button": "Anmelden"
+  },
+  "welcome": {
+    "title": "Willkommen bei Recovery Heroes",
+    "intro": "Schließe noch dein Profil ab ({email}).",
+    "errorDisclaimer": "Du musst den Haftungsausschluss akzeptieren, um fortzufahren.",
+    "name": "Name",
+    "phone": "Telefon (nie öffentlich)",
+    "iAm": "Ich bin",
+    "roleAdventurer": "Abenteurer (ich suche Hilfe)",
+    "roleHero": "Hero (ich möchte helfen)",
+    "submit": "Konto abschließen"
+  },
+  "role": {
+    "adventurer": "Abenteurer",
+    "hero": "Hero"
+  },
+  "header": {
+    "profile": "Profil",
+    "leaderboard": "Rangliste",
+    "moderation": "Moderation",
+    "switchTo": "Wechsle zu {role}",
+    "logout": "Abmelden"
+  },
+  "push": {
+    "unsupported": "Benachrichtigungen nicht verfügbar",
+    "iosHint": "iPhone: füge die App zuerst deinem Home-Bildschirm hinzu",
+    "denied": "Benachrichtigungen im Browser blockiert",
+    "enable": "Benachrichtigungen aktivieren",
+    "on": "An",
+    "onTitle": "Benachrichtigungen sind aktiviert",
+    "failed": "Aktivieren fehlgeschlagen"
+  },
+  "dashboard": {
+    "needHelp": "ICH BRAUCHE HILFE",
+    "myCalls": "Meine Hilferufe",
+    "none": "Noch keine Hilferufe."
+  },
+  "help": {
+    "title": "Hilfe benötigt",
+    "rateLimit": "Du hast das Tageslimit erreicht (10 Hilferufe oder 50 Fotos pro Tag). Versuche es morgen erneut oder teile deinen Notruf in sozialen Medien.",
+    "step1": "1. Wo steckst du fest?",
+    "gps": "Mein GPS-Standort",
+    "testLocation": "Testposition verwenden",
+    "locating": "Standort wird bestimmt...",
+    "gpsFound": "GPS-Standort gefunden",
+    "gpsFailed": "GPS nicht verfügbar. Verwende die Testposition.",
+    "testLocationUsed": "Testposition (Brüssel)",
+    "step2": "2. Foto (mindestens 1)",
+    "photoReady": "Foto bereit ({kb} kB)",
+    "optional": "Optional",
+    "description": "Beschreibung",
+    "send": "HILFERUF SENDEN",
+    "sending": "Wird gesendet..."
+  },
+  "incident": {
+    "status": "Status",
+    "notified": "{n} Hero(s) benachrichtigt",
+    "comes": "{name} kommt zur Hilfe",
+    "eta": "ETA {min} Min.",
+    "reportHero": "Hero melden",
+    "waiting": "Warten auf einen Hero...",
+    "escalation": "Eskalation",
+    "step1": "Erste Heroes benachrichtigt",
+    "step2": "Zweite Runde benachrichtigt (T+5)",
+    "step3": "E-Mail-Ersatz (T+10)",
+    "step4": "Teilen vorgeschlagen (T+15)",
+    "demoNext": "⏩ Demo: zum nächsten Schritt",
+    "sharePrompt": "Noch kein Hero unterwegs. Teile deinen Hilferuf für zusätzliche Hilfe:",
+    "shareTitle": "Teile deinen Hilferuf für zusätzliche Hilfe",
+    "shareText": "Bergung benötigt. Details ansehen:",
+    "publicPage": "Öffentliche Seite ansehen",
+    "rated": "Du hast {name} {rating}★ gegeben. Danke!",
+    "reviewQuestion": "Wie war die Hilfe von {name}?",
+    "confirmClose": "Als gelöst bestätigen und schließen"
+  },
+  "hero": {
+    "availability": "Verfügbarkeit",
+    "notAvailable": "k. A.",
+    "myInterventions": "Meine Einsätze",
+    "noneActive": "Kein aktiver Einsatz.",
+    "exactLocation": "Genauer Standort",
+    "map": "Karte",
+    "next": {
+      "ASSIGNED": "Ich bin unterwegs",
+      "EN_ROUTE": "Ich bin angekommen",
+      "ARRIVED": "Bergung gestartet",
+      "RECOVERING": "Bergung abgeschlossen"
+    },
+    "history": "Abgeschlossene Einsätze",
+    "noHistory": "Noch keine abgeschlossenen Einsätze.",
+    "finished": "Einsatz abgeschlossen. Deine Bewertung: {rating}★",
+    "reviewAdventurer": "Wie war der Abenteurer? Gib eine Bewertung ab.",
+    "newCalls": "Neue Hilferufe",
+    "noCalls": "Keine Hilferufe in deinem Gebiet.",
+    "callTitle": "Bergung nötig in {km} km",
+    "score": "Punktzahl {score}",
+    "alreadyAssigned": "Diese Hilfeanfrage wurde bereits zugewiesen.",
+    "etaAria": "ETA in Minuten",
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "notifLog": "Benachrichtigungsprotokoll",
+    "noNotif": "Noch keine Benachrichtigungen."
+  },
+  "review": {
+    "comment": "Feedback (optional)",
+    "submit": "Bewertung senden"
+  },
+  "profile": {
+    "saved": "Gespeichert.",
+    "title": "Mein Profil",
+    "name": "Name",
+    "nickname": "Spitzname (für Ranglisten)",
+    "phone": "Telefon (nie öffentlich)",
+    "showInLeaderboard": "In Ranglisten anzeigen",
+    "verification": "Verifizierung",
+    "emailVerified": "E-Mail: verifiziert ✓",
+    "emailNot": "E-Mail: nicht verifiziert",
+    "phoneNone": "Telefon: keine Nummer eingegeben",
+    "phoneVerified": "Telefon: verifiziert ✓",
+    "phoneNot": "Telefon: nicht verifiziert",
+    "sendCode": "Bestätigungscode senden",
+    "codePlaceholder": "6-stelliger Code",
+    "confirm": "Bestätigen",
+    "devCode": "Testmodus: Code {code}",
+    "wrongCode": "Falscher Code.",
+    "vehicles": "Meine Fahrzeuge",
+    "noVehicles": "Noch keine Fahrzeuge.",
+    "remove": "Entfernen",
+    "brand": "Marke",
+    "model": "Modell",
+    "year": "Baujahr",
+    "weight": "Gewicht (kg)",
+    "plate": "Kennzeichen (nie öffentlich)",
+    "addVehicle": "Fahrzeug hinzufügen",
+    "heroTitle": "Hero-Profil",
+    "radius": "Einsatzgebiet",
+    "experience": "Erfahrung",
+    "maxWeight": "Max. Bergungsgewicht (kg)",
+    "equipment": "Ausrüstung",
+    "home": "Heimatstandort: {lat}, {lng}",
+    "useGps": "Mein GPS verwenden",
+    "useTest": "Testposition (Brüssel)",
+    "saveHero": "Hero-Profil speichern",
+    "privacyTitle": "Datenschutz und Daten",
+    "export": "Alle meine Daten herunterladen (JSON)",
+    "deleteWord": "LÖSCHEN",
+    "deleteIntro": "Das Löschen des Kontos entfernt Name, E-Mail, Telefon, Kennzeichen und Fotos. Deine Hilferufe bleiben anonym für die Statistik erhalten. Tippe <b>{word}</b> zur Bestätigung.",
+    "deleteConfirm": "Tippe das Wort {word} zur Bestätigung.",
+    "deleteOpenIncident": "Du hast noch einen offenen Hilferuf. Schließe ihn zuerst ab.",
+    "deleteActive": "Du hast noch einen laufenden Einsatz. Schließe ihn zuerst ab.",
+    "deleteButton": "Konto endgültig löschen"
+  },
+  "leaderboard": {
+    "always": "Immer",
+    "month": "Diesen Monat",
+    "heroes": "🦸 Super Heroes",
+    "unlucky": "🙈 Unlucky Adventurers",
+    "recoveries": "Bergungen",
+    "calls": "Hilferufe",
+    "nobody": "Noch niemand.",
+    "optOut": "Du kannst dich unter Profil → „In Ranglisten anzeigen“ ausblenden."
+  },
+  "report": {
+    "thanks": "Danke, deine Meldung ist eingegangen. Ein Moderator prüft sie.",
+    "titleUSER": "Nutzer melden",
+    "titleINCIDENT": "Vorfall melden",
+    "titlePHOTO": "Foto melden",
+    "placeholder": "Was ist das Problem? (z. B. falscher Hilferuf, unangemessenes Foto)",
+    "submit": "Meldung senden",
+    "err": {
+      "type": "Ungültiger Typ",
+      "target": "Ungültiges Ziel",
+      "reason": "Gib einen Grund an (mindestens 3 Zeichen)"
+    }
+  },
+  "public": {
+    "title": "Bergung benötigt",
+    "region": "In der Nähe von {lat}, {lng} (±{radius} m)",
+    "mapTitle": "Anonymisierter Standort",
+    "photoAlt": "Foto des Vorfalls",
+    "cta": "ICH KANN HELFEN",
+    "reportIncident": "Diesen Vorfall melden",
+    "reportPhoto": "Foto melden",
+    "share": "Diesen Hilferuf teilen",
+    "shareText": "Bergung benötigt{vehicle}. Details ansehen:",
+    "ogTitle": "Bergung benötigt{vehicle} ({status})",
+    "ogDescription": "Ein 4x4-Fahrer steckt fest und braucht Hilfe. Kannst du helfen? Recovery Heroes.",
+    "notFound": "Vorfall nicht gefunden"
+  },
+  "share": {
+    "copy": "Link kopieren",
+    "copied": "Kopiert!",
+    "prompt": "Link kopieren"
+  },
+  "notify": {
+    "callTitle": "Bergung nötig in {km} km",
+    "emailSubject": "Bergung nötig in {km} km: noch kein Hero unterwegs",
+    "emailBody": "Noch ist kein Hero zu einem Abenteurer in deiner Nähe unterwegs. Öffne die App, um zu helfen.",
+    "shareTitle": "Noch kein Hero unterwegs: teile deinen Hilferuf",
+    "shareBody": "Teile deinen Hilferuf über Facebook, WhatsApp, Telegram oder Messenger.",
+    "sharePush": "Teile deinen Hilferuf für zusätzliche Hilfe."
+  }
+}

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 type State = 'loading' | 'unsupported' | 'denied' | 'off' | 'on' | 'busy';
 
@@ -10,6 +11,7 @@ function keyToBytes(base64: string) {
 }
 
 export default function PushToggle({ publicKey }: { publicKey: string }) {
+  const t = useTranslations('push');
   const [state, setState] = useState<State>('loading');
   const [msg, setMsg] = useState('');
 
@@ -38,7 +40,7 @@ export default function PushToggle({ publicKey }: { publicKey: string }) {
       if (!res.ok) throw new Error(String(res.status));
       setState('on');
     } catch (e) {
-      setMsg('Aanzetten mislukt'); setState('off'); console.error(e);
+      setMsg(t('failed')); setState('off'); console.error(e);
     }
   }
 
@@ -55,12 +57,12 @@ export default function PushToggle({ publicKey }: { publicKey: string }) {
 
   if (state === 'loading') return null;
   if (state === 'unsupported') {
-    return <span className="text-xs text-slate-500" title="iPhone: voeg de app eerst toe aan je beginscherm">Meldingen niet beschikbaar</span>;
+    return <span className="text-xs text-slate-500" title={t('iosHint')}>{t('unsupported')}</span>;
   }
-  if (state === 'denied') return <span className="text-xs text-slate-500">Meldingen geblokkeerd in je browser</span>;
+  if (state === 'denied') return <span className="text-xs text-slate-500">{t('denied')}</span>;
   return state === 'on' ? (
-    <button onClick={disable} className="rounded border bg-emerald-50 px-2 py-1" title="Meldingen staan aan">🔔 Aan</button>
+    <button onClick={disable} className="rounded border bg-emerald-50 px-2 py-1" title={t('onTitle')}>🔔 {t('on')}</button>
   ) : (
-    <button onClick={enable} disabled={state === 'busy'} className="rounded border px-2 py-1">{msg || '🔕 Meldingen aanzetten'}</button>
+    <button onClick={enable} disabled={state === 'busy'} className="rounded border px-2 py-1">{msg || `🔕 ${t('enable')}`}</button>
   );
 }

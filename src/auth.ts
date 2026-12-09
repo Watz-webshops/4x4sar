@@ -1,4 +1,6 @@
 import NextAuth from 'next-auth';
+import { getLocale } from 'next-intl/server';
+import { translatorFor } from './i18n/server';
 import Google from 'next-auth/providers/google';
 import Apple from 'next-auth/providers/apple';
 import type { Provider } from 'next-auth/providers';
@@ -11,6 +13,13 @@ export const magicLinks = (g.__magicLinks ??= new Map());
 
 /** Never in production, even when the flag is set. */
 export const devShowLinks = () => process.env.DEV_SHOW_MAGIC_LINK === 'true' && process.env.NODE_ENV !== 'production';
+
+/** Mail text in the language of the request (cookie / Accept-Language); falls back to Dutch outside a request. */
+async function mailText(key: 'subject' | 'body' | 'button') {
+  let locale = 'nl';
+  try { locale = await getLocale(); } catch { /* outside a request */ }
+  return (await translatorFor(locale))(`mail.${key}`);
+}
 
 const providers: Provider[] = [
   {
@@ -29,8 +38,8 @@ const providers: Provider[] = [
           body: JSON.stringify({
             from: process.env.EMAIL_FROM ?? 'Recovery Heroes <onboarding@resend.dev>',
             to: identifier,
-            subject: 'Inloggen bij Recovery Heroes',
-            html: `<p>Klik om in te loggen (15 minuten geldig):</p><p><a href="${url}">Inloggen</a></p>`,
+            subject: await mailText('subject'),
+            html: `<p>${await mailText('body')}</p><p><a href="${url}">${await mailText('button')}</a></p>`,
           }),
         });
         if (!res.ok) throw new Error(`E-mail versturen mislukt: ${res.status}`);

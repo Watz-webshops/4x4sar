@@ -1,0 +1,300 @@
+{
+  "common": {
+    "appName": "Recovery Heroes",
+    "tagline": "From stuck to help on the way in minutes.",
+    "back": "Back",
+    "save": "Save",
+    "language": "Language",
+    "photoAlt": "Photo",
+    "unknownVehicle": "Vehicle unknown"
+  },
+  "status": {
+    "OPEN": "Open",
+    "MATCHING": "Finding Heroes",
+    "HERO_INTERESTED": "Hero interested",
+    "ASSIGNED": "Assigned",
+    "EN_ROUTE": "On the way",
+    "ARRIVED": "Arrived",
+    "RECOVERING": "Recovery in progress",
+    "RESOLVED": "Resolved",
+    "CLOSED": "Closed"
+  },
+  "event": {
+    "INCIDENT_CREATED": "Call created",
+    "PHOTO_ADDED": "Photo added",
+    "MATCHING_STARTED": "Hero matching started",
+    "HERO_NOTIFIED": "Hero notified",
+    "HERO_ACCEPTED": "Hero accepted",
+    "HERO_ASSIGNED": "Hero assigned",
+    "HERO_EN_ROUTE": "Hero on the way",
+    "HERO_ARRIVED": "Hero arrived",
+    "RECOVERY_STARTED": "Recovery started",
+    "RECOVERY_COMPLETED": "Recovery completed",
+    "INCIDENT_CLOSED": "Call closed",
+    "EMAIL_FALLBACK_SENT": "E-mail fallback sent",
+    "SHARING_SUGGESTED": "Sharing suggested",
+    "SHARE_CLICKED": "Call shared"
+  },
+  "equipment": {
+    "winch": "Winch",
+    "snatch_strap": "Snatch strap",
+    "kinetic_rope": "Kinetic rope",
+    "sand_tracks": "Sand tracks",
+    "compressor": "Compressor",
+    "high_lift_jack": "High lift jack",
+    "first_aid": "First aid kit"
+  },
+  "experience": {
+    "BEGINNER": "Beginner",
+    "REGELMATIG": "Regular",
+    "GEVORDERD": "Advanced",
+    "EXPERT": "Expert"
+  },
+  "availability": {
+    "ONLINE": "Online",
+    "BUSY": "Busy",
+    "OFFLINE": "Offline"
+  },
+  "urgency": {
+    "label": "Urgency",
+    "LAAG": "Low",
+    "NORMAAL": "Normal",
+    "HOOG": "High"
+  },
+  "radius": {
+    "unlimited": "Unlimited",
+    "km": "{n} km"
+  },
+  "disclaimer": {
+    "text": "Recovery Heroes only facilitates contact between users. All interventions are carried out at the own responsibility of the parties involved."
+  },
+  "landing": {
+    "loginTitle": "Log in or register",
+    "emailPlaceholder": "you@email.com",
+    "sendLink": "Send me a login link",
+    "google": "Continue with Google",
+    "apple": "Continue with Apple",
+    "deleted": "Your account has been deleted.",
+    "errorEmail": "Check your e-mail address.",
+    "errorRate": "Too many attempts. Try again in {minutes} minutes.",
+    "demoTitle": "Demo login",
+    "demoAdventurer": "Log in as Adventurer (Ann)",
+    "demoHero": "Log in as Hero (Hugo, in range)",
+    "demoBoth": "Log in as both (Bea)",
+    "demoFar": "Hero out of range (Felix)",
+    "demoAdmin": "Moderator (Mo)",
+    "demoTip": "Tip: open a second browser profile or private window to test both roles at the same time."
+  },
+  "check": {
+    "title": "Check your inbox",
+    "body": "We sent a login link to {email}. The link is valid for 15 minutes.",
+    "devTitle": "Test mode (DEV_SHOW_MAGIC_LINK)",
+    "devLink": "Click here to log in"
+  },
+  "mail": {
+    "subject": "Log in to Recovery Heroes",
+    "body": "Click to log in (valid for 15 minutes):",
+    "button": "Log in"
+  },
+  "welcome": {
+    "title": "Welcome to Recovery Heroes",
+    "intro": "Just finish your profile ({email}).",
+    "errorDisclaimer": "You must accept the disclaimer to continue.",
+    "name": "Name",
+    "phone": "Phone (never public)",
+    "iAm": "I am",
+    "roleAdventurer": "Adventurer (I look for help)",
+    "roleHero": "Hero (I want to help)",
+    "submit": "Finish account"
+  },
+  "role": {
+    "adventurer": "Adventurer",
+    "hero": "Hero"
+  },
+  "header": {
+    "profile": "Profile",
+    "leaderboard": "Leaderboard",
+    "moderation": "Moderation",
+    "switchTo": "Switch to {role}",
+    "logout": "Log out"
+  },
+  "push": {
+    "unsupported": "Notifications unavailable",
+    "iosHint": "iPhone: add the app to your home screen first",
+    "denied": "Notifications blocked in your browser",
+    "enable": "Turn on notifications",
+    "on": "On",
+    "onTitle": "Notifications are on",
+    "failed": "Could not turn on"
+  },
+  "dashboard": {
+    "needHelp": "I NEED HELP",
+    "myCalls": "My calls",
+    "none": "No calls yet."
+  },
+  "help": {
+    "title": "Need help",
+    "rateLimit": "You reached the daily limit (10 calls or 50 photos per day). Try again tomorrow, or share your call on social media.",
+    "step1": "1. Where are you stuck?",
+    "gps": "My GPS location",
+    "testLocation": "Use test location",
+    "locating": "Finding location...",
+    "gpsFound": "GPS location found",
+    "gpsFailed": "GPS not available. Use the test location.",
+    "testLocationUsed": "Test location (Brussels)",
+    "step2": "2. Photo (at least 1)",
+    "photoReady": "Photo ready ({kb} kB)",
+    "optional": "Optional",
+    "description": "Description",
+    "send": "SEND CALL",
+    "sending": "Sending..."
+  },
+  "incident": {
+    "status": "Status",
+    "notified": "{n} Hero(es) notified",
+    "comes": "{name} is coming to help",
+    "eta": "ETA {min} min",
+    "reportHero": "Report Hero",
+    "waiting": "Waiting for a Hero...",
+    "escalation": "Escalation",
+    "step1": "First Heroes notified",
+    "step2": "Second round notified (T+5)",
+    "step3": "E-mail fallback (T+10)",
+    "step4": "Sharing suggested (T+15)",
+    "demoNext": "⏩ Demo: go to the next step",
+    "sharePrompt": "No Hero on the way yet. Share your call for extra help:",
+    "shareTitle": "Share your call for extra help",
+    "shareText": "Recovery needed. See details:",
+    "publicPage": "View the public page",
+    "rated": "You gave {name} {rating}★. Thanks!",
+    "reviewQuestion": "How was the help from {name}?",
+    "confirmClose": "Confirm resolved and close"
+  },
+  "hero": {
+    "availability": "Availability",
+    "notAvailable": "n/a",
+    "myInterventions": "My interventions",
+    "noneActive": "No active intervention.",
+    "exactLocation": "Exact location",
+    "map": "map",
+    "next": {
+      "ASSIGNED": "I am on my way",
+      "EN_ROUTE": "I have arrived",
+      "ARRIVED": "Recovery started",
+      "RECOVERING": "Recovery completed"
+    },
+    "history": "Completed interventions",
+    "noHistory": "No completed interventions yet.",
+    "finished": "Intervention finished. Your rating: {rating}★",
+    "reviewAdventurer": "How was the adventurer? Leave a rating.",
+    "newCalls": "New calls",
+    "noCalls": "No calls in your area.",
+    "callTitle": "Recovery needed {km} km away",
+    "score": "score {score}",
+    "alreadyAssigned": "This request for help has already been assigned.",
+    "etaAria": "ETA in minutes",
+    "accept": "Accept",
+    "decline": "Decline",
+    "notifLog": "Notification log",
+    "noNotif": "No notifications yet."
+  },
+  "review": {
+    "comment": "Feedback (optional)",
+    "submit": "Submit rating"
+  },
+  "profile": {
+    "saved": "Saved.",
+    "title": "My profile",
+    "name": "Name",
+    "nickname": "Nickname (for leaderboards)",
+    "phone": "Phone (never public)",
+    "showInLeaderboard": "Show me in leaderboards",
+    "verification": "Verification",
+    "emailVerified": "E-mail: verified ✓",
+    "emailNot": "E-mail: not verified",
+    "phoneNone": "Phone: no number entered",
+    "phoneVerified": "Phone: verified ✓",
+    "phoneNot": "Phone: not verified",
+    "sendCode": "Send verification code",
+    "codePlaceholder": "6-digit code",
+    "confirm": "Confirm",
+    "devCode": "Test mode: code {code}",
+    "wrongCode": "Wrong code.",
+    "vehicles": "My vehicles",
+    "noVehicles": "No vehicles yet.",
+    "remove": "Remove",
+    "brand": "Make",
+    "model": "Model",
+    "year": "Year",
+    "weight": "Weight (kg)",
+    "plate": "License plate (never public)",
+    "addVehicle": "Add vehicle",
+    "heroTitle": "Hero profile",
+    "radius": "Service area",
+    "experience": "Experience",
+    "maxWeight": "Max. weight to recover (kg)",
+    "equipment": "Equipment",
+    "home": "Home location: {lat}, {lng}",
+    "useGps": "Use my GPS",
+    "useTest": "Test location (Brussels)",
+    "saveHero": "Save Hero profile",
+    "privacyTitle": "Privacy and data",
+    "export": "Download all my data (JSON)",
+    "deleteWord": "DELETE",
+    "deleteIntro": "Deleting your account erases your name, e-mail, phone, plates and photos. Your calls are kept anonymously for statistics. Type <b>{word}</b> to confirm.",
+    "deleteConfirm": "Type the word {word} to confirm.",
+    "deleteOpenIncident": "You still have an open call. Close it first.",
+    "deleteActive": "You still have an active intervention. Finish it first.",
+    "deleteButton": "Delete account permanently"
+  },
+  "leaderboard": {
+    "always": "All time",
+    "month": "This month",
+    "heroes": "🦸 Super Heroes",
+    "unlucky": "🙈 Unlucky Adventurers",
+    "recoveries": "recoveries",
+    "calls": "calls",
+    "nobody": "Nobody yet.",
+    "optOut": "You can hide yourself under Profile → \"Show me in leaderboards\"."
+  },
+  "report": {
+    "thanks": "Thanks, your report was received. A moderator will review it.",
+    "titleUSER": "Report a user",
+    "titleINCIDENT": "Report an incident",
+    "titlePHOTO": "Report a photo",
+    "placeholder": "What is wrong? (e.g. fake call, inappropriate photo)",
+    "submit": "Send report",
+    "err": {
+      "type": "Invalid type",
+      "target": "Invalid target",
+      "reason": "Give a reason (at least 3 characters)"
+    }
+  },
+  "public": {
+    "title": "Recovery needed",
+    "region": "Near {lat}, {lng} (±{radius} m)",
+    "mapTitle": "Anonymized location",
+    "photoAlt": "Photo of the incident",
+    "cta": "I CAN HELP",
+    "reportIncident": "Report this incident",
+    "reportPhoto": "Report a photo",
+    "share": "Share this call",
+    "shareText": "Recovery needed{vehicle}. See details:",
+    "ogTitle": "Recovery needed{vehicle} ({status})",
+    "ogDescription": "A 4x4 driver is stuck and needs help. Can you help? Recovery Heroes.",
+    "notFound": "Incident not found"
+  },
+  "share": {
+    "copy": "Copy link",
+    "copied": "Copied!",
+    "prompt": "Copy link"
+  },
+  "notify": {
+    "callTitle": "Recovery needed {km} km away",
+    "emailSubject": "Recovery needed {km} km away: no Hero on the way yet",
+    "emailBody": "No Hero is on the way yet to an adventurer near you. Open the app to help.",
+    "shareTitle": "No Hero on the way yet: share your call",
+    "shareBody": "Share your call via Facebook, WhatsApp, Telegram or Messenger.",
+    "sharePush": "Share your call for extra help."
+  }
+}

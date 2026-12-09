@@ -16,7 +16,7 @@ export async function submitReport(formData: FormData) {
     reason: String(formData.get('reason') || ''),
   });
   if (!v.ok) {
-    redirect(`/app/report?type=${formData.get('targetType')}&id=${formData.get('targetId')}&error=${encodeURIComponent(v.error)}`);
+    redirect(`/app/report?type=${formData.get('targetType')}&id=${formData.get('targetId')}&error=${v.error}`);
   }
   const db = await getDb();
   const reportId = randomUUID();

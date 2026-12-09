@@ -1,7 +1,9 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 export default function ShareButtons({ path, text, incidentId }: { path: string; text: string; incidentId?: string }) {
+  const tt = useTranslations('share');
   const [copied, setCopied] = useState(false);
   const url = typeof window !== 'undefined' ? `${window.location.origin}${path}` : path;
   const u = encodeURIComponent(url);
@@ -23,9 +25,9 @@ export default function ShareButtons({ path, text, incidentId }: { path: string;
         className="rounded border bg-white px-3 py-2 text-sm"
         onClick={async () => {
           track();
-          try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { window.prompt('Kopieer link', url); }
+          try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { window.prompt(tt('prompt'), url); }
         }}
-      >{copied ? 'Gekopieerd!' : 'Kopieer link'}</button>
+      >{copied ? tt('copied') : tt('copy')}</button>
     </div>
   );
 }

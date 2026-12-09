@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { createIncident } from '@/app/actions';
-import { DISCLAIMER_TEXT } from '@/lib/consent';
 
 const TEST = { lat: 50.8503, lng: 4.3517 };
 
@@ -21,6 +21,7 @@ async function compress(file: File, max = 1600): Promise<File> {
 }
 
 export default function HelpForm({ vehicles, needsDisclaimer }: { vehicles: { id: string; label: string }[]; needsDisclaimer: boolean }) {
+  const t = useTranslations();
   const [accepted, setAccepted] = useState(!needsDisclaimer);
   const [loc, setLoc] = useState<{ lat: number; lng: number } | null>(null);
   const [locMsg, setLocMsg] = useState('');
@@ -28,10 +29,10 @@ export default function HelpForm({ vehicles, needsDisclaimer }: { vehicles: { id
   const [busy, setBusy] = useState(false);
 
   function gps() {
-    setLocMsg('Locatie bepalen...');
+    setLocMsg(t('help.locating'));
     navigator.geolocation?.getCurrentPosition(
-      (p) => { setLoc({ lat: p.coords.latitude, lng: p.coords.longitude }); setLocMsg('GPS-locatie gevonden'); },
-      () => setLocMsg('GPS niet beschikbaar. Gebruik de testlocatie.'),
+      (p) => { setLoc({ lat: p.coords.latitude, lng: p.coords.longitude }); setLocMsg(t('help.gpsFound')); },
+      () => setLocMsg(t('help.gpsFailed')),
       { enableHighAccuracy: true, timeout: 8000 },
     );
   }
@@ -55,21 +56,21 @@ export default function HelpForm({ vehicles, needsDisclaimer }: { vehicles: { id
   return (
     <form action={action} className="space-y-5">
       <section className="rounded-lg border p-4 space-y-2">
-        <h2 className="font-semibold">1. Waar sta je vast?</h2>
+        <h2 className="font-semibold">{t('help.step1')}</h2>
         <div className="flex gap-2">
-          <button type="button" onClick={gps} className="flex-1 rounded bg-slate-800 px-3 py-3 text-white">Mijn GPS-locatie</button>
-          <button type="button" onClick={() => { setLoc(TEST); setLocMsg('Testlocatie (Brussel)'); }}
-            className="flex-1 rounded border px-3 py-3">Gebruik testlocatie</button>
+          <button type="button" onClick={gps} className="flex-1 rounded bg-slate-800 px-3 py-3 text-white">{t('help.gps')}</button>
+          <button type="button" onClick={() => { setLoc(TEST); setLocMsg(t('help.testLocationUsed')); }}
+            className="flex-1 rounded border px-3 py-3">{t('help.testLocation')}</button>
         </div>
         <p className="text-sm text-slate-600">{loc ? `${locMsg}: ${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}` : locMsg}</p>
       </section>
       <section className="rounded-lg border p-4 space-y-2">
-        <h2 className="font-semibold">2. Foto (minstens 1)</h2>
+        <h2 className="font-semibold">{t('help.step2')}</h2>
         <input type="file" accept="image/*" capture="environment" onChange={onPhoto} className="block w-full" />
-        {photo && <p className="text-sm text-green-700">Foto klaar ({Math.round(photo.size / 1024)} kB)</p>}
+        {photo && <p className="text-sm text-green-700">{t('help.photoReady', { kb: Math.round(photo.size / 1024) })}</p>}
       </section>
       <details className="rounded-lg border p-4">
-        <summary className="cursor-pointer font-semibold">Optioneel</summary>
+        <summary className="cursor-pointer font-semibold">{t('help.optional')}</summary>
         <div className="mt-3 space-y-3">
           {vehicles.length > 0 && (
             <select name="vehicleId" className="w-full rounded border p-2">
@@ -77,19 +78,20 @@ export default function HelpForm({ vehicles, needsDisclaimer }: { vehicles: { id
             </select>
           )}
           <select name="urgency" className="w-full rounded border p-2">
-            <option value="">Urgentie</option><option>LAAG</option><option>NORMAAL</option><option>HOOG</option>
+            <option value="">{t('urgency.label')}</option>
+            {['LAAG', 'NORMAAL', 'HOOG'].map((u) => <option key={u} value={u}>{t(`urgency.${u}`)}</option>)}
           </select>
-          <textarea name="description" placeholder="Beschrijving" className="w-full rounded border p-2" rows={3} />
+          <textarea name="description" placeholder={t('help.description')} className="w-full rounded border p-2" rows={3} />
         </div>
       </details>
       {needsDisclaimer && (
         <label className="flex gap-2 rounded-lg border bg-amber-50 p-3 text-sm">
           <input type="checkbox" name="disclaimer" onChange={(e) => setAccepted(e.target.checked)} />
-          <span>{DISCLAIMER_TEXT}</span>
+          <span>{t('disclaimer.text')}</span>
         </label>
       )}
       <button disabled={!ready} className="w-full rounded-lg bg-red-600 px-4 py-5 text-xl font-bold text-white disabled:opacity-40">
-        {busy ? 'Versturen...' : 'VERSTUUR OPROEP'}
+        {busy ? t('help.sending') : t('help.send')}
       </button>
     </form>
   );

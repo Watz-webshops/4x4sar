@@ -1,6 +1,9 @@
+'use client';
+import { useTranslations } from 'next-intl';
 import { submitReview } from '@/app/profile-actions';
 
 export default function ReviewForm({ incidentId, label }: { incidentId: string; label: string }) {
+  const t = useTranslations('review');
   return (
     <form action={submitReview} className="space-y-2 rounded-lg border bg-white p-4">
       <input type="hidden" name="incidentId" value={incidentId} />
@@ -12,8 +15,8 @@ export default function ReviewForm({ incidentId, label }: { incidentId: string; 
           </label>
         ))}
       </div>
-      <textarea name="comment" placeholder="Feedback (optioneel)" rows={2} className="w-full rounded border p-2" />
-      <button className="w-full rounded bg-slate-800 p-3 text-white">Beoordeling versturen</button>
+      <textarea name="comment" placeholder={t('comment')} rows={2} className="w-full rounded border p-2" />
+      <button className="w-full rounded bg-slate-800 p-3 text-white">{t('submit')}</button>
     </form>
   );
 }

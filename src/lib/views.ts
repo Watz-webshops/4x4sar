@@ -10,7 +10,6 @@ export interface PublicIncidentView {
   id: string;
   status: string;
   vehicleType: string | null;
-  region: string;
   map: { lat: number; lng: number; radiusM: number };
   photos: string[];
   timeline: { at: string; type: string }[];
@@ -23,7 +22,6 @@ export function toPublicIncidentView(i: Incident, v: Vehicle | null, photos: Pho
     id: i.id,
     status: i.status,
     vehicleType: v ? `${v.brand} ${v.model}` : null,
-    region: `Nabij ${a.lat.toFixed(3)}, ${a.lng.toFixed(3)} (±${i.visibilityRadiusM} m)`,
     map: { lat: a.lat, lng: a.lng, radiusM: i.visibilityRadiusM },
     photos: photos.map((p) => `/api/photo/${p.file}`),
     timeline: events.map((e) => ({ at: e.createdAt.toISOString(), type: e.eventType })),

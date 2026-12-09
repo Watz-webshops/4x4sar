@@ -1,3 +1,6 @@
+import createNextIntlPlugin from 'next-intl/plugin';
+
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 const isProd = process.env.NODE_ENV === 'production';
 
 // CSP: Next.js needs inline scripts/styles; the OpenStreetMap iframe is the only external embed.
@@ -38,4 +41,4 @@ const nextConfig = {
     ];
   },
 };
-export default nextConfig;
+export default withNextIntl(nextConfig);

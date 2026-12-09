@@ -1,3 +1,4 @@
+import { getFormatter, getTranslations } from 'next-intl/server';
 import { and, eq, inArray, ne } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { requireSession } from '@/lib/session';
@@ -8,12 +9,12 @@ import { toHeroIncidentView } from '@/lib/views';
 import { processEscalations } from '@/lib/escalate';
 import { desc } from 'drizzle-orm';
 
-const NEXT_LABEL: Record<string, string> = {
-  ASSIGNED: 'Ik ben onderweg', EN_ROUTE: 'Ik ben aangekomen', ARRIVED: 'Recovery gestart', RECOVERING: 'Recovery voltooid',
-};
+const NEXT_STATES = ['ASSIGNED', 'EN_ROUTE', 'ARRIVED', 'RECOVERING'];
 
 export default async function HeroPage() {
   const s = await requireSession();
+  const t = await getTranslations();
+  const f = await getFormatter();
   await processEscalations();
   const db = await getDb();
   const { incidents: I, heroResponses: R, incidentPhotos: P, vehicles: V, heroProfiles: H } = schema;
@@ -43,66 +44,66 @@ export default async function HeroPage() {
   return (
     <div className="space-y-5">
       <AutoRefresh seconds={3} />
-      <p className="text-sm">Beschikbaarheid: <b>{profile?.availability ?? 'n.v.t.'}</b></p>
+      <p className="text-sm">{t('hero.availability')}: <b>{profile ? t(`availability.${profile.availability}`) : t('hero.notAvailable')}</b></p>
 
-      <h2 className="font-semibold">Mijn interventies</h2>
-      {mineActive.length === 0 && <p className="text-slate-500">Geen actieve interventie.</p>}
+      <h2 className="font-semibold">{t('hero.myInterventions')}</h2>
+      {mineActive.length === 0 && <p className="text-slate-500">{t('hero.noneActive')}</p>}
       {await Promise.all(mineActive.map(async (i) => {
         const view = toHeroIncidentView(i, null, s.user.id);
         const loc = view.exactLocation;
         return (
         <div key={i.id} className="space-y-2 rounded-lg border bg-white p-4">
-          <p><b>{view.status}</b></p>
-          {loc && <p className="text-sm">Exacte locatie: {loc.lat.toFixed(5)}, {loc.lng.toFixed(5)}{' '}
-            (<a className="underline" target="_blank" href={`https://www.openstreetmap.org/?mlat=${loc.lat}&mlon=${loc.lng}#map=16/${loc.lat}/${loc.lng}`}>kaart</a>)</p>}
-          {NEXT_LABEL[i.status] && (
+          <p><b>{t(`status.${view.status}`)}</b></p>
+          {loc && <p className="text-sm">{t('hero.exactLocation')}: {loc.lat.toFixed(5)}, {loc.lng.toFixed(5)}{' '}
+            (<a className="underline" target="_blank" href={`https://www.openstreetmap.org/?mlat=${loc.lat}&mlon=${loc.lng}#map=16/${loc.lat}/${loc.lng}`}>{t('hero.map')}</a>)</p>}
+          {NEXT_STATES.includes(i.status) && (
             <form action={advanceIncident}>
               <input type="hidden" name="incidentId" value={i.id} />
-              <button className="w-full rounded bg-emerald-700 p-3 text-white">{NEXT_LABEL[i.status]}</button>
+              <button className="w-full rounded bg-emerald-700 p-3 text-white">{t(`hero.next.${i.status}`)}</button>
             </form>
           )}
         </div>
         );
       }))}
 
-      <h2 className="font-semibold">Afgeronde interventies</h2>
-      {history.length === 0 && <p className="text-slate-500">Nog geen afgeronde interventies.</p>}
+      <h2 className="font-semibold">{t('hero.history')}</h2>
+      {history.length === 0 && <p className="text-slate-500">{t('hero.noHistory')}</p>}
       {history.map((i) => {
         const mine = myReviews.find((r) => r.incidentId === i.id);
         return mine ? (
-          <p key={i.id} className="rounded bg-green-50 p-2 text-sm">Interventie afgerond. Jouw beoordeling: {mine.rating}★</p>
+          <p key={i.id} className="rounded bg-green-50 p-2 text-sm">{t('hero.finished', { rating: mine.rating })}</p>
         ) : (
-          <ReviewForm key={i.id} incidentId={i.id} label="Hoe was de avonturier? Geef een beoordeling." />
+          <ReviewForm key={i.id} incidentId={i.id} label={t('hero.reviewAdventurer')} />
         );
       })}
 
-      <h2 className="font-semibold">Nieuwe oproepen</h2>
-      {calls.length === 0 && <p className="text-slate-500">Geen oproepen in jouw gebied.</p>}
+      <h2 className="font-semibold">{t('hero.newCalls')}</h2>
+      {calls.length === 0 && <p className="text-slate-500">{t('hero.noCalls')}</p>}
       {await Promise.all(calls.map(async ({ inc, resp }) => {
         const photos = await photosOf(inc.id);
         const veh = await vehicleOf(inc.vehicleId);
         const taken = !!inc.assignedHeroId;
         return (
           <div key={inc.id} className="space-y-2 rounded-lg border bg-white p-4">
-            <p className="font-bold">Recovery nodig op {resp.distanceKm} km</p>
-            <p className="text-sm text-slate-600">{veh ?? 'Voertuig onbekend'} · score {resp.score}{inc.urgency ? ` · ${inc.urgency}` : ''}</p>
+            <p className="font-bold">{t('hero.callTitle', { km: resp.distanceKm })}</p>
+            <p className="text-sm text-slate-600">{veh ?? t('common.unknownVehicle')} · {t('hero.score', { score: resp.score })}{inc.urgency ? ` · ${t(`urgency.${inc.urgency}`)}` : ''}</p>
             {inc.description && <p className="text-sm">{inc.description}</p>}
             <div className="flex gap-2 overflow-x-auto">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {photos.map((p) => <img key={p.id} src={`/api/photo/${p.file}`} alt="Foto" className="h-28 rounded" />)}
+              {photos.map((p) => <img key={p.id} src={`/api/photo/${p.file}`} alt={t('common.photoAlt')} className="h-28 rounded" />)}
             </div>
             {taken ? (
-              <p className="rounded bg-amber-50 p-2 text-sm">Deze hulpvraag werd reeds toegewezen.</p>
+              <p className="rounded bg-amber-50 p-2 text-sm">{t('hero.alreadyAssigned')}</p>
             ) : (
               <div className="flex gap-2">
                 <form action={acceptIncident} className="flex flex-1 gap-2">
                   <input type="hidden" name="incidentId" value={inc.id} />
-                  <input name="eta" type="number" min={1} defaultValue={30} className="w-20 rounded border p-2" aria-label="ETA in minuten" />
-                  <button className="flex-1 rounded bg-emerald-700 p-3 text-white">Accepteren</button>
+                  <input name="eta" type="number" min={1} defaultValue={30} className="w-20 rounded border p-2" aria-label={t('hero.etaAria')} />
+                  <button className="flex-1 rounded bg-emerald-700 p-3 text-white">{t('hero.accept')}</button>
                 </form>
                 <form action={declineIncident}>
                   <input type="hidden" name="incidentId" value={inc.id} />
-                  <button className="rounded border p-3">Weigeren</button>
+                  <button className="rounded border p-3">{t('hero.decline')}</button>
                 </form>
               </div>
             )}
@@ -110,11 +111,11 @@ export default async function HeroPage() {
         );
       }))}
 
-      <h2 className="font-semibold">Meldingenlog</h2>
-      {log.length === 0 && <p className="text-sm text-slate-500">Nog geen meldingen.</p>}
+      <h2 className="font-semibold">{t('hero.notifLog')}</h2>
+      {log.length === 0 && <p className="text-sm text-slate-500">{t('hero.noNotif')}</p>}
       <ul className="space-y-1 text-xs text-slate-600">
         {log.map((n) => (
-          <li key={n.id}>{n.createdAt.toLocaleTimeString('nl-BE')} · <b>{n.channel}</b> {n.status}{n.detail ? ` (${n.detail})` : ''} — {n.title}</li>
+          <li key={n.id}>{f.dateTime(n.createdAt, { timeStyle: 'medium' })} · <b>{n.channel}</b> {n.status}{n.detail ? ` (${n.detail})` : ''} — {n.title}</li>
         ))}
       </ul>
     </div>

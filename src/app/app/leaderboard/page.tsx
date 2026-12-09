@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 
@@ -5,6 +6,7 @@ type Row = { id: string; name: string; cnt: number; rating: number };
 
 export default async function Leaderboard({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
   const { period } = await searchParams;
+  const t = await getTranslations('leaderboard');
   const month = period === 'month';
   const since = month ? sql`AND i.created_at >= date_trunc('month', now())` : sql``;
   const db = await getDb();
@@ -22,11 +24,11 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
   const List = ({ title, unit, rows }: { title: string; unit: string; rows: Row[] }) => (
     <section className="rounded-lg border bg-white p-4">
       <h2 className="mb-2 font-bold">{title}</h2>
-      {rows.length === 0 && <p className="text-sm text-slate-500">Nog niemand.</p>}
+      {rows.length === 0 && <p className="text-sm text-slate-500">{t('nobody')}</p>}
       <ol className="space-y-1">
         {rows.map((r, n) => (
           <li key={r.id} className="flex justify-between">
-            <span>{n + 1}. {r.name} {unit === 'recoveries' && r.rating > 0 ? `(${r.rating}★)` : ''}</span>
+            <span>{n + 1}. {r.name} {unit === t('recoveries') && r.rating > 0 ? `(${r.rating}★)` : ''}</span>
             <b>{r.cnt} {unit}</b>
           </li>
         ))}
@@ -36,12 +38,12 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
   return (
     <div className="space-y-4">
       <div className="flex gap-2 text-sm">
-        <a href="/app/leaderboard" className={`rounded border px-3 py-1 ${!month ? 'bg-slate-800 text-white' : ''}`}>Altijd</a>
-        <a href="/app/leaderboard?period=month" className={`rounded border px-3 py-1 ${month ? 'bg-slate-800 text-white' : ''}`}>Deze maand</a>
+        <a href="/app/leaderboard" className={`rounded border px-3 py-1 ${!month ? 'bg-slate-800 text-white' : ''}`}>{t('always')}</a>
+        <a href="/app/leaderboard?period=month" className={`rounded border px-3 py-1 ${month ? 'bg-slate-800 text-white' : ''}`}>{t('month')}</a>
       </div>
-      <List title="🦸 Super Heroes" unit="recoveries" rows={heroes.rows} />
-      <List title="🙈 Unlucky Adventurers" unit="oproepen" rows={unlucky.rows} />
-      <p className="text-xs text-slate-500">Je kan je profiel verbergen in Profiel &rarr; &quot;Toon mij in ranglijsten&quot;.</p>
+      <List title={t('heroes')} unit={t('recoveries')} rows={heroes.rows} />
+      <List title={t('unlucky')} unit={t('calls')} rows={unlucky.rows} />
+      <p className="text-xs text-slate-500">{t('optOut')}</p>
     </div>
   );
 }

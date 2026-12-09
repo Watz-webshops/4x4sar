@@ -1,0 +1,300 @@
+{
+  "common": {
+    "appName": "Recovery Heroes",
+    "tagline": "De la panne à l’aide en route en quelques minutes.",
+    "back": "Retour",
+    "save": "Enregistrer",
+    "language": "Langue",
+    "photoAlt": "Photo",
+    "unknownVehicle": "Véhicule inconnu"
+  },
+  "status": {
+    "OPEN": "Ouvert",
+    "MATCHING": "Recherche de Heroes",
+    "HERO_INTERESTED": "Hero intéressé",
+    "ASSIGNED": "Assigné",
+    "EN_ROUTE": "En route",
+    "ARRIVED": "Sur place",
+    "RECOVERING": "Dépannage en cours",
+    "RESOLVED": "Résolu",
+    "CLOSED": "Clôturé"
+  },
+  "event": {
+    "INCIDENT_CREATED": "Appel créé",
+    "PHOTO_ADDED": "Photo ajoutée",
+    "MATCHING_STARTED": "Recherche de Heroes lancée",
+    "HERO_NOTIFIED": "Hero prévenu",
+    "HERO_ACCEPTED": "Un Hero a accepté",
+    "HERO_ASSIGNED": "Hero assigné",
+    "HERO_EN_ROUTE": "Hero en route",
+    "HERO_ARRIVED": "Hero sur place",
+    "RECOVERY_STARTED": "Dépannage commencé",
+    "RECOVERY_COMPLETED": "Dépannage terminé",
+    "INCIDENT_CLOSED": "Appel clôturé",
+    "EMAIL_FALLBACK_SENT": "E-mail de secours envoyé",
+    "SHARING_SUGGESTED": "Partage suggéré",
+    "SHARE_CLICKED": "Appel partagé"
+  },
+  "equipment": {
+    "winch": "Treuil",
+    "snatch_strap": "Sangle de remorquage",
+    "kinetic_rope": "Corde cinétique",
+    "sand_tracks": "Plaques de désensablage",
+    "compressor": "Compresseur",
+    "high_lift_jack": "Cric High-Lift",
+    "first_aid": "Trousse de secours"
+  },
+  "experience": {
+    "BEGINNER": "Débutant",
+    "REGELMATIG": "Régulier",
+    "GEVORDERD": "Avancé",
+    "EXPERT": "Expert"
+  },
+  "availability": {
+    "ONLINE": "En ligne",
+    "BUSY": "Occupé",
+    "OFFLINE": "Hors ligne"
+  },
+  "urgency": {
+    "label": "Urgence",
+    "LAAG": "Faible",
+    "NORMAAL": "Normale",
+    "HOOG": "Élevée"
+  },
+  "radius": {
+    "unlimited": "Illimité",
+    "km": "{n} km"
+  },
+  "disclaimer": {
+    "text": "Recovery Heroes facilite uniquement le contact entre utilisateurs. Toutes les interventions sont effectuées sous la propre responsabilité des parties concernées."
+  },
+  "landing": {
+    "loginTitle": "Se connecter ou s’inscrire",
+    "emailPlaceholder": "votre@email.be",
+    "sendLink": "Envoyez-moi un lien de connexion",
+    "google": "Continuer avec Google",
+    "apple": "Continuer avec Apple",
+    "deleted": "Votre compte a été supprimé.",
+    "errorEmail": "Vérifiez votre adresse e-mail.",
+    "errorRate": "Trop de tentatives. Réessayez dans {minutes} minutes.",
+    "demoTitle": "Connexion démo",
+    "demoAdventurer": "Se connecter en Aventurier (Ann)",
+    "demoHero": "Se connecter en Hero (Hugo, à portée)",
+    "demoBoth": "Se connecter en tant que les deux (Bea)",
+    "demoFar": "Hero hors de portée (Felix)",
+    "demoAdmin": "Modérateur (Mo)",
+    "demoTip": "Astuce : ouvrez un second profil de navigateur ou une fenêtre privée pour tester les deux rôles en même temps."
+  },
+  "check": {
+    "title": "Vérifiez votre boîte mail",
+    "body": "Nous avons envoyé un lien de connexion à {email}. Le lien est valable 15 minutes.",
+    "devTitle": "Mode test (DEV_SHOW_MAGIC_LINK)",
+    "devLink": "Cliquez ici pour vous connecter"
+  },
+  "mail": {
+    "subject": "Connexion à Recovery Heroes",
+    "body": "Cliquez pour vous connecter (valable 15 minutes) :",
+    "button": "Se connecter"
+  },
+  "welcome": {
+    "title": "Bienvenue sur Recovery Heroes",
+    "intro": "Terminez encore votre profil ({email}).",
+    "errorDisclaimer": "Vous devez accepter la clause de non-responsabilité pour continuer.",
+    "name": "Nom",
+    "phone": "Téléphone (jamais public)",
+    "iAm": "Je suis",
+    "roleAdventurer": "Aventurier (je cherche de l’aide)",
+    "roleHero": "Hero (je veux aider)",
+    "submit": "Terminer l’inscription"
+  },
+  "role": {
+    "adventurer": "Aventurier",
+    "hero": "Hero"
+  },
+  "header": {
+    "profile": "Profil",
+    "leaderboard": "Classement",
+    "moderation": "Modération",
+    "switchTo": "Passer en {role}",
+    "logout": "Quitter"
+  },
+  "push": {
+    "unsupported": "Notifications indisponibles",
+    "iosHint": "iPhone : ajoutez d’abord l’app à votre écran d’accueil",
+    "denied": "Notifications bloquées dans votre navigateur",
+    "enable": "Activer les notifications",
+    "on": "Activées",
+    "onTitle": "Les notifications sont activées",
+    "failed": "Échec de l’activation"
+  },
+  "dashboard": {
+    "needHelp": "J’AI BESOIN D’AIDE",
+    "myCalls": "Mes appels",
+    "none": "Aucun appel pour l’instant."
+  },
+  "help": {
+    "title": "Besoin d’aide",
+    "rateLimit": "Vous avez atteint la limite quotidienne (10 appels ou 50 photos par jour). Réessayez demain ou partagez votre détresse sur les réseaux sociaux.",
+    "step1": "1. Où êtes-vous bloqué ?",
+    "gps": "Ma position GPS",
+    "testLocation": "Utiliser la position de test",
+    "locating": "Localisation en cours...",
+    "gpsFound": "Position GPS trouvée",
+    "gpsFailed": "GPS indisponible. Utilisez la position de test.",
+    "testLocationUsed": "Position de test (Bruxelles)",
+    "step2": "2. Photo (au moins 1)",
+    "photoReady": "Photo prête ({kb} ko)",
+    "optional": "Facultatif",
+    "description": "Description",
+    "send": "ENVOYER L’APPEL",
+    "sending": "Envoi..."
+  },
+  "incident": {
+    "status": "Statut",
+    "notified": "{n} Hero(s) prévenu(s)",
+    "comes": "{name} vient aider",
+    "eta": "ETA {min} min",
+    "reportHero": "Signaler le Hero",
+    "waiting": "En attente d’un Hero...",
+    "escalation": "Escalade",
+    "step1": "Premiers Heroes prévenus",
+    "step2": "Deuxième tour prévenu (T+5)",
+    "step3": "E-mail de secours (T+10)",
+    "step4": "Partage suggéré (T+15)",
+    "demoNext": "⏩ Démo : passer à l’étape suivante",
+    "sharePrompt": "Aucun Hero en route. Partagez votre appel pour obtenir de l’aide :",
+    "shareTitle": "Partagez votre appel pour plus d’aide",
+    "shareText": "Dépannage nécessaire. Voir les détails :",
+    "publicPage": "Voir la page publique",
+    "rated": "Vous avez donné {rating}★ à {name}. Merci !",
+    "reviewQuestion": "Comment était l’aide de {name} ?",
+    "confirmClose": "Confirmer la résolution et clôturer"
+  },
+  "hero": {
+    "availability": "Disponibilité",
+    "notAvailable": "n.d.",
+    "myInterventions": "Mes interventions",
+    "noneActive": "Aucune intervention active.",
+    "exactLocation": "Position exacte",
+    "map": "carte",
+    "next": {
+      "ASSIGNED": "Je suis en route",
+      "EN_ROUTE": "Je suis arrivé",
+      "ARRIVED": "Dépannage commencé",
+      "RECOVERING": "Dépannage terminé"
+    },
+    "history": "Interventions terminées",
+    "noHistory": "Aucune intervention terminée.",
+    "finished": "Intervention terminée. Votre évaluation : {rating}★",
+    "reviewAdventurer": "Comment était l’aventurier ? Donnez une évaluation.",
+    "newCalls": "Nouveaux appels",
+    "noCalls": "Aucun appel dans votre zone.",
+    "callTitle": "Dépannage nécessaire à {km} km",
+    "score": "score {score}",
+    "alreadyAssigned": "Cette demande d’aide a déjà été attribuée.",
+    "etaAria": "ETA en minutes",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "notifLog": "Journal des notifications",
+    "noNotif": "Aucune notification."
+  },
+  "review": {
+    "comment": "Commentaire (facultatif)",
+    "submit": "Envoyer l’évaluation"
+  },
+  "profile": {
+    "saved": "Enregistré.",
+    "title": "Mon profil",
+    "name": "Nom",
+    "nickname": "Pseudo (pour les classements)",
+    "phone": "Téléphone (jamais public)",
+    "showInLeaderboard": "Me montrer dans les classements",
+    "verification": "Vérification",
+    "emailVerified": "E-mail : vérifié ✓",
+    "emailNot": "E-mail : non vérifié",
+    "phoneNone": "Téléphone : aucun numéro renseigné",
+    "phoneVerified": "Téléphone : vérifié ✓",
+    "phoneNot": "Téléphone : non vérifié",
+    "sendCode": "Envoyer le code de vérification",
+    "codePlaceholder": "Code à 6 chiffres",
+    "confirm": "Confirmer",
+    "devCode": "Mode test : code {code}",
+    "wrongCode": "Code incorrect.",
+    "vehicles": "Mes véhicules",
+    "noVehicles": "Aucun véhicule.",
+    "remove": "Supprimer",
+    "brand": "Marque",
+    "model": "Modèle",
+    "year": "Année",
+    "weight": "Poids (kg)",
+    "plate": "Plaque d’immatriculation (jamais publique)",
+    "addVehicle": "Ajouter un véhicule",
+    "heroTitle": "Profil Hero",
+    "radius": "Zone d’action",
+    "experience": "Expérience",
+    "maxWeight": "Poids max. récupérable (kg)",
+    "equipment": "Équipement",
+    "home": "Position du domicile : {lat}, {lng}",
+    "useGps": "Utiliser mon GPS",
+    "useTest": "Position de test (Bruxelles)",
+    "saveHero": "Enregistrer le profil Hero",
+    "privacyTitle": "Vie privée et données",
+    "export": "Télécharger toutes mes données (JSON)",
+    "deleteWord": "SUPPRIMER",
+    "deleteIntro": "La suppression du compte efface votre nom, e-mail, téléphone, plaques et photos. Vos appels sont conservés anonymement pour les statistiques. Tapez <b>{word}</b> pour confirmer.",
+    "deleteConfirm": "Tapez le mot {word} pour confirmer.",
+    "deleteOpenIncident": "Vous avez encore un appel en cours. Clôturez-le d’abord.",
+    "deleteActive": "Vous avez encore une intervention en cours. Terminez-la d’abord.",
+    "deleteButton": "Supprimer définitivement le compte"
+  },
+  "leaderboard": {
+    "always": "Toujours",
+    "month": "Ce mois-ci",
+    "heroes": "🦸 Super Heroes",
+    "unlucky": "🙈 Unlucky Adventurers",
+    "recoveries": "dépannages",
+    "calls": "appels",
+    "nobody": "Personne pour l’instant.",
+    "optOut": "Vous pouvez vous masquer dans Profil → « Me montrer dans les classements »."
+  },
+  "report": {
+    "thanks": "Merci, votre signalement a été reçu. Un modérateur l’examinera.",
+    "titleUSER": "Signaler un utilisateur",
+    "titleINCIDENT": "Signaler un incident",
+    "titlePHOTO": "Signaler une photo",
+    "placeholder": "Qu’est-ce qui ne va pas ? (p. ex. faux appel, photo inappropriée)",
+    "submit": "Envoyer le signalement",
+    "err": {
+      "type": "Type invalide",
+      "target": "Cible invalide",
+      "reason": "Indiquez un motif (au moins 3 caractères)"
+    }
+  },
+  "public": {
+    "title": "Dépannage nécessaire",
+    "region": "Près de {lat}, {lng} (±{radius} m)",
+    "mapTitle": "Position anonymisée",
+    "photoAlt": "Photo de l’incident",
+    "cta": "JE PEUX AIDER",
+    "reportIncident": "Signaler cet incident",
+    "reportPhoto": "Signaler une photo",
+    "share": "Partager cet appel",
+    "shareText": "Dépannage nécessaire{vehicle}. Voir les détails :",
+    "ogTitle": "Dépannage nécessaire{vehicle} ({status})",
+    "ogDescription": "Un conducteur de 4x4 est bloqué et cherche de l’aide. Pouvez-vous aider ? Recovery Heroes.",
+    "notFound": "Incident introuvable"
+  },
+  "share": {
+    "copy": "Copier le lien",
+    "copied": "Copié !",
+    "prompt": "Copier le lien"
+  },
+  "notify": {
+    "callTitle": "Dépannage nécessaire à {km} km",
+    "emailSubject": "Dépannage nécessaire à {km} km : aucun Hero en route",
+    "emailBody": "Aucun Hero n’est encore en route vers un aventurier près de chez vous. Ouvrez l’app pour aider.",
+    "shareTitle": "Aucun Hero en route : partagez votre appel",
+    "shareBody": "Partagez votre appel via Facebook, WhatsApp, Telegram ou Messenger.",
+    "sharePush": "Partagez votre appel pour plus d’aide."
+  }
+}

@@ -9,7 +9,8 @@ import { getSession } from '@/lib/session';
 export async function deleteAccount(formData: FormData) {
   const s = await getSession();
   if (!s) redirect('/');
-  if (String(formData.get('confirm') || '').trim().toUpperCase() !== 'VERWIJDER') redirect('/app/profile?delete=confirm');
+  const words = ['VERWIJDER', 'SUPPRIMER', 'DELETE', 'LÖSCHEN'];
+  if (!words.includes(String(formData.get('confirm') || '').trim().toUpperCase())) redirect('/app/profile?delete=confirm');
   const blocker = await deletionBlocker(s.user.id);
   if (blocker) redirect(`/app/profile?delete=${blocker}`);
   await anonymizeUser(s.user.id);

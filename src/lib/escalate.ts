@@ -2,6 +2,7 @@ import { and, eq, inArray, lt } from 'drizzle-orm';
 import { getDb, schema } from './db';
 import { dueSteps, escalationScale, type EscalationAction } from './escalation';
 import { logEvent } from './events';
+import { translatorFor } from '@/i18n/server';
 import { recordInApp, sendEmail, sendPush, sendWhatsApp } from './notify';
 
 const { incidents, heroResponses, vehicles } = schema;
@@ -9,22 +10,30 @@ const ACTIVE = ['OPEN', 'MATCHING'];
 
 type Incident = typeof incidents.$inferSelect;
 
-async function vehicleLabel(vehicleId: string | null) {
-  if (!vehicleId) return 'Voertuig onbekend';
+/** Messages go out in the recipient's own language, not the language of whoever triggered the step. */
+async function tFor(userId: string) {
+  const db = await getDb();
+  const [u] = await db.select({ language: schema.users.language }).from(schema.users).where(eq(schema.users.id, userId));
+  return translatorFor(u?.language);
+}
+
+async function vehicleLabel(vehicleId: string | null, unknown: string) {
+  if (!vehicleId) return unknown;
   const db = await getDb();
   const [v] = await db.select().from(vehicles).where(eq(vehicles.id, vehicleId));
-  return v ? `${v.brand} ${v.model}` : 'Voertuig onbekend';
+  return v ? `${v.brand} ${v.model}` : unknown;
 }
 
 async function notifyRound(inc: Incident, round: number) {
   const db = await getDb();
   const queued = await db.select().from(heroResponses)
     .where(and(eq(heroResponses.incidentId, inc.id), eq(heroResponses.round, round), eq(heroResponses.status, 'QUEUED')));
-  const label = await vehicleLabel(inc.vehicleId);
   for (const r of queued) {
+    const t = await tFor(r.heroId);
+    const label = await vehicleLabel(inc.vehicleId, t('common.unknownVehicle'));
     await db.update(heroResponses).set({ status: 'NOTIFIED', notifiedAt: new Date() }).where(eq(heroResponses.id, r.id));
     await logEvent(inc.id, 'HERO_NOTIFIED');
-    const title = `Recovery nodig op ${r.distanceKm} km`;
+    const title = t('notify.callTitle', { km: r.distanceKm });
     await recordInApp(r.heroId, inc.id, title, label);
     await sendPush(r.heroId, inc.id, { title, body: label, url: '/app/hero', tag: inc.id });
     console.log(`[notify] ronde ${round}: hero=${r.heroId} incident=${inc.id} afstand=${r.distanceKm}km score=${r.score}`);
@@ -36,8 +45,8 @@ async function emailFallback(inc: Incident) {
   const waiting = await db.select().from(heroResponses)
     .where(and(eq(heroResponses.incidentId, inc.id), eq(heroResponses.status, 'NOTIFIED')));
   for (const r of waiting) {
-    await sendEmail(r.heroId, inc.id, `Recovery nodig op ${r.distanceKm} km: nog geen Hero onderweg`,
-      '<p>Er is nog geen Hero onderweg naar een avonturier in jouw buurt. Open de app om te helpen.</p>');
+    const t = await tFor(r.heroId);
+    await sendEmail(r.heroId, inc.id, t('notify.emailSubject', { km: r.distanceKm }), `<p>${t('notify.emailBody')}</p>`);
   }
   if (waiting.length) await logEvent(inc.id, 'EMAIL_FALLBACK_SENT');
 }
@@ -46,13 +55,14 @@ async function suggestSharing(inc: Incident) {
   const db = await getDb();
   await db.update(incidents).set({ shareSuggestedAt: new Date() }).where(eq(incidents.id, inc.id));
   await logEvent(inc.id, 'SHARING_SUGGESTED');
-  const title = 'Nog geen Hero onderweg: deel je oproep';
-  await recordInApp(inc.ownerId, inc.id, title, 'Deel je oproep via Facebook, WhatsApp, Telegram of Messenger.');
-  await sendPush(inc.ownerId, inc.id, { title, body: 'Deel je oproep voor extra hulp.', url: `/app/incident/${inc.id}`, tag: inc.id });
+  const t = await tFor(inc.ownerId);
+  const title = t('notify.shareTitle');
+  await recordInApp(inc.ownerId, inc.id, title, t('notify.shareBody'));
+  await sendPush(inc.ownerId, inc.id, { title, body: t('notify.sharePush'), url: `/app/incident/${inc.id}`, tag: inc.id });
   // Last resort: WhatsApp (feature flag) for heroes that still did not respond.
   const waiting = await db.select().from(heroResponses)
     .where(and(eq(heroResponses.incidentId, inc.id), eq(heroResponses.status, 'NOTIFIED')));
-  for (const r of waiting) await sendWhatsApp(r.heroId, inc.id, `Recovery nodig op ${r.distanceKm} km`);
+  for (const r of waiting) await sendWhatsApp(r.heroId, inc.id, (await tFor(r.heroId))('notify.callTitle', { km: r.distanceKm }));
 }
 
 async function run(inc: Incident, action: EscalationAction) {

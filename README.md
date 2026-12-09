@@ -61,6 +61,18 @@ Gebruik na een `git pull` eenmalig `npm run setup`: dat voegt `AUTH_SECRET` toe 
 
 Let op: `DEV_SHOW_MAGIC_LINK` wordt in een productiebuild genegeerd, dus voor inloggen via e-mail in zo'n omgeving heb je `RESEND_API_KEY` nodig. De demo-login blijft dan wel werken zolang `DEMO_MODE=true`.
 
+## Nieuw in mijlpaal 5 (hardening en meertaligheid)
+
+- **Talen**: Nederlands, Frans, Engels, Duits (next-intl, zonder taalprefix in de URL). Taalkeuze: cookie `lang` (taalwisselaar op de landingspagina en in het profiel) → taal van de ingelogde gebruiker → `Accept-Language` van de browser → Nederlands. Pushmeldingen en e-mails gaan uit in de taal van de **ontvanger**.
+  - Teksten staan in `messages/{nl,fr,en,de}.json`, **gegenereerd** uit `scripts/messages-source.py` (één tabel, vier talen). Pas teksten daar aan en draai `python3 scripts/messages-source.py`. Een unit-test bewaakt dat alle talen dezelfde sleutels en placeholders hebben.
+  - De disclaimertekst en de FR/DE/EN-vertalingen zijn niet juridisch nagekeken. Laat de disclaimer controleren voor je live gaat.
+  - De moderatiepagina's (`/admin/*`) blijven bewust Nederlands.
+- **Rate limits** (tabel `rate_events`): registratie 5/dag/IP, login 20/uur/IP, oproepen 10/dag/gebruiker, foto's 50/dag/gebruiker, met duidelijke melding in de UI.
+- **GDPR**: data-export (`/app/profile/export`, JSON) en account verwijderen (anonimiseert naam, e-mail, telefoon, nummerplaten, foto's en pushabonnementen; oproepen blijven anoniem voor statistiek). Bewaartermijn via `RETENTION_DAYS`, opruiming via `/api/cron/maintenance`.
+- **Versleutelde persoonsgegevens**: telefoon en nummerplaat met AES-256-GCM (`PII_KEY`, aangemaakt door `npm run setup`). Bewaar deze sleutel: zonder sleutel zijn de gegevens onleesbaar.
+- **Beveiligingsheaders**: CSP, HSTS (productie), X-Content-Type-Options, Referrer-Policy, X-Frame-Options.
+- **Audit en logging**: `audit_log` (login, registratie, oproep, acceptatie, melding, moderatie, verwijdering) en JSON-logs; admin-pagina's `/admin/audit` en `/admin/kpis`. De KPI's worden op aanvraag berekend uit `incident_events` (geen aparte `kpi_events`-tabel).
+
 ## Testen vanaf je telefoon (GitHub Codespaces)
 1. Open in je mobiele browser (desktop-weergave) github.com/codespaces en kies *New codespace*.
 2. Repo `Watz-webshops/4x4sar`, branch `claude/pensive-tesla-tln116`.

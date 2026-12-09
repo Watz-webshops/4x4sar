@@ -1,4 +1,6 @@
 'use server';
+import { cookies } from 'next/headers';
+import { isLocale } from '@/i18n/config';
 import { redirect } from 'next/navigation';
 import { eq, sql } from 'drizzle-orm';
 import { signIn } from '@/auth';
@@ -49,6 +51,8 @@ export async function completeRegistration(formData: FormData) {
   if (roles.includes('hero')) {
     await db.insert(heroProfiles).values({ userId: s.user.id, homeLat: 50.8503, homeLng: 4.3517 }).onConflictDoNothing();
   }
+  const lang = String(formData.get('language'));
+  if (isLocale(lang)) (await cookies()).set('lang', lang, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
   await audit('REGISTERED', { actorId: s.user.id, detail: roles.join(',') });
   revalidatePath('/app', 'layout');
   redirect(roles.includes('hero') ? '/app/profile?saved=1' : '/app');
