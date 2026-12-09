@@ -147,7 +147,16 @@
     "optional": "Optional",
     "description": "Description",
     "send": "SEND CALL",
-    "sending": "Sending..."
+    "sending": "Sending...",
+    "addPhoto": "Add photo",
+    "photosCount": "{n} of 5 photos",
+    "removePhoto": "Remove photo",
+    "meeting": "Meeting point (optional)",
+    "meetingHint": "Vehicle hard to reach? Pick a point where your Hero can meet you. Your Hero only sees it after assignment.",
+    "meetingSet": "Meeting point: {lat}, {lng}",
+    "meetingGps": "My current position",
+    "meetingClear": "Clear",
+    "activeLimit": "You already have the maximum number of open calls. Close one first."
   },
   "incident": {
     "status": "Status",
@@ -196,7 +205,12 @@
     "accept": "Accept",
     "decline": "Decline",
     "notifLog": "Notification log",
-    "noNotif": "No notifications yet."
+    "noNotif": "No notifications yet.",
+    "meeting": "Meeting point",
+    "shareLocation": "Share my live location",
+    "shareLocationOn": "Live location is on (stop)",
+    "shareLocationHint": "The more accurate your position, the better the calls near you. Only the app uses this; it is never shown.",
+    "locationFailed": "Location unavailable"
   },
   "review": {
     "comment": "Feedback (optional)",
@@ -245,7 +259,11 @@
     "deleteConfirm": "Type the word {word} to confirm.",
     "deleteOpenIncident": "You still have an open call. Close it first.",
     "deleteActive": "You still have an active intervention. Finish it first.",
-    "deleteButton": "Delete account permanently"
+    "deleteButton": "Delete account permanently",
+    "winchCapacity": "Winch pulling capacity (kg)",
+    "vehiclePhoto": "Vehicle photo (optional)",
+    "codeRate": "Too many codes requested. Try again later.",
+    "codeFailed": "The SMS could not be sent. Check your number (with country code, e.g. +32...)."
   },
   "leaderboard": {
     "always": "All time",
@@ -296,5 +314,51 @@
     "shareTitle": "No Hero on the way yet: share your call",
     "shareBody": "Share your call via Facebook, WhatsApp, Telegram or Messenger.",
     "sharePush": "Share your call for extra help."
+  },
+  "admin": {
+    "nav": {
+      "reports": "Reports",
+      "kpis": "KPIs",
+      "audit": "Audit",
+      "app": "To the app"
+    },
+    "reports": {
+      "title": "Moderation: reports",
+      "none": "No reports.",
+      "save": "Save",
+      "viewIncident": "View incident",
+      "blockUser": "Block user",
+      "unblockUser": "Unblock user",
+      "blocked": "Blocked",
+      "removePhoto": "Remove photo",
+      "photoGone": "Photo removed",
+      "status": {
+        "OPEN": "Open",
+        "IN_REVIEW": "In review",
+        "RESOLVED": "Resolved",
+        "DISMISSED": "Dismissed"
+      }
+    },
+    "audit": {
+      "title": "Audit log (last 200)",
+      "time": "Time",
+      "action": "Action",
+      "user": "User",
+      "target": "Target",
+      "detail": "Detail",
+      "none": "No events yet."
+    },
+    "kpis": {
+      "title": "KPIs ({n} calls)",
+      "time_to_first_hero": "Median: call to first Hero notified",
+      "time_to_first_acceptance": "Median: call to first acceptance",
+      "time_to_arrival": "Median: call to Hero on site",
+      "time_to_resolution": "Median: call to recovery completed",
+      "matching_success_rate": "Calls with at least one matched Hero",
+      "share_conversion_rate": "Shared calls that still got a Hero",
+      "minutes": "{n} min",
+      "seconds": "{n} s",
+      "hours": "{n} h"
+    }
   }
 }

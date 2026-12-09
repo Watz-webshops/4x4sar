@@ -1,4 +1,6 @@
 'use server';
+import { randomInt } from 'node:crypto';
+import { sendSms, smsConfigured } from '@/lib/twilio';
 import { cookies } from 'next/headers';
 import { isLocale } from '@/i18n/config';
 import { redirect } from 'next/navigation';
@@ -62,10 +64,16 @@ export async function completeRegistration(formData: FormData) {
 export async function sendPhoneCode() {
   const s = await getSession();
   if (!s || !s.user.phone) redirect('/app/profile');
-  const code = String(Math.floor(100000 + Math.random() * 900000));
+  if (!(await consume('sms', s.user.id)).ok) redirect('/app/profile?code=rate');
+  const code = String(randomInt(100000, 1000000));
   const db = await getDb();
   await db.update(schema.users).set({ phoneCode: code }).where(eq(schema.users.id, s.user.id));
-  console.log(`[sms] code voor ${s.user.phone}: ${code}`);
+  if (smsConfigured()) {
+    const r = await sendSms(s.user.phone, `Recovery Heroes: ${code}`);
+    if (!r.ok) redirect('/app/profile?code=failed');
+  } else {
+    console.log(`[sms] code voor ${s.user.phone}: ${code}`);
+  }
   redirect('/app/profile?code=sent');
 }
 

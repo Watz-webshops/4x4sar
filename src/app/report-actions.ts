@@ -38,3 +38,33 @@ export async function updateReportStatus(formData: FormData) {
   await audit('REPORT_MODERATED', { actorId: s.user.id, targetType: 'REPORT', targetId: String(formData.get('reportId')), detail: status });
   redirect('/admin/reports');
 }
+
+async function requireAdmin() {
+  const s = await getSession();
+  if (!s?.user.isAdmin) redirect('/app');
+  return s;
+}
+
+/** Block: the user can no longer use the app (session is refused) and stops receiving calls. */
+export async function setUserBlocked(formData: FormData) {
+  const s = await requireAdmin();
+  const userId = String(formData.get('userId'));
+  const block = formData.get('block') === '1';
+  if (userId === s.user.id) redirect('/admin/reports'); // never lock yourself out
+  const db = await getDb();
+  await db.update(schema.users).set({ blockedAt: block ? new Date() : null }).where(eq(schema.users.id, userId));
+  if (block) await db.update(schema.heroProfiles).set({ availability: 'OFFLINE' }).where(eq(schema.heroProfiles.userId, userId));
+  await audit(block ? 'USER_BLOCKED' : 'USER_UNBLOCKED', { actorId: s.user.id, targetType: 'USER', targetId: userId });
+  redirect('/admin/reports');
+}
+
+/** Remove a reported photo entirely (row and stored bytes). */
+export async function removePhoto(formData: FormData) {
+  const s = await requireAdmin();
+  const file = String(formData.get('file'));
+  const db = await getDb();
+  await db.delete(schema.incidentPhotos).where(eq(schema.incidentPhotos.file, file));
+  await db.delete(schema.photoBlobs).where(eq(schema.photoBlobs.file, file));
+  await audit('PHOTO_REMOVED', { actorId: s.user.id, targetType: 'PHOTO', targetId: file });
+  redirect('/admin/reports');
+}

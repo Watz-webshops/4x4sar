@@ -147,7 +147,16 @@
     "optional": "Optioneel",
     "description": "Beschrijving",
     "send": "VERSTUUR OPROEP",
-    "sending": "Versturen..."
+    "sending": "Versturen...",
+    "addPhoto": "Foto toevoegen",
+    "photosCount": "{n} van 5 foto’s",
+    "removePhoto": "Verwijder foto",
+    "meeting": "Ontmoetingspunt (optioneel)",
+    "meetingHint": "Staat je voertuig moeilijk bereikbaar? Geef een punt aan waar je Hero kan afspreken. Je Hero ziet dit pas na toewijzing.",
+    "meetingSet": "Ontmoetingspunt: {lat}, {lng}",
+    "meetingGps": "Mijn huidige positie",
+    "meetingClear": "Wissen",
+    "activeLimit": "Je hebt al het maximum aantal lopende oproepen. Sluit er eerst een af."
   },
   "incident": {
     "status": "Status",
@@ -196,7 +205,12 @@
     "accept": "Accepteren",
     "decline": "Weigeren",
     "notifLog": "Meldingenlog",
-    "noNotif": "Nog geen meldingen."
+    "noNotif": "Nog geen meldingen.",
+    "meeting": "Ontmoetingspunt",
+    "shareLocation": "Deel mijn live locatie",
+    "shareLocationOn": "Live locatie staat aan (stop)",
+    "shareLocationHint": "Hoe nauwkeuriger je positie, hoe beter je oproepen in je buurt krijgt. Alleen de app gebruikt dit; het wordt nooit getoond.",
+    "locationFailed": "Locatie niet beschikbaar"
   },
   "review": {
     "comment": "Feedback (optioneel)",
@@ -245,7 +259,11 @@
     "deleteConfirm": "Typ het woord {word} om te bevestigen.",
     "deleteOpenIncident": "Je hebt nog een lopende oproep. Sluit die eerst af.",
     "deleteActive": "Je hebt nog een lopende interventie. Rond die eerst af.",
-    "deleteButton": "Account definitief verwijderen"
+    "deleteButton": "Account definitief verwijderen",
+    "winchCapacity": "Lier-trekkracht (kg)",
+    "vehiclePhoto": "Foto van het voertuig (optioneel)",
+    "codeRate": "Te veel codes aangevraagd. Probeer het later opnieuw.",
+    "codeFailed": "De sms kon niet verzonden worden. Controleer je nummer (met landcode, bv. +32...)."
   },
   "leaderboard": {
     "always": "Altijd",
@@ -296,5 +314,51 @@
     "shareTitle": "Nog geen Hero onderweg: deel je oproep",
     "shareBody": "Deel je oproep via Facebook, WhatsApp, Telegram of Messenger.",
     "sharePush": "Deel je oproep voor extra hulp."
+  },
+  "admin": {
+    "nav": {
+      "reports": "Meldingen",
+      "kpis": "KPI’s",
+      "audit": "Audit",
+      "app": "Naar de app"
+    },
+    "reports": {
+      "title": "Moderatie: meldingen",
+      "none": "Geen meldingen.",
+      "save": "Opslaan",
+      "viewIncident": "Bekijk incident",
+      "blockUser": "Gebruiker blokkeren",
+      "unblockUser": "Blokkade opheffen",
+      "blocked": "Geblokkeerd",
+      "removePhoto": "Foto verwijderen",
+      "photoGone": "Foto verwijderd",
+      "status": {
+        "OPEN": "Open",
+        "IN_REVIEW": "In behandeling",
+        "RESOLVED": "Opgelost",
+        "DISMISSED": "Afgewezen"
+      }
+    },
+    "audit": {
+      "title": "Auditlog (laatste 200)",
+      "time": "Tijd",
+      "action": "Actie",
+      "user": "Gebruiker",
+      "target": "Doel",
+      "detail": "Detail",
+      "none": "Nog geen gebeurtenissen."
+    },
+    "kpis": {
+      "title": "KPI’s ({n} oproepen)",
+      "time_to_first_hero": "Mediaan: oproep tot eerste Hero gemeld",
+      "time_to_first_acceptance": "Mediaan: oproep tot eerste acceptatie",
+      "time_to_arrival": "Mediaan: oproep tot Hero ter plaatse",
+      "time_to_resolution": "Mediaan: oproep tot recovery voltooid",
+      "matching_success_rate": "Oproepen met minstens één gematchte Hero",
+      "share_conversion_rate": "Gedeelde oproepen die alsnog een Hero kregen",
+      "minutes": "{n} min",
+      "seconds": "{n} s",
+      "hours": "{n} u"
+    }
   }
 }

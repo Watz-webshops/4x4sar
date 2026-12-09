@@ -37,6 +37,8 @@ export interface HeroIncidentView {
   urgency: string | null;
   /** Exact position, only for the hero that is assigned to this incident. */
   exactLocation: { lat: number; lng: number } | null;
+  /** Optional meeting point chosen by the adventurer, same visibility rule as the exact location. */
+  meetingLocation: { lat: number; lng: number } | null;
 }
 
 export function toHeroIncidentView(i: Incident, v: Vehicle | null, viewerHeroId: string): HeroIncidentView {
@@ -49,5 +51,6 @@ export function toHeroIncidentView(i: Incident, v: Vehicle | null, viewerHeroId:
     description: i.description,
     urgency: i.urgency,
     exactLocation: assigned ? { lat: i.vehicleLat, lng: i.vehicleLng } : null,
+    meetingLocation: assigned && i.meetingLat !== null && i.meetingLng !== null ? { lat: i.meetingLat, lng: i.meetingLng } : null,
   };
 }

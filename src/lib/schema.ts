@@ -19,6 +19,7 @@ export const users = pgTable('users', {
   incidentDisclaimerAcceptedAt: timestamp('incident_disclaimer_accepted_at'),
   isAdmin: boolean('is_admin').notNull().default(false),
   deletedAt: timestamp('deleted_at'),
+  blockedAt: timestamp('blocked_at'),
   nickname: text('nickname'),
   phone: text('phone'),
   showInLeaderboard: boolean('show_in_leaderboard').notNull().default(true),
@@ -35,6 +36,7 @@ export const vehicles = pgTable('vehicles', {
   year: integer('year'),
   weightKg: integer('weight_kg'),
   plate: text('plate'),
+  photoFile: text('photo_file'),
   deletedAt: timestamp('deleted_at'),
 });
 
@@ -45,6 +47,8 @@ export const heroProfiles = pgTable('hero_profiles', {
   experience: text('experience').notNull().default('REGELMATIG'),
   equipment: text('equipment').notNull().default(''), // comma separated
   maxRecoveryWeightKg: integer('max_recovery_weight_kg'),
+  winchCapacityKg: integer('winch_capacity_kg'),
+  lastKnownAt: timestamp('last_known_at'),
   homeLat: doublePrecision('home_lat').notNull(),
   homeLng: doublePrecision('home_lng').notNull(),
   lastKnownLat: doublePrecision('last_known_lat'),
@@ -58,6 +62,8 @@ export const incidents = pgTable('incidents', {
   status: text('status').notNull().default('OPEN'),
   vehicleLat: doublePrecision('vehicle_lat').notNull(),
   vehicleLng: doublePrecision('vehicle_lng').notNull(),
+  meetingLat: doublePrecision('meeting_lat'),
+  meetingLng: doublePrecision('meeting_lng'),
   description: text('description'),
   urgency: text('urgency'),
   assignedHeroId: text('assigned_hero_id'),

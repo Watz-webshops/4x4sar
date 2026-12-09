@@ -56,6 +56,8 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
             {code === 'sent' && process.env.DEV_SHOW_MAGIC_LINK === 'true' && process.env.NODE_ENV !== 'production' && u.phoneCode && (
               <p className="rounded bg-amber-50 p-2 text-xs">{t('profile.devCode', { code: u.phoneCode })}</p>
             )}
+            {code === 'rate' && <p className="text-sm text-red-700">{t('profile.codeRate')}</p>}
+            {code === 'failed' && <p className="text-sm text-red-700">{t('profile.codeFailed')}</p>}
             {code === 'wrong' && <p className="text-sm text-red-700">{t('profile.wrongCode')}</p>}
           </div>
         )}
@@ -65,18 +67,23 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
         <h2 className="font-bold">{t('profile.vehicles')}</h2>
         {vs.length === 0 && <p className="text-sm text-slate-500">{t('profile.noVehicles')}</p>}
         {vs.map((v) => (
-          <form key={v.id} action={deleteVehicle} className="flex items-center justify-between rounded border p-2">
+          <form key={v.id} action={deleteVehicle} className="flex items-center justify-between gap-2 rounded border p-2">
             <input type="hidden" name="vehicleId" value={v.id} />
-            <span>{v.brand} {v.model} {v.year ?? ''} {v.weightKg ? `· ${v.weightKg} kg` : ''}</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {v.photoFile && <img src={`/api/photo/${v.photoFile}`} alt={`${v.brand} ${v.model}`} className="h-12 w-16 rounded object-cover" />}
+            <span className="flex-1">{v.brand} {v.model} {v.year ?? ''} {v.weightKg ? `· ${v.weightKg} kg` : ''}</span>
             <button className="rounded border px-2 py-1 text-sm">{t('profile.remove')}</button>
           </form>
         ))}
-        <form action={addVehicle} className="grid grid-cols-2 gap-2 border-t pt-3">
+        <form action={addVehicle} encType="multipart/form-data" className="grid grid-cols-2 gap-2 border-t pt-3">
           <input name="brand" placeholder={t('profile.brand')} required className={input} />
           <input name="model" placeholder={t('profile.model')} required className={input} />
           <input name="year" type="number" placeholder={t('profile.year')} className={input} />
           <input name="weightKg" type="number" placeholder={t('profile.weight')} className={input} />
           <input name="plate" placeholder={t('profile.plate')} className={`${input} col-span-2`} />
+          <label className="col-span-2 text-sm">{t('profile.vehiclePhoto')}
+            <input name="photo" type="file" accept="image/*" className="mt-1 block w-full" />
+          </label>
           <button className="col-span-2 rounded bg-slate-800 p-3 text-white">{t('profile.addVehicle')}</button>
         </form>
       </section>
@@ -101,6 +108,9 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
           </label>
           <label className="block text-sm">{t('profile.maxWeight')}
             <input name="maxRecoveryWeightKg" type="number" defaultValue={hp.maxRecoveryWeightKg ?? ''} className={input} />
+          </label>
+          <label className="block text-sm">{t('profile.winchCapacity')}
+            <input name="winchCapacityKg" type="number" defaultValue={hp.winchCapacityKg ?? ''} className={input} />
           </label>
           <fieldset className="grid grid-cols-2 gap-1 text-sm">
             <legend className="mb-1">{t('profile.equipment')}</legend>

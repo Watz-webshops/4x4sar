@@ -1,30 +1,56 @@
-import { desc } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
+import { getFormatter, getTranslations } from 'next-intl/server';
 import { getDb, schema } from '@/lib/db';
 import { REPORT_STATUSES } from '@/lib/reports';
-import { updateReportStatus } from '@/app/report-actions';
+import { removePhoto, setUserBlocked, updateReportStatus } from '@/app/report-actions';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminReports() {
+  const t = await getTranslations('admin.reports');
+  const f = await getFormatter();
   const db = await getDb();
   const rows = await db.select().from(schema.reports).orderBy(desc(schema.reports.createdAt));
+  const items = await Promise.all(rows.map(async (r) => {
+    const [target] = r.targetType === 'USER' ? await db.select().from(schema.users).where(eq(schema.users.id, r.targetId)) : [];
+    const [photo] = r.targetType === 'PHOTO' ? await db.select().from(schema.incidentPhotos).where(eq(schema.incidentPhotos.file, r.targetId)) : [];
+    return { r, target, photo };
+  }));
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-4">
-      <h1 className="text-xl font-bold">Moderatie: meldingen</h1>
-      {rows.length === 0 && <p className="text-slate-500">Geen meldingen.</p>}
-      {rows.map((r) => (
-        <form key={r.id} action={updateReportStatus} className="space-y-2 rounded-lg border bg-white p-3">
-          <input type="hidden" name="reportId" value={r.id} />
-          <p className="text-sm text-slate-500">{r.createdAt.toLocaleString('nl-BE')} · {r.targetType} · {r.targetId}</p>
-          <p>{r.reason}</p>
-          <div className="flex gap-2">
-            <select name="status" defaultValue={r.status} className="flex-1 rounded border p-2">
-              {REPORT_STATUSES.map((st) => <option key={st}>{st}</option>)}
-            </select>
-            <button className="rounded bg-slate-800 px-4 text-white">Opslaan</button>
-          </div>
-          {r.targetType === 'INCIDENT' && <a className="text-sm underline" href={`/incident/${r.targetId}`}>Bekijk incident</a>}
-        </form>
+      <h1 className="text-xl font-bold">{t('title')}</h1>
+      {rows.length === 0 && <p className="text-slate-500">{t('none')}</p>}
+      {items.map(({ r, target, photo }) => (
+        <div key={r.id} className="space-y-2 rounded-lg border bg-white p-3">
+          <form action={updateReportStatus} className="space-y-2">
+            <input type="hidden" name="reportId" value={r.id} />
+            <p className="text-sm text-slate-500">{f.dateTime(r.createdAt, { dateStyle: 'short', timeStyle: 'short' })} · {r.targetType} · {r.targetId}</p>
+            <p>{r.reason}</p>
+            <div className="flex gap-2">
+              <select name="status" defaultValue={r.status} className="flex-1 rounded border p-2">
+                {REPORT_STATUSES.map((st) => <option key={st} value={st}>{t(`status.${st}`)}</option>)}
+              </select>
+              <button className="rounded bg-slate-800 px-4 text-white">{t('save')}</button>
+            </div>
+          </form>
+          {r.targetType === 'INCIDENT' && <a className="text-sm underline" href={`/incident/${r.targetId}`}>{t('viewIncident')}</a>}
+          {target && (
+            <form action={setUserBlocked} className="flex items-center gap-2">
+              <input type="hidden" name="userId" value={target.id} />
+              <input type="hidden" name="block" value={target.blockedAt ? '0' : '1'} />
+              <span className="text-sm">{target.name}{target.blockedAt ? ` · ${t('blocked')}` : ''}</span>
+              <button className="rounded border px-3 py-1 text-sm">{target.blockedAt ? t('unblockUser') : t('blockUser')}</button>
+            </form>
+          )}
+          {r.targetType === 'PHOTO' && (photo ? (
+            <form action={removePhoto} className="flex items-center gap-2">
+              <input type="hidden" name="file" value={r.targetId} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/api/photo/${r.targetId}`} alt="" className="h-16 rounded" />
+              <button className="rounded border px-3 py-1 text-sm">{t('removePhoto')}</button>
+            </form>
+          ) : <p className="text-sm text-slate-500">{t('photoGone')}</p>)}
+        </div>
       ))}
     </main>
   );

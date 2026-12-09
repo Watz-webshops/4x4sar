@@ -147,7 +147,16 @@
     "optional": "Optional",
     "description": "Beschreibung",
     "send": "HILFERUF SENDEN",
-    "sending": "Wird gesendet..."
+    "sending": "Wird gesendet...",
+    "addPhoto": "Foto hinzufügen",
+    "photosCount": "{n} von 5 Fotos",
+    "removePhoto": "Foto entfernen",
+    "meeting": "Treffpunkt (optional)",
+    "meetingHint": "Fahrzeug schwer erreichbar? Gib einen Treffpunkt an. Dein Hero sieht ihn erst nach der Zuweisung.",
+    "meetingSet": "Treffpunkt: {lat}, {lng}",
+    "meetingGps": "Meine aktuelle Position",
+    "meetingClear": "Löschen",
+    "activeLimit": "Du hast bereits die maximale Anzahl offener Hilferufe. Schließe zuerst einen ab."
   },
   "incident": {
     "status": "Status",
@@ -196,7 +205,12 @@
     "accept": "Annehmen",
     "decline": "Ablehnen",
     "notifLog": "Benachrichtigungsprotokoll",
-    "noNotif": "Noch keine Benachrichtigungen."
+    "noNotif": "Noch keine Benachrichtigungen.",
+    "meeting": "Treffpunkt",
+    "shareLocation": "Meinen Live-Standort teilen",
+    "shareLocationOn": "Live-Standort ist an (stoppen)",
+    "shareLocationHint": "Je genauer deine Position, desto besser die Hilferufe in deiner Nähe. Nur die App nutzt dies; es wird nie angezeigt.",
+    "locationFailed": "Standort nicht verfügbar"
   },
   "review": {
     "comment": "Feedback (optional)",
@@ -245,7 +259,11 @@
     "deleteConfirm": "Tippe das Wort {word} zur Bestätigung.",
     "deleteOpenIncident": "Du hast noch einen offenen Hilferuf. Schließe ihn zuerst ab.",
     "deleteActive": "Du hast noch einen laufenden Einsatz. Schließe ihn zuerst ab.",
-    "deleteButton": "Konto endgültig löschen"
+    "deleteButton": "Konto endgültig löschen",
+    "winchCapacity": "Zugkraft der Seilwinde (kg)",
+    "vehiclePhoto": "Fahrzeugfoto (optional)",
+    "codeRate": "Zu viele Codes angefordert. Versuche es später erneut.",
+    "codeFailed": "Die SMS konnte nicht gesendet werden. Prüfe deine Nummer (mit Ländervorwahl, z. B. +32...)."
   },
   "leaderboard": {
     "always": "Immer",
@@ -296,5 +314,51 @@
     "shareTitle": "Noch kein Hero unterwegs: teile deinen Hilferuf",
     "shareBody": "Teile deinen Hilferuf über Facebook, WhatsApp, Telegram oder Messenger.",
     "sharePush": "Teile deinen Hilferuf für zusätzliche Hilfe."
+  },
+  "admin": {
+    "nav": {
+      "reports": "Meldungen",
+      "kpis": "KPIs",
+      "audit": "Audit",
+      "app": "Zur App"
+    },
+    "reports": {
+      "title": "Moderation: Meldungen",
+      "none": "Keine Meldungen.",
+      "save": "Speichern",
+      "viewIncident": "Vorfall ansehen",
+      "blockUser": "Nutzer sperren",
+      "unblockUser": "Sperre aufheben",
+      "blocked": "Gesperrt",
+      "removePhoto": "Foto entfernen",
+      "photoGone": "Foto entfernt",
+      "status": {
+        "OPEN": "Offen",
+        "IN_REVIEW": "In Prüfung",
+        "RESOLVED": "Gelöst",
+        "DISMISSED": "Abgelehnt"
+      }
+    },
+    "audit": {
+      "title": "Audit-Protokoll (letzte 200)",
+      "time": "Zeit",
+      "action": "Aktion",
+      "user": "Nutzer",
+      "target": "Ziel",
+      "detail": "Detail",
+      "none": "Noch keine Ereignisse."
+    },
+    "kpis": {
+      "title": "KPIs ({n} Hilferufe)",
+      "time_to_first_hero": "Median: Hilferuf bis erster Hero benachrichtigt",
+      "time_to_first_acceptance": "Median: Hilferuf bis zur ersten Annahme",
+      "time_to_arrival": "Median: Hilferuf bis Hero vor Ort",
+      "time_to_resolution": "Median: Hilferuf bis Bergung abgeschlossen",
+      "matching_success_rate": "Hilferufe mit mindestens einem passenden Hero",
+      "share_conversion_rate": "Geteilte Hilferufe, die doch einen Hero fanden",
+      "minutes": "{n} Min.",
+      "seconds": "{n} s",
+      "hours": "{n} Std."
+    }
   }
 }

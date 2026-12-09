@@ -73,6 +73,20 @@ Let op: `DEV_SHOW_MAGIC_LINK` wordt in een productiebuild genegeerd, dus voor in
 - **Beveiligingsheaders**: CSP, HSTS (productie), X-Content-Type-Options, Referrer-Policy, X-Frame-Options.
 - **Audit en logging**: `audit_log` (login, registratie, oproep, acceptatie, melding, moderatie, verwijdering) en JSON-logs; admin-pagina's `/admin/audit` en `/admin/kpis`. De KPI's worden op aanvraag berekend uit `incident_events` (geen aparte `kpi_events`-tabel).
 
+## Nieuw in mijlpaal 6 (ontbrekende functies)
+
+- **Meerdere foto's** per oproep (tot 5, met verwijderen) en een optioneel **ontmoetingspunt**. Dat punt ziet alleen de toegewezen Hero, nooit de publieke pagina.
+- **Voertuigfoto** en **lier-trekkracht**: een lier die minder dan 1,5x het voertuiggewicht trekt telt niet mee in de matchingscore.
+- **Live locatie van de Hero** (opt-in, `/api/hero/location`): een positie jonger dan 2 uur gaat voor op de thuislocatie bij matching.
+- **Ratingformule**: Bayesiaans gemiddelde (`src/lib/rating.ts`), zodat één review van 5 sterren niet boven dertig goede uitkomt.
+- **Maximum aantal lopende oproepen** per avonturier (`MAX_ACTIVE_INCIDENTS`, standaard 2).
+- **Moderatie**: gebruiker blokkeren/deblokkeren en gemelde foto's verwijderen (`/admin/reports`). Een geblokkeerde gebruiker kan de app niet meer gebruiken en krijgt geen oproepen. De adminpagina's zijn nu ook vertaald.
+- **Twilio** (SMS-verificatie en WhatsApp als laatste redmiddel): actief zodra `TWILIO_*` is ingesteld, nummers in E.164. Zonder sleutels blijft het bij logging. Alleen een 2xx-antwoord van Twilio telt als verzonden. Niet getest met een echt account.
+- **CI** (`.github/workflows/ci.yml`): lint, typecheck, tests, build en controle dat `messages/` klopt met de bron.
+- **Escalatie-cron**: Vercel Hobby laat alleen dagelijkse crons toe (`vercel.json`). Voor de 5-minutentik is er `.github/workflows/escalate.yml`; zet de repo-secrets `APP_URL` en `CRON_SECRET`.
+
+Bewust niet gedaan: foto's in S3 (bleef in de database; S3 vraagt een bucket en sleutels) en SSE (polling werkt op serverless platforms zonder permanente verbindingen).
+
 ## Testen vanaf je telefoon (GitHub Codespaces)
 1. Open in je mobiele browser (desktop-weergave) github.com/codespaces en kies *New codespace*.
 2. Repo `Watz-webshops/4x4sar`, branch `claude/pensive-tesla-tln116`.

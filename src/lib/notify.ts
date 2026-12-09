@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import * as webpushModule from 'web-push';
 import { getDb, schema } from './db';
+import { decryptPII } from './crypto';
+import { sendWhatsAppMessage, whatsappConfigured } from './twilio';
 
 const { pushSubscriptions, notifications, users } = schema;
 
@@ -82,17 +84,28 @@ export async function sendEmail(userId: string, incidentId: string | null, subje
 }
 
 /**
- * Channel 3, last resort and behind a feature flag (cost). No provider is connected yet:
- * with WHATSAPP_ENABLED=true this only logs; it never reports a message as sent.
+ * Channel 3, last resort and behind a feature flag (cost): needs WHATSAPP_ENABLED=true plus Twilio credentials
+ * and a verified phone number. Only a 2xx answer from Twilio counts as SENT.
  */
 export async function sendWhatsApp(userId: string, incidentId: string | null, text: string): Promise<Status> {
   if (process.env.WHATSAPP_ENABLED !== 'true') {
     await record(userId, incidentId, 'WHATSAPP', 'SKIPPED', text, null, 'feature flag uit');
     return 'SKIPPED';
   }
-  console.log(`[whatsapp] zou sturen naar ${userId}: ${text}`);
-  await record(userId, incidentId, 'WHATSAPP', 'SKIPPED', text, null, 'provider nog niet gekoppeld');
-  return 'SKIPPED';
+  if (!whatsappConfigured()) {
+    await record(userId, incidentId, 'WHATSAPP', 'SKIPPED', text, null, 'Twilio niet geconfigureerd');
+    return 'SKIPPED';
+  }
+  const db = await getDb();
+  const [u] = await db.select().from(users).where(eq(users.id, userId));
+  const phone = decryptPII(u?.phone ?? null);
+  if (!u || !phone || !u.phoneVerified) {
+    await record(userId, incidentId, 'WHATSAPP', 'SKIPPED', text, null, 'geen geverifieerd telefoonnummer');
+    return 'SKIPPED';
+  }
+  const r = await sendWhatsAppMessage(phone, text);
+  await record(userId, incidentId, 'WHATSAPP', r.ok ? 'SENT' : 'FAILED', text, null, r.ok ? 'Twilio' : r.reason);
+  return r.ok ? 'SENT' : 'FAILED';
 }
 
 /** In-app entry (shown in the notification log on the dashboards). */

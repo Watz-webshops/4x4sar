@@ -28,7 +28,7 @@ export async function getSession(): Promise<Session | null> {
   if (!uid) return null;
   const db = await getDb();
   const [user] = await db.select().from(schema.users).where(eq(schema.users.id, uid));
-  if (!user || user.deletedAt) return null;
+  if (!user || user.deletedAt || user.blockedAt) return null;
   user.phone = decryptPII(user.phone);
   const roles = user.roles.split(',').filter(Boolean);
   const wanted = jar.get('view')?.value as View | undefined;

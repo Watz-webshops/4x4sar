@@ -5,6 +5,7 @@ import { requireSession } from '@/lib/session';
 import AutoRefresh from '@/components/AutoRefresh';
 import { acceptIncident, advanceIncident, declineIncident } from '@/app/actions';
 import ReviewForm from '@/components/ReviewForm';
+import LiveLocation from '@/components/LiveLocation';
 import { toHeroIncidentView } from '@/lib/views';
 import { processEscalations } from '@/lib/escalate';
 import { desc } from 'drizzle-orm';
@@ -46,16 +47,21 @@ export default async function HeroPage() {
       <AutoRefresh seconds={3} />
       <p className="text-sm">{t('hero.availability')}: <b>{profile ? t(`availability.${profile.availability}`) : t('hero.notAvailable')}</b></p>
 
+      <LiveLocation />
+
       <h2 className="font-semibold">{t('hero.myInterventions')}</h2>
       {mineActive.length === 0 && <p className="text-slate-500">{t('hero.noneActive')}</p>}
       {await Promise.all(mineActive.map(async (i) => {
         const view = toHeroIncidentView(i, null, s.user.id);
         const loc = view.exactLocation;
+        const meet = view.meetingLocation;
         return (
         <div key={i.id} className="space-y-2 rounded-lg border bg-white p-4">
           <p><b>{t(`status.${view.status}`)}</b></p>
           {loc && <p className="text-sm">{t('hero.exactLocation')}: {loc.lat.toFixed(5)}, {loc.lng.toFixed(5)}{' '}
             (<a className="underline" target="_blank" href={`https://www.openstreetmap.org/?mlat=${loc.lat}&mlon=${loc.lng}#map=16/${loc.lat}/${loc.lng}`}>{t('hero.map')}</a>)</p>}
+          {meet && <p className="text-sm">{t('hero.meeting')}: {meet.lat.toFixed(5)}, {meet.lng.toFixed(5)}{' '}
+            (<a className="underline" target="_blank" href={`https://www.openstreetmap.org/?mlat=${meet.lat}&mlon=${meet.lng}#map=16/${meet.lat}/${meet.lng}`}>{t('hero.map')}</a>)</p>}
           {NEXT_STATES.includes(i.status) && (
             <form action={advanceIncident}>
               <input type="hidden" name="incidentId" value={i.id} />

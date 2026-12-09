@@ -1,7 +1,8 @@
 'use server';
 import { randomUUID } from 'node:crypto';
 import { redirect } from 'next/navigation';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull, notInArray, sql } from 'drizzle-orm';
+import { canCreateIncident } from '@/lib/active-limit';
 import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import { matchHeroes, type HeroCandidate } from '@/lib/matching';
@@ -28,6 +29,15 @@ export async function createIncident(formData: FormData) {
   const photos = formData.getAll('photo').filter((f): f is File => f instanceof File && f.size > 0).slice(0, 5);
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) throw new Error('Locatie ontbreekt');
   if (photos.length < 1) throw new Error('Minstens 1 foto is verplicht');
+  const meetLat = formData.get('meetLat') ? Number(formData.get('meetLat')) : null;
+  const meetLng = formData.get('meetLng') ? Number(formData.get('meetLng')) : null;
+  const hasMeeting = meetLat !== null && meetLng !== null && Number.isFinite(meetLat) && Number.isFinite(meetLng);
+  {
+    const dbx = await getDb();
+    const [{ n }] = await dbx.select({ n: sql<number>`count(*)::int` }).from(incidents)
+      .where(and(eq(incidents.ownerId, s.user.id), notInArray(incidents.status, ['RESOLVED', 'CLOSED'])));
+    if (!canCreateIncident(n)) redirect('/app/help?error=active');
+  }
   // Rate limits: 10 incidents and 50 photos per day per user.
   const rlIncident = await consume('incident', s.user.id);
   const rlPhoto = rlIncident.ok ? await consume('photo', s.user.id, photos.length) : rlIncident;
@@ -44,6 +54,8 @@ export async function createIncident(formData: FormData) {
     vehicleId: (formData.get('vehicleId') as string) || null,
     vehicleLat: lat,
     vehicleLng: lng,
+    meetingLat: hasMeeting ? meetLat : null,
+    meetingLng: hasMeeting ? meetLng : null,
     description: ((formData.get('description') as string) || '').slice(0, 500) || null,
     urgency: (formData.get('urgency') as string) || null,
   });
@@ -64,16 +76,20 @@ export async function createIncident(formData: FormData) {
   for (const r of rows) {
     if (r.userId === s.user.id) continue;
     const [u] = await db.select().from(users).where(eq(users.id, r.userId));
+    if (u?.blockedAt || u?.deletedAt) continue;
+    const fresh = r.lastKnownLat !== null && r.lastKnownLng !== null && !!r.lastKnownAt && Date.now() - r.lastKnownAt.getTime() < 2 * 3600_000;
     heroes.push({
       heroId: r.userId,
       availability: r.availability as HeroCandidate['availability'],
       radiusKm: r.radiusKm,
-      lat: r.lastKnownLat ?? r.homeLat,
-      lng: r.lastKnownLng ?? r.homeLng,
+      // A shared live position only counts while it is fresh (2 h); otherwise the home location is used.
+      lat: fresh ? r.lastKnownLat! : r.homeLat,
+      lng: fresh ? r.lastKnownLng! : r.homeLng,
       experience: r.experience as HeroCandidate['experience'],
       rating: u?.rating ?? 0,
       equipment: r.equipment ? r.equipment.split(',') : [],
       maxRecoveryWeightKg: r.maxRecoveryWeightKg,
+      winchCapacityKg: r.winchCapacityKg,
     });
   }
   let vehicleWeightKg: number | null = null;

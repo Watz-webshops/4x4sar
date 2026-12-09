@@ -147,7 +147,16 @@
     "optional": "Facultatif",
     "description": "Description",
     "send": "ENVOYER L’APPEL",
-    "sending": "Envoi..."
+    "sending": "Envoi...",
+    "addPhoto": "Ajouter une photo",
+    "photosCount": "{n} sur 5 photos",
+    "removePhoto": "Supprimer la photo",
+    "meeting": "Point de rendez-vous (facultatif)",
+    "meetingHint": "Votre véhicule est difficile d’accès ? Indiquez un point de rendez-vous. Votre Hero ne le voit qu’après l’attribution.",
+    "meetingSet": "Point de rendez-vous : {lat}, {lng}",
+    "meetingGps": "Ma position actuelle",
+    "meetingClear": "Effacer",
+    "activeLimit": "Vous avez déjà le nombre maximum d’appels en cours. Clôturez-en un d’abord."
   },
   "incident": {
     "status": "Statut",
@@ -196,7 +205,12 @@
     "accept": "Accepter",
     "decline": "Refuser",
     "notifLog": "Journal des notifications",
-    "noNotif": "Aucune notification."
+    "noNotif": "Aucune notification.",
+    "meeting": "Point de rendez-vous",
+    "shareLocation": "Partager ma position en direct",
+    "shareLocationOn": "Position en direct activée (arrêter)",
+    "shareLocationHint": "Plus votre position est précise, mieux vous recevez les appels proches. Seule l’app l’utilise ; elle n’est jamais affichée.",
+    "locationFailed": "Position indisponible"
   },
   "review": {
     "comment": "Commentaire (facultatif)",
@@ -245,7 +259,11 @@
     "deleteConfirm": "Tapez le mot {word} pour confirmer.",
     "deleteOpenIncident": "Vous avez encore un appel en cours. Clôturez-le d’abord.",
     "deleteActive": "Vous avez encore une intervention en cours. Terminez-la d’abord.",
-    "deleteButton": "Supprimer définitivement le compte"
+    "deleteButton": "Supprimer définitivement le compte",
+    "winchCapacity": "Force de traction du treuil (kg)",
+    "vehiclePhoto": "Photo du véhicule (facultatif)",
+    "codeRate": "Trop de codes demandés. Réessayez plus tard.",
+    "codeFailed": "Le SMS n’a pas pu être envoyé. Vérifiez votre numéro (avec indicatif, p. ex. +32...)."
   },
   "leaderboard": {
     "always": "Toujours",
@@ -296,5 +314,51 @@
     "shareTitle": "Aucun Hero en route : partagez votre appel",
     "shareBody": "Partagez votre appel via Facebook, WhatsApp, Telegram ou Messenger.",
     "sharePush": "Partagez votre appel pour plus d’aide."
+  },
+  "admin": {
+    "nav": {
+      "reports": "Signalements",
+      "kpis": "KPI",
+      "audit": "Audit",
+      "app": "Vers l’app"
+    },
+    "reports": {
+      "title": "Modération : signalements",
+      "none": "Aucun signalement.",
+      "save": "Enregistrer",
+      "viewIncident": "Voir l’incident",
+      "blockUser": "Bloquer l’utilisateur",
+      "unblockUser": "Débloquer",
+      "blocked": "Bloqué",
+      "removePhoto": "Supprimer la photo",
+      "photoGone": "Photo supprimée",
+      "status": {
+        "OPEN": "Ouvert",
+        "IN_REVIEW": "En cours",
+        "RESOLVED": "Résolu",
+        "DISMISSED": "Rejeté"
+      }
+    },
+    "audit": {
+      "title": "Journal d’audit (200 derniers)",
+      "time": "Heure",
+      "action": "Action",
+      "user": "Utilisateur",
+      "target": "Cible",
+      "detail": "Détail",
+      "none": "Aucun événement pour l’instant."
+    },
+    "kpis": {
+      "title": "KPI ({n} appels)",
+      "time_to_first_hero": "Médiane : de l’appel au premier Hero prévenu",
+      "time_to_first_acceptance": "Médiane : de l’appel à la première acceptation",
+      "time_to_arrival": "Médiane : de l’appel à l’arrivée du Hero",
+      "time_to_resolution": "Médiane : de l’appel à la fin du dépannage",
+      "matching_success_rate": "Appels avec au moins un Hero trouvé",
+      "share_conversion_rate": "Appels partagés ayant fini par trouver un Hero",
+      "minutes": "{n} min",
+      "seconds": "{n} s",
+      "hours": "{n} h"
+    }
   }
 }

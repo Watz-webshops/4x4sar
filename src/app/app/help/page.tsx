@@ -14,6 +14,7 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ e
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold">{t('help.title')}</h1>
+      {error === 'active' && <p className="rounded bg-red-50 p-3 text-sm text-red-800">{t('help.activeLimit')}</p>}
       {error === 'rate' && <p className="rounded bg-red-50 p-3 text-sm text-red-800">{t('help.rateLimit')}</p>}
       <HelpForm needsDisclaimer={needsIncidentDisclaimer(s.user)} vehicles={vs.map((v) => ({ id: v.id, label: `${v.brand} ${v.model}` }))} />
     </div>

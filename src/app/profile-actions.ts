@@ -4,12 +4,13 @@ import { isLocale } from '@/i18n/config';
 import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { and, avg, eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import { TEST_LOCATION } from '@/lib/geo';
 import { EQUIPMENT_LABELS } from '@/lib/labels';
 import { encryptPII } from '@/lib/crypto';
+import { computeRating } from '@/lib/rating';
 
 const { users, vehicles, heroProfiles, reviews, incidents } = schema;
 const num = (v: FormDataEntryValue | null) => (v === null || v === '' ? null : Number(v));
@@ -45,10 +46,17 @@ export async function addVehicle(formData: FormData) {
   const model = String(formData.get('model') || '').trim();
   if (!brand || !model) redirect('/app/profile');
   const db = await getDb();
+  let photoFile: string | null = null;
+  const photo = formData.get('photo');
+  if (photo instanceof File && photo.size > 0 && photo.size <= 6 * 1024 * 1024 && photo.type.startsWith('image/')) {
+    photoFile = `${randomUUID()}.jpg`;
+    await db.insert(schema.photoBlobs).values({ file: photoFile, data: Buffer.from(await photo.arrayBuffer()) });
+  }
   await db.insert(vehicles).values({
     id: randomUUID(), userId: s.user.id, brand: brand.slice(0, 40), model: model.slice(0, 60),
     year: num(formData.get('year')), weightKg: num(formData.get('weightKg')),
     plate: encryptPII(String(formData.get('plate') || '').slice(0, 20)),
+    photoFile,
   });
   redirect('/app/profile?saved=1');
 }
@@ -78,6 +86,7 @@ export async function saveHeroProfile(formData: FormData) {
     availability, experience,
     equipment: equipment.join(','),
     maxRecoveryWeightKg: num(formData.get('maxRecoveryWeightKg')),
+    winchCapacityKg: equipment.includes('winch') ? num(formData.get('winchCapacityKg')) : null,
     ...(lat !== null && lng !== null ? { homeLat: lat, homeLng: lng } : {}),
   };
   const db = await getDb();
@@ -101,7 +110,7 @@ export async function submitReview(formData: FormData) {
     id: randomUUID(), incidentId, reviewerId: s.user.id, targetId: target, rating,
     comment: String(formData.get('comment') || '').slice(0, 500) || null,
   }).onConflictDoNothing();
-  const [{ value }] = await db.select({ value: avg(reviews.rating) }).from(reviews).where(eq(reviews.targetId, target));
-  if (value) await db.update(users).set({ rating: Math.round(Number(value) * 10) / 10 }).where(eq(users.id, target));
+  const all = await db.select({ r: reviews.rating }).from(reviews).where(eq(reviews.targetId, target));
+  await db.update(users).set({ rating: computeRating(all.map((x) => x.r)) }).where(eq(users.id, target));
   redirect(s.user.id === inc.ownerId ? `/app/incident/${incidentId}` : '/app/hero');
 }

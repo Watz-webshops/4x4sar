@@ -4,7 +4,7 @@ import { log } from './log';
 
 export type AuditAction =
   | 'LOGIN_REQUESTED' | 'LOGIN' | 'REGISTERED' | 'INCIDENT_CREATED' | 'HERO_ACCEPTED' | 'REPORT_SUBMITTED'
-  | 'REPORT_MODERATED' | 'ACCOUNT_DELETED' | 'DATA_EXPORTED' | 'RATE_LIMITED';
+  | 'REPORT_MODERATED' | 'ACCOUNT_DELETED' | 'DATA_EXPORTED' | 'RATE_LIMITED' | 'USER_BLOCKED' | 'USER_UNBLOCKED' | 'PHOTO_REMOVED';
 
 /** Audit trail; never throws, so a logging problem cannot break the user flow. */
 export async function audit(action: AuditAction, e: { actorId?: string | null; targetType?: string; targetId?: string; detail?: string; ip?: string } = {}) {

@@ -69,7 +69,10 @@ export async function anonymizeUser(userId: string) {
     name: 'Verwijderde gebruiker', nickname: null, phone: null, phoneCode: null, phoneVerified: false,
     email: `deleted-${userId}@deleted.invalid`, roles: '', isAdmin: false, showInLeaderboard: false, deletedAt: now,
   }).where(eq(users.id, userId));
-  await db.update(vehicles).set({ plate: null, deletedAt: now }).where(eq(vehicles.userId, userId));
+  const vehiclePhotos = (await db.select({ f: vehicles.photoFile }).from(vehicles).where(eq(vehicles.userId, userId)))
+    .map((v) => v.f).filter((f): f is string => !!f);
+  if (vehiclePhotos.length) await db.delete(photoBlobs).where(inArray(photoBlobs.file, vehiclePhotos));
+  await db.update(vehicles).set({ plate: null, photoFile: null, deletedAt: now }).where(eq(vehicles.userId, userId));
   await db.delete(heroProfiles).where(eq(heroProfiles.userId, userId));
   await db.delete(pushSubscriptions).where(eq(pushSubscriptions.userId, userId));
   await db.delete(accounts).where(eq(accounts.userId, userId));

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { createIncident } from '@/app/actions';
 
 const TEST = { lat: 50.8503, lng: 4.3517 };
+const MAX_PHOTOS = 5;
 
 async function compress(file: File, max = 1600): Promise<File> {
   try {
@@ -25,7 +26,9 @@ export default function HelpForm({ vehicles, needsDisclaimer }: { vehicles: { id
   const [accepted, setAccepted] = useState(!needsDisclaimer);
   const [loc, setLoc] = useState<{ lat: number; lng: number } | null>(null);
   const [locMsg, setLocMsg] = useState('');
-  const [photo, setPhoto] = useState<File | null>(null);
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [meet, setMeet] = useState<{ lat: number; lng: number } | null>(null);
+  const [inputKey, setInputKey] = useState(0);
   const [busy, setBusy] = useState(false);
 
   function gps() {
@@ -38,21 +41,24 @@ export default function HelpForm({ vehicles, needsDisclaimer }: { vehicles: { id
   }
 
   async function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
-    if (f) setPhoto(await compress(f));
+    const files = Array.from(e.target.files ?? []);
+    const done = await Promise.all(files.map((f) => compress(f)));
+    setPhotos((p) => [...p, ...done].slice(0, MAX_PHOTOS));
+    setInputKey((k) => k + 1); // reset the input so the same file can be picked again
   }
 
   async function action(fd: FormData) {
-    if (!loc || !photo) return;
+    if (!loc || photos.length === 0) return;
     setBusy(true);
     fd.set('lat', String(loc.lat));
     fd.set('lng', String(loc.lng));
     fd.delete('photo');
-    fd.append('photo', photo);
+    for (const p of photos) fd.append('photo', p);
+    if (meet) { fd.set('meetLat', String(meet.lat)); fd.set('meetLng', String(meet.lng)); }
     await createIncident(fd);
   }
 
-  const ready = !!loc && !!photo && !busy && accepted;
+  const ready = !!loc && photos.length > 0 && !busy && accepted;
   return (
     <form action={action} className="space-y-5">
       <section className="rounded-lg border p-4 space-y-2">
@@ -66,8 +72,28 @@ export default function HelpForm({ vehicles, needsDisclaimer }: { vehicles: { id
       </section>
       <section className="rounded-lg border p-4 space-y-2">
         <h2 className="font-semibold">{t('help.step2')}</h2>
-        <input type="file" accept="image/*" capture="environment" onChange={onPhoto} className="block w-full" />
-        {photo && <p className="text-sm text-green-700">{t('help.photoReady', { kb: Math.round(photo.size / 1024) })}</p>}
+        {photos.length < MAX_PHOTOS && (
+          <input key={inputKey} type="file" accept="image/*" capture="environment" multiple onChange={onPhoto} className="block w-full" aria-label={t('help.addPhoto')} />
+        )}
+        <ul className="space-y-1">
+          {photos.map((p, i) => (
+            <li key={i} className="flex items-center justify-between text-sm text-green-700">
+              <span>{t('help.photoReady', { kb: Math.round(p.size / 1024) })}</span>
+              <button type="button" className="rounded border px-2 py-1 text-slate-700" onClick={() => setPhotos((all) => all.filter((_, j) => j !== i))}>{t('help.removePhoto')}</button>
+            </li>
+          ))}
+        </ul>
+        {photos.length > 0 && <p className="text-xs text-slate-500">{t('help.photosCount', { n: photos.length })}</p>}
+      </section>
+      <section className="space-y-2 rounded-lg border p-4">
+        <h2 className="font-semibold">{t('help.meeting')}</h2>
+        <p className="text-xs text-slate-600">{t('help.meetingHint')}</p>
+        <div className="flex gap-2">
+          <button type="button" className="flex-1 rounded border px-3 py-2 text-sm"
+            onClick={() => navigator.geolocation?.getCurrentPosition((p) => setMeet({ lat: p.coords.latitude, lng: p.coords.longitude }))}>{t('help.meetingGps')}</button>
+          <button type="button" className="rounded border px-3 py-2 text-sm" onClick={() => setMeet(null)}>{t('help.meetingClear')}</button>
+        </div>
+        {meet && <p className="text-sm text-slate-600">{t('help.meetingSet', { lat: meet.lat.toFixed(4), lng: meet.lng.toFixed(4) })}</p>}
       </section>
       <details className="rounded-lg border p-4">
         <summary className="cursor-pointer font-semibold">{t('help.optional')}</summary>

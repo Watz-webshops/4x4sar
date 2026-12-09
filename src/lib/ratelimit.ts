@@ -8,6 +8,8 @@ export const LIMITS = {
   login: { limit: 20, windowMs: 3600_000 }, // per IP, existing accounts
   incident: { limit: 10, windowMs: 24 * 3600_000 }, // per user
   photo: { limit: 50, windowMs: 24 * 3600_000 }, // per user
+  sms: { limit: 5, windowMs: 3600_000 }, // per user: SMS costs money
+  heroLocation: { limit: 120, windowMs: 3600_000 }, // per user: one position update per 30 s is plenty
 } as const;
 export type LimitName = keyof typeof LIMITS;
 

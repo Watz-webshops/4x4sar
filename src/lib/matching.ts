@@ -15,6 +15,8 @@ export interface HeroCandidate {
   equipment: string[];
   /** Max weight the hero can recover; null = unknown/no limit */
   maxRecoveryWeightKg?: number | null;
+  /** Pulling capacity of the winch in kg; null = unknown */
+  winchCapacityKg?: number | null;
 }
 
 export interface IncidentInput {
@@ -55,10 +57,20 @@ export function passesFilter(h: HeroCandidate, i: IncidentInput): number | null 
   return d;
 }
 
-export function score(h: HeroCandidate, distanceKm: number): number {
+/** Rule of thumb: a winch should pull at least 1.5x the vehicle weight. */
+export const WINCH_FACTOR = 1.5;
+
+export function usableEquipment(h: HeroCandidate, vehicleWeightKg?: number | null): string[] {
+  if (vehicleWeightKg && h.winchCapacityKg && h.winchCapacityKg < vehicleWeightKg * WINCH_FACTOR) {
+    return h.equipment.filter((e) => e !== 'winch');
+  }
+  return h.equipment;
+}
+
+export function score(h: HeroCandidate, distanceKm: number, vehicleWeightKg?: number | null): number {
   const radius = h.radiusKm ?? 200;
   const distance = Math.max(0, 1 - distanceKm / radius) * 100;
-  const equipment = (new Set(h.equipment).size / ALL_EQUIPMENT.length) * 100;
+  const equipment = (new Set(usableEquipment(h, vehicleWeightKg)).size / ALL_EQUIPMENT.length) * 100;
   const experience = EXPERIENCE_SCORE[h.experience];
   const rating = (Math.min(Math.max(h.rating, 0), 5) / 5) * 100;
   const total = distance * 0.4 + equipment * 0.3 + experience * 0.2 + rating * 0.1;
@@ -70,7 +82,7 @@ export function matchHeroes(heroes: HeroCandidate[], incident: IncidentInput): M
   for (const h of heroes) {
     const d = passesFilter(h, incident);
     if (d === null) continue;
-    out.push({ heroId: h.heroId, distanceKm: Math.round(d * 10) / 10, score: score(h, d) });
+    out.push({ heroId: h.heroId, distanceKm: Math.round(d * 10) / 10, score: score(h, d, incident.vehicleWeightKg) });
   }
   return out.sort((a, b) => b.score - a.score);
 }

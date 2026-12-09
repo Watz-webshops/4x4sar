@@ -43,3 +43,18 @@ describe('matching', () => {
     expect(matchHeroes([base, better], incident)[0].heroId).toBe('h2');
   });
 });
+
+describe('winch capacity', () => {
+  const heavy = { lat: 50.85, lng: 4.35, vehicleWeightKg: 3000 };
+  const h = { heroId: 'w', availability: 'ONLINE' as const, radiusKm: 50, lat: 50.85, lng: 4.35, experience: 'REGELMATIG' as const, rating: 4, equipment: ['winch'] };
+  it('does not count a winch that is too weak for the vehicle', () => {
+    const weak = matchHeroes([{ ...h, winchCapacityKg: 3500 }], heavy)[0].score;
+    const strong = matchHeroes([{ ...h, winchCapacityKg: 5000 }], heavy)[0].score;
+    expect(strong).toBeGreaterThan(weak);
+  });
+  it('counts the winch when capacity or weight is unknown', () => {
+    const a = matchHeroes([h], heavy)[0].score;
+    const b = matchHeroes([{ ...h, winchCapacityKg: 9000 }], heavy)[0].score;
+    expect(a).toBe(b);
+  });
+});
