@@ -360,5 +360,26 @@
       "seconds": "{n} s",
       "hours": "{n} h"
     }
+  },
+  "track": {
+    "title": "Live tracking",
+    "otherHero": "Hero",
+    "otherOwner": "Adventurer",
+    "waiting": "{who} is not sharing a position yet.",
+    "distance": "{km} km",
+    "eta": "approx. {min} min",
+    "seen": "{ago} ago",
+    "agoSeconds": "{n} s",
+    "agoMinutes": "{n} min",
+    "stale": "Position is out of date",
+    "start": "Share my position",
+    "stop": "Stop sharing",
+    "privacyNote": "Only {who} sees your position, only during this call. It stops automatically when the call ends.",
+    "sharingNote": "Your position is shared with {who}.",
+    "noGps": "Your device does not support location.",
+    "gpsFailed": "Location unavailable. Check the permission.",
+    "ended": "The call has ended, sharing has stopped.",
+    "navigate": "Navigate to the adventurer",
+    "mapTitle": "Map with positions"
   }
 }

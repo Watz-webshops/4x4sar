@@ -360,5 +360,26 @@
       "seconds": "{n} s",
       "hours": "{n} Std."
     }
+  },
+  "track": {
+    "title": "Live-Verfolgung",
+    "otherHero": "Hero",
+    "otherOwner": "Abenteurer",
+    "waiting": "{who} teilt noch keine Position.",
+    "distance": "{km} km",
+    "eta": "ca. {min} Min.",
+    "seen": "vor {ago}",
+    "agoSeconds": "{n} s",
+    "agoMinutes": "{n} Min.",
+    "stale": "Position ist veraltet",
+    "start": "Meine Position teilen",
+    "stop": "Teilen beenden",
+    "privacyNote": "Nur {who} sieht deine Position, nur während dieses Hilferufs. Das Teilen endet automatisch mit dem Hilferuf.",
+    "sharingNote": "Deine Position wird mit {who} geteilt.",
+    "noGps": "Dein Gerät unterstützt keine Standortbestimmung.",
+    "gpsFailed": "Standort nicht verfügbar. Prüfe die Berechtigung.",
+    "ended": "Der Hilferuf ist beendet, das Teilen wurde gestoppt.",
+    "navigate": "Zum Abenteurer navigieren",
+    "mapTitle": "Karte mit Positionen"
   }
 }

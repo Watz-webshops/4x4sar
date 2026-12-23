@@ -360,5 +360,26 @@
       "seconds": "{n} s",
       "hours": "{n} h"
     }
+  },
+  "track": {
+    "title": "Suivi en direct",
+    "otherHero": "Hero",
+    "otherOwner": "Aventurier",
+    "waiting": "{who} ne partage pas encore sa position.",
+    "distance": "{km} km",
+    "eta": "env. {min} min",
+    "seen": "il y a {ago}",
+    "agoSeconds": "{n} s",
+    "agoMinutes": "{n} min",
+    "stale": "Position périmée",
+    "start": "Partager ma position",
+    "stop": "Arrêter le partage",
+    "privacyNote": "Seul {who} voit votre position, uniquement pendant cet appel. Le partage s’arrête automatiquement à la fin de l’appel.",
+    "sharingNote": "Votre position est partagée avec {who}.",
+    "noGps": "Votre appareil ne prend pas en charge la localisation.",
+    "gpsFailed": "Position indisponible. Vérifiez l’autorisation.",
+    "ended": "L’appel est terminé, le partage est arrêté.",
+    "navigate": "Naviguer vers l’aventurier",
+    "mapTitle": "Carte des positions"
   }
 }

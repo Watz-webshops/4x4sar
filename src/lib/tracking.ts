@@ -1,0 +1,60 @@
+import { haversineKm } from './geo';
+
+/** Statuses during which both parties may share their position. */
+export const TRACKABLE = ['ASSIGNED', 'EN_ROUTE', 'ARRIVED', 'RECOVERING'] as const;
+export const STALE_AFTER_MS = 3 * 60_000;
+/** Average speed assumed for the ETA when no usable speed is reported (4x4 on mixed roads/trails). */
+export const FALLBACK_SPEED_KMH = 40;
+export const MIN_SPEED_KMH = 5;
+
+export type TrackRole = 'owner' | 'hero';
+
+/** Which side of the incident a user is on; null = not a participant (no access at all). */
+export function trackRole(userId: string, inc: { ownerId: string; assignedHeroId: string | null; status: string }): TrackRole | null {
+  if (!(TRACKABLE as readonly string[]).includes(inc.status)) return null;
+  if (userId === inc.ownerId) return 'owner';
+  if (inc.assignedHeroId && userId === inc.assignedHeroId) return 'hero';
+  return null;
+}
+
+export const otherRole = (r: TrackRole): TrackRole => (r === 'owner' ? 'hero' : 'owner');
+
+export const isStale = (updatedAt: Date, now = new Date()) => now.getTime() - updatedAt.getTime() > STALE_AFTER_MS;
+
+/** Minutes until arrival; a reported speed below MIN_SPEED_KMH (standing still) falls back to the average. */
+export function etaMinutes(distanceKm: number, speedKmh?: number | null): number {
+  const v = speedKmh && speedKmh >= MIN_SPEED_KMH ? speedKmh : FALLBACK_SPEED_KMH;
+  return Math.max(1, Math.round((distanceKm / v) * 60));
+}
+
+export interface Position { lat: number; lng: number; accuracyM?: number | null; speedKmh?: number | null; heading?: number | null }
+
+/** Validate an incoming position update; returns null when it is not plausible. */
+export function parsePosition(body: unknown): Position | null {
+  if (!body || typeof body !== 'object') return null;
+  const b = body as Record<string, unknown>;
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  const lat = num(b.lat), lng = num(b.lng);
+  if (lat === null || lng === null || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  const speed = num(b.speedKmh);
+  const heading = num(b.heading);
+  const acc = num(b.accuracyM);
+  return {
+    lat, lng,
+    accuracyM: acc !== null && acc >= 0 ? acc : null,
+    speedKmh: speed !== null && speed >= 0 && speed < 400 ? speed : null,
+    heading: heading !== null && heading >= 0 && heading <= 360 ? heading : null,
+  };
+}
+
+/** What one side gets to see about the other. Never includes more than position, distance and ETA. */
+export function counterpartView(mine: Position, theirs: Position & { updatedAt: Date }, now = new Date()) {
+  const distanceKm = haversineKm(mine.lat, mine.lng, theirs.lat, theirs.lng);
+  return {
+    lat: theirs.lat, lng: theirs.lng,
+    distanceKm: Math.round(distanceKm * 10) / 10,
+    etaMin: etaMinutes(distanceKm, theirs.speedKmh),
+    updatedAt: theirs.updatedAt.toISOString(),
+    stale: isStale(theirs.updatedAt, now),
+  };
+}

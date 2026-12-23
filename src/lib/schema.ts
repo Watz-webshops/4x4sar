@@ -1,4 +1,4 @@
-import { boolean, customType, doublePrecision, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, customType, doublePrecision, integer, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 
 const bytea = customType<{ data: Buffer; driverData: Uint8Array | Buffer }>({
   dataType: () => 'bytea',
@@ -161,6 +161,18 @@ export const photoBlobs = pgTable('photo_blobs', {
   file: text('file').primaryKey(),
   data: bytea('data').notNull(),
 });
+
+/** Latest shared position per participant of an incident. Only the last point is kept, never a history. */
+export const incidentTracks = pgTable('incident_tracks', {
+  incidentId: text('incident_id').notNull(),
+  role: text('role').notNull(), // 'owner' | 'hero'
+  lat: doublePrecision('lat').notNull(),
+  lng: doublePrecision('lng').notNull(),
+  accuracyM: doublePrecision('accuracy_m'),
+  speedKmh: doublePrecision('speed_kmh'),
+  heading: doublePrecision('heading'),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+}, (t) => ({ pk: primaryKey({ columns: [t.incidentId, t.role] }) }));
 
 export const rateEvents = pgTable('rate_events', {
   id: text('id').primaryKey(),

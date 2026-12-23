@@ -360,5 +360,26 @@
       "seconds": "{n} s",
       "hours": "{n} u"
     }
+  },
+  "track": {
+    "title": "Live volgen",
+    "otherHero": "Hero",
+    "otherOwner": "Avonturier",
+    "waiting": "{who} deelt nog geen positie.",
+    "distance": "{km} km",
+    "eta": "ca. {min} min",
+    "seen": "{ago} geleden",
+    "agoSeconds": "{n} s",
+    "agoMinutes": "{n} min",
+    "stale": "Positie is verouderd",
+    "start": "Deel mijn positie",
+    "stop": "Stop met delen",
+    "privacyNote": "Alleen {who} ziet je positie, enkel tijdens deze oproep. Het stopt automatisch zodra de oproep eindigt.",
+    "sharingNote": "Je positie wordt gedeeld met {who}.",
+    "noGps": "Je toestel ondersteunt geen locatie.",
+    "gpsFailed": "Locatie niet beschikbaar. Controleer de toestemming.",
+    "ended": "De oproep is afgerond, delen is gestopt.",
+    "navigate": "Navigeer naar de avonturier",
+    "mapTitle": "Kaart met posities"
   }
 }

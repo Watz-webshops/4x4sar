@@ -316,6 +316,27 @@ T = {
 'admin.kpis.hours': ('{n} u', '{n} h', '{n} h', '{n} Std.'),
 'profile.codeRate': ('Te veel codes aangevraagd. Probeer het later opnieuw.', 'Trop de codes demandés. Réessayez plus tard.', 'Too many codes requested. Try again later.', 'Zu viele Codes angefordert. Versuche es später erneut.'),
 'profile.codeFailed': ('De sms kon niet verzonden worden. Controleer je nummer (met landcode, bv. +32...).', 'Le SMS n\u2019a pas pu être envoyé. Vérifiez votre numéro (avec indicatif, p. ex. +32...).', 'The SMS could not be sent. Check your number (with country code, e.g. +32...).', 'Die SMS konnte nicht gesendet werden. Prüfe deine Nummer (mit Ländervorwahl, z. B. +32...).'),
+
+# ---- live tracking (two-way) and navigation
+'track.title': ('Live volgen', 'Suivi en direct', 'Live tracking', 'Live-Verfolgung'),
+'track.otherHero': ('Hero', 'Hero', 'Hero', 'Hero'),
+'track.otherOwner': ('Avonturier', 'Aventurier', 'Adventurer', 'Abenteurer'),
+'track.waiting': ('{who} deelt nog geen positie.', '{who} ne partage pas encore sa position.', '{who} is not sharing a position yet.', '{who} teilt noch keine Position.'),
+'track.distance': ('{km} km', '{km} km', '{km} km', '{km} km'),
+'track.eta': ('ca. {min} min', 'env. {min} min', 'approx. {min} min', 'ca. {min} Min.'),
+'track.seen': ('{ago} geleden', 'il y a {ago}', '{ago} ago', 'vor {ago}'),
+'track.agoSeconds': ('{n} s', '{n} s', '{n} s', '{n} s'),
+'track.agoMinutes': ('{n} min', '{n} min', '{n} min', '{n} Min.'),
+'track.stale': ('Positie is verouderd', 'Position périmée', 'Position is out of date', 'Position ist veraltet'),
+'track.start': ('Deel mijn positie', 'Partager ma position', 'Share my position', 'Meine Position teilen'),
+'track.stop': ('Stop met delen', 'Arrêter le partage', 'Stop sharing', 'Teilen beenden'),
+'track.privacyNote': ('Alleen {who} ziet je positie, enkel tijdens deze oproep. Het stopt automatisch zodra de oproep eindigt.', 'Seul {who} voit votre position, uniquement pendant cet appel. Le partage s\u2019arrête automatiquement à la fin de l\u2019appel.', 'Only {who} sees your position, only during this call. It stops automatically when the call ends.', 'Nur {who} sieht deine Position, nur während dieses Hilferufs. Das Teilen endet automatisch mit dem Hilferuf.'),
+'track.sharingNote': ('Je positie wordt gedeeld met {who}.', 'Votre position est partagée avec {who}.', 'Your position is shared with {who}.', 'Deine Position wird mit {who} geteilt.'),
+'track.noGps': ('Je toestel ondersteunt geen locatie.', 'Votre appareil ne prend pas en charge la localisation.', 'Your device does not support location.', 'Dein Gerät unterstützt keine Standortbestimmung.'),
+'track.gpsFailed': ('Locatie niet beschikbaar. Controleer de toestemming.', 'Position indisponible. Vérifiez l\u2019autorisation.', 'Location unavailable. Check the permission.', 'Standort nicht verfügbar. Prüfe die Berechtigung.'),
+'track.ended': ('De oproep is afgerond, delen is gestopt.', 'L\u2019appel est terminé, le partage est arrêté.', 'The call has ended, sharing has stopped.', 'Der Hilferuf ist beendet, das Teilen wurde gestoppt.'),
+'track.navigate': ('Navigeer naar de avonturier', 'Naviguer vers l\u2019aventurier', 'Navigate to the adventurer', 'Zum Abenteurer navigieren'),
+'track.mapTitle': ('Kaart met posities', 'Carte des positions', 'Map with positions', 'Karte mit Positionen'),
 }
 
 def nest(flat, idx):

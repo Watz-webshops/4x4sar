@@ -6,6 +6,8 @@ import AutoRefresh from '@/components/AutoRefresh';
 import { acceptIncident, advanceIncident, declineIncident } from '@/app/actions';
 import ReviewForm from '@/components/ReviewForm';
 import LiveLocation from '@/components/LiveLocation';
+import LiveTrack from '@/components/LiveTrack';
+import { trackRole } from '@/lib/tracking';
 import { toHeroIncidentView } from '@/lib/views';
 import { processEscalations } from '@/lib/escalate';
 import { desc } from 'drizzle-orm';
@@ -62,6 +64,7 @@ export default async function HeroPage() {
             (<a className="underline" target="_blank" href={`https://www.openstreetmap.org/?mlat=${loc.lat}&mlon=${loc.lng}#map=16/${loc.lat}/${loc.lng}`}>{t('hero.map')}</a>)</p>}
           {meet && <p className="text-sm">{t('hero.meeting')}: {meet.lat.toFixed(5)}, {meet.lng.toFixed(5)}{' '}
             (<a className="underline" target="_blank" href={`https://www.openstreetmap.org/?mlat=${meet.lat}&mlon=${meet.lng}#map=16/${meet.lat}/${meet.lng}`}>{t('hero.map')}</a>)</p>}
+          {trackRole(s.user.id, i) && <LiveTrack incidentId={i.id} role="hero" target={loc} />}
           {NEXT_STATES.includes(i.status) && (
             <form action={advanceIncident}>
               <input type="hidden" name="incidentId" value={i.id} />

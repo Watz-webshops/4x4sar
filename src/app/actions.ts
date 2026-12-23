@@ -1,7 +1,7 @@
 'use server';
 import { randomUUID } from 'node:crypto';
 import { redirect } from 'next/navigation';
-import { and, eq, isNull, notInArray, sql } from 'drizzle-orm';
+import { and, eq, notInArray, sql } from 'drizzle-orm';
 import { canCreateIncident } from '@/lib/active-limit';
 import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
@@ -13,6 +13,7 @@ import { splitRounds } from '@/lib/escalation';
 import { demoEnabled } from '@/lib/session';
 import { consume, clientIp } from '@/lib/ratelimit';
 import { audit } from '@/lib/audit';
+import { acceptFor, clearTracks, declineFor } from '@/lib/incident-flow';
 
 const { incidents, incidentPhotos, photoBlobs, heroResponses, heroProfiles, users, vehicles } = schema;
 
@@ -117,34 +118,14 @@ export async function createIncident(formData: FormData) {
 export async function acceptIncident(formData: FormData) {
   const s = await getSession();
   if (!s || !s.roles.includes('hero')) redirect('/');
-  const incidentId = String(formData.get('incidentId'));
-  const eta = Math.max(1, Math.min(600, Number(formData.get('eta')) || 30));
-  const db = await getDb();
-  const [mine] = await db.select().from(heroResponses)
-    .where(and(eq(heroResponses.incidentId, incidentId), eq(heroResponses.heroId, s.user.id), eq(heroResponses.status, 'NOTIFIED')));
-  if (!mine) redirect('/app/hero');
-  const won = await db
-    .update(incidents)
-    .set({ status: 'ASSIGNED', assignedHeroId: s.user.id, assignedAt: new Date(), etaMinutes: eta })
-    .where(and(eq(incidents.id, incidentId), isNull(incidents.assignedHeroId)))
-    .returning({ id: incidents.id });
-  if (won.length) {
-    await db.update(heroResponses).set({ status: 'ACCEPTED', eta })
-      .where(and(eq(heroResponses.incidentId, incidentId), eq(heroResponses.heroId, s.user.id)));
-    await db.update(heroProfiles).set({ availability: 'BUSY' }).where(eq(heroProfiles.userId, s.user.id));
-    await logEvent(incidentId, 'HERO_ACCEPTED');
-    await audit('HERO_ACCEPTED', { actorId: s.user.id, targetType: 'INCIDENT', targetId: incidentId });
-    await logEvent(incidentId, 'HERO_ASSIGNED');
-  }
+  await acceptFor(s.user.id, String(formData.get('incidentId')), Number(formData.get('eta')));
   redirect('/app/hero');
 }
 
 export async function declineIncident(formData: FormData) {
   const s = await getSession();
   if (!s) redirect('/');
-  const db = await getDb();
-  await db.update(heroResponses).set({ status: 'DECLINED' })
-    .where(and(eq(heroResponses.incidentId, String(formData.get('incidentId'))), eq(heroResponses.heroId, s.user.id)));
+  await declineFor(s.user.id, String(formData.get('incidentId')));
   redirect('/app/hero');
 }
 
@@ -167,6 +148,7 @@ export async function advanceIncident(formData: FormData) {
     await db.update(incidents).set({ status: step.to }).where(eq(incidents.id, incidentId));
     await logEvent(incidentId, step.event);
     if (step.to === 'RESOLVED') {
+      await clearTracks(incidentId);
       await db.update(heroProfiles).set({ availability: 'ONLINE' }).where(eq(heroProfiles.userId, s.user.id));
     }
   }
@@ -181,7 +163,7 @@ export async function closeIncident(formData: FormData) {
   const done = await db.update(incidents).set({ status: 'CLOSED' })
     .where(and(eq(incidents.id, incidentId), eq(incidents.ownerId, s.user.id), eq(incidents.status, 'RESOLVED')))
     .returning({ id: incidents.id });
-  if (done.length) await logEvent(incidentId, 'INCIDENT_CLOSED');
+  if (done.length) { await logEvent(incidentId, 'INCIDENT_CLOSED'); await clearTracks(incidentId); }
   redirect(`/app/incident/${incidentId}`);
 }
 

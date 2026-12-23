@@ -4,7 +4,8 @@ import { decryptPII, encryptPII } from './crypto';
 import { getDb, schema } from './db';
 
 const { users, vehicles, heroProfiles, incidents, incidentPhotos, photoBlobs, reviews, reports, notifications,
-  pushSubscriptions, accounts, verificationTokens, auditLog, rateEvents } = schema;
+  pushSubscriptions, accounts, verificationTokens, auditLog, rateEvents, incidentTracks } = schema;
+import { purgeOldTracks } from './incident-flow';
 
 const OPEN = ['OPEN', 'MATCHING'];
 const ACTIVE_HERO = ['ASSIGNED', 'EN_ROUTE', 'ARRIVED', 'RECOVERING'];
@@ -17,6 +18,9 @@ export async function exportUserData(userId: string) {
   const vs = await db.select().from(vehicles).where(eq(vehicles.userId, userId));
   const [hp] = await db.select().from(heroProfiles).where(eq(heroProfiles.userId, userId));
   const owned = await db.select().from(incidents).where(eq(incidents.ownerId, userId));
+  for (const inc of owned) await db.delete(incidentTracks).where(eq(incidentTracks.incidentId, inc.id));
+  const served = await db.select({ id: incidents.id }).from(incidents).where(eq(incidents.assignedHeroId, userId));
+  for (const inc of served) await db.delete(incidentTracks).where(and(eq(incidentTracks.incidentId, inc.id), eq(incidentTracks.role, 'hero')));
   const assigned = await db.select().from(incidents).where(eq(incidents.assignedHeroId, userId));
   const written = await db.select().from(reviews).where(eq(reviews.reviewerId, userId));
   const received = await db.select().from(reviews).where(eq(reviews.targetId, userId));
@@ -127,6 +131,7 @@ export async function runRetention(now = new Date()) {
   await db.delete(rateEvents).where(lt(rateEvents.createdAt, new Date(now.getTime() - 2 * 86_400_000)));
   await db.delete(verificationTokens).where(lt(verificationTokens.expires, now));
   await db.delete(auditLog).where(lt(auditLog.createdAt, new Date(now.getTime() - 2 * retentionDays() * 86_400_000)));
+  await purgeOldTracks(now);
   const encrypted = await encryptExistingPII();
   return { incidentsExpired: old.length, photosRemoved, piiEncrypted: encrypted };
 }

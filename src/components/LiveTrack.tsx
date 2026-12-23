@@ -1,0 +1,147 @@
+'use client';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+
+interface Other { lat: number; lng: number; distanceKm: number; etaMin: number; updatedAt: string; stale: boolean }
+interface Props {
+  incidentId: string;
+  /** Which side the viewer is on; decides the labels and whether navigation buttons show. */
+  role: 'owner' | 'hero';
+  /** Fallback destination for navigation (hero: the exact vehicle location). */
+  target?: { lat: number; lng: number } | null;
+}
+
+declare global {
+  interface Window { RHAndroid?: { startTracking(incidentId: string): void; stopTracking(): void } }
+}
+
+const POST_EVERY_MS = 10_000;
+const POLL_EVERY_MS = 5_000;
+
+export function navLinks(lat: number, lng: number) {
+  return [
+    ['Google Maps', `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`],
+    ['Waze', `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`],
+    ['Apple Maps', `https://maps.apple.com/?daddr=${lat},${lng}&dirflg=d`],
+    ['geo:', `geo:${lat},${lng}?q=${lat},${lng}`],
+  ] as const;
+}
+
+/** Two-way live position: share my own (opt-in, stops when the call ends) and see the counterpart approaching. */
+export default function LiveTrack({ incidentId, role, target }: Props) {
+  const t = useTranslations('track');
+  const storageKey = `track:${incidentId}`;
+  const [sharing, setSharing] = useState(false);
+  const [other, setOther] = useState<Other | null>(null);
+  const [mine, setMine] = useState<{ lat: number; lng: number } | null>(null);
+  const [error, setError] = useState('');
+  const [ended, setEnded] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  const watchId = useRef<number | null>(null);
+  const lastPost = useRef(0);
+
+  const post = useCallback(async (p: GeolocationPosition) => {
+    const here = { lat: p.coords.latitude, lng: p.coords.longitude };
+    setMine(here);
+    if (Date.now() - lastPost.current < POST_EVERY_MS) return;
+    lastPost.current = Date.now();
+    const res = await fetch(`/api/incident/${incidentId}/track`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...here,
+        accuracyM: p.coords.accuracy ?? undefined,
+        speedKmh: p.coords.speed != null ? p.coords.speed * 3.6 : undefined,
+        heading: p.coords.heading != null && !Number.isNaN(p.coords.heading) ? p.coords.heading : undefined,
+      }),
+    }).catch(() => null);
+    if (res?.status === 403) { setEnded(true); stop(false); return; }
+    if (res?.ok) { const j = await res.json(); if (j.other) setOther(j.other); setError(''); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [incidentId]);
+
+  function start() {
+    setError(''); setSharing(true);
+    try { localStorage.setItem(storageKey, '1'); } catch { /* storage blocked */ }
+    if (window.RHAndroid) { window.RHAndroid.startTracking(incidentId); return; } // native service keeps going with the screen off
+    if (!navigator.geolocation) { setError(t('noGps')); setSharing(false); return; }
+    watchId.current = navigator.geolocation.watchPosition(post, () => setError(t('gpsFailed')), { enableHighAccuracy: true, maximumAge: 5000, timeout: 20_000 });
+  }
+
+  function stop(tellServer = true) {
+    setSharing(false); setMine(null);
+    try { localStorage.removeItem(storageKey); } catch { /* ignore */ }
+    if (watchId.current !== null) { navigator.geolocation.clearWatch(watchId.current); watchId.current = null; }
+    window.RHAndroid?.stopTracking();
+    if (tellServer) fetch(`/api/incident/${incidentId}/track`, { method: 'DELETE' }).catch(() => null);
+  }
+
+  // Resume after a reload when the user had switched sharing on.
+  useEffect(() => {
+    try { if (localStorage.getItem(storageKey) === '1') start(); } catch { /* ignore */ }
+    return () => { if (watchId.current !== null) navigator.geolocation.clearWatch(watchId.current); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Poll the counterpart; a 403 means the call ended (or I have no access any more).
+  useEffect(() => {
+    let alive = true;
+    const tick = async () => {
+      const q = mine ? `?lat=${mine.lat}&lng=${mine.lng}` : '';
+      const res = await fetch(`/api/incident/${incidentId}/track${q}`).catch(() => null);
+      if (!alive || !res) return;
+      if (res.status === 403) { setEnded(true); if (sharing) stop(false); return; }
+      if (res.ok) { const j = await res.json(); setOther(j.other); }
+    };
+    tick();
+    const a = setInterval(tick, POLL_EVERY_MS);
+    const b = setInterval(() => setNow(Date.now()), 1000);
+    return () => { alive = false; clearInterval(a); clearInterval(b); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [incidentId, mine?.lat, mine?.lng, sharing]);
+
+  if (ended) return <p className="rounded bg-slate-100 p-3 text-sm">{t('ended')}</p>;
+
+  const otherLabel = role === 'owner' ? t('otherHero') : t('otherOwner');
+  const secs = other ? Math.max(0, Math.round((now - new Date(other.updatedAt).getTime()) / 1000)) : 0;
+  const ago = secs < 90 ? t('agoSeconds', { n: secs }) : t('agoMinutes', { n: Math.round(secs / 60) });
+  const dest = other && !other.stale ? { lat: other.lat, lng: other.lng } : target ?? null;
+
+  let map: string | null = null;
+  if (other) {
+    const pts = [other, ...(mine ? [mine] : [])];
+    const lats = pts.map((p) => p.lat), lngs = pts.map((p) => p.lng);
+    const pad = 0.01;
+    map = `https://www.openstreetmap.org/export/embed.html?bbox=${Math.min(...lngs) - pad},${Math.min(...lats) - pad},${Math.max(...lngs) + pad},${Math.max(...lats) + pad}&layer=mapnik&marker=${other.lat},${other.lng}`;
+  }
+
+  return (
+    <section className="space-y-3 rounded-lg border bg-white p-4" aria-label={t('title')}>
+      <h2 className="font-bold">📡 {t('title')}</h2>
+      {other ? (
+        <div className="space-y-1" data-testid="track-other">
+          <p className="text-lg font-semibold">{otherLabel}: {t('distance', { km: other.distanceKm })} · {t('eta', { min: other.etaMin })}</p>
+          <p className={`text-xs ${other.stale ? 'text-amber-700' : 'text-slate-500'}`}>{other.stale ? `${t('stale')} · ` : ''}{t('seen', { ago })}</p>
+        </div>
+      ) : (
+        <p className="text-sm text-slate-600">{t('waiting', { who: otherLabel })}</p>
+      )}
+      {map && <iframe title={t('mapTitle')} className="h-48 w-full rounded-lg border" src={map} />}
+      {role === 'hero' && dest && (
+        <div className="flex flex-wrap gap-2" data-testid="nav-links">
+          <span className="w-full text-sm font-semibold">{t('navigate')}</span>
+          {navLinks(dest.lat, dest.lng).map(([name, href]) => (
+            <a key={name} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="rounded border bg-white px-3 py-2 text-sm">{name}</a>
+          ))}
+        </div>
+      )}
+      <div className="space-y-1">
+        <button type="button" onClick={() => (sharing ? stop() : start())}
+          className={`w-full rounded p-3 text-white ${sharing ? 'bg-slate-700' : 'bg-emerald-700'}`}>
+          {sharing ? t('stop') : t('start')}
+        </button>
+        {error && <p className="text-xs text-red-700">{error}</p>}
+        <p className="text-xs text-slate-500">{sharing ? t('sharingNote', { who: otherLabel }) : t('privacyNote', { who: otherLabel })}</p>
+      </div>
+    </section>
+  );
+}

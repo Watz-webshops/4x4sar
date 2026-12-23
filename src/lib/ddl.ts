@@ -77,4 +77,8 @@ ALTER TABLE hero_profiles ADD COLUMN IF NOT EXISTS winch_capacity_kg integer;
 ALTER TABLE hero_profiles ADD COLUMN IF NOT EXISTS last_known_at timestamp;
 ALTER TABLE incidents ADD COLUMN IF NOT EXISTS meeting_lat double precision;
 ALTER TABLE incidents ADD COLUMN IF NOT EXISTS meeting_lng double precision;
+CREATE TABLE IF NOT EXISTS incident_tracks (
+  incident_id text NOT NULL, role text NOT NULL, lat double precision NOT NULL, lng double precision NOT NULL,
+  accuracy_m double precision, speed_kmh double precision, heading double precision,
+  updated_at timestamp NOT NULL DEFAULT now(), PRIMARY KEY (incident_id, role));
 `;

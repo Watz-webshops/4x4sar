@@ -10,6 +10,8 @@ import { demoEnabled } from '@/lib/session';
 import { ESCALATION_STEPS } from '@/lib/escalation';
 import ShareButtons from '@/components/ShareButtons';
 import ReviewForm from '@/components/ReviewForm';
+import LiveTrack from '@/components/LiveTrack';
+import { trackRole } from '@/lib/tracking';
 
 export default async function IncidentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -47,6 +49,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
         )}
         {!hero && open && <p className="mt-2 text-sm text-slate-600">{t('incident.waiting')}</p>}
       </div>
+      {trackRole(s.user.id, inc) && <LiveTrack incidentId={inc.id} role="owner" />}
       <div className="flex gap-2 overflow-x-auto">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {photos.map((p) => <img key={p.id} src={`/api/photo/${p.file}`} alt={t('common.photoAlt')} className="h-32 rounded" />)}
