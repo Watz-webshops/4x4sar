@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.RecoveryHeroes" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="colorPrimary">#B91C1C</item>
+        <item name="colorPrimaryDark">#7F1D1D</item>
+        <item name="colorAccent">#B91C1C</item>
+    </style>
+</resources>

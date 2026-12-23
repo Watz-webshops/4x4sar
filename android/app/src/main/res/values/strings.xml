@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Recovery Heroes</string>
+    <string name="menu_server">Server wijzigen</string>
+    <string name="menu_watch">Oproepmeldingen (Hero)</string>
+    <string name="server_title">Serveradres</string>
+    <string name="server_hint">https://jouw-app.vercel.app</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Annuleren</string>
+    <string name="invalid_url">Ongeldig adres. Gebruik https://... (of http:// voor lokaal testen).</string>
+    <string name="tracking_title">Live locatie actief</string>
+    <string name="tracking_text">Je positie wordt gedeeld tot de oproep eindigt.</string>
+    <string name="stop">Stop</string>
+    <string name="watch_title">Wacht op oproepen</string>
+    <string name="watch_text">Recovery Heroes zoekt naar oproepen in je buurt.</string>
+    <string name="call_title">Recovery nodig op %1$s km</string>
+    <string name="call_body">Antwoord \"ja\" om te accepteren of \"nee\" om te weigeren.</string>
+    <string name="reply_label">Antwoord</string>
+    <string name="mark_read">Gelezen</string>
+    <string name="accepted">Geaccepteerd. Open de app voor de locatie.</string>
+    <string name="declined">Geweigerd.</string>
+    <string name="taken">Deze oproep is al aan een andere Hero toegewezen.</string>
+    <string name="response_failed">Antwoord niet gelukt. Open de app.</string>
+    <string name="notif_channel_tracking">Live locatie</string>
+    <string name="notif_channel_watch">Oproepservice</string>
+    <string name="notif_channel_calls">Nieuwe oproepen</string>
+    <string name="location_denied">Zonder locatietoestemming kan je positie niet gedeeld worden.</string>
+</resources>
