@@ -95,3 +95,13 @@ Bewust niet gedaan: foto's in S3 (bleef in de database; S3 vraagt een bucket en 
 ## Scripts
 `npm test` (matching unit tests), `npm run typecheck`, `npm run lint`, `npm run db:seed`.
 Data staat in `.data/` (verwijder die map om opnieuw te beginnen).
+
+## Milestone 7: live tracking and Android app
+
+**Two-way tracking (web, works now).** While a call is ASSIGNED..RECOVERING, the adventurer and the assigned hero can each press "Deel mijn positie". Each side only sees the other's position, distance and ETA. Only the latest position is stored (`incident_tracks`, no history), it is removed when the call is resolved/closed, on account deletion, and by the maintenance cron after one day. Non-participants get 403. Heroes get navigation buttons (Google Maps, Waze, Apple Maps, `geo:`), which also work from the car through the phone's maps app.
+
+**Android app (`android/`).** Kotlin WebView shell around the web app, with a foreground location service (tracking continues with the screen off), a call watcher for heroes (menu: "Oproepmeldingen") that shows `MessagingStyle` notifications you can answer by voice in Android Auto ("ja" / "nee"), and a server-URL screen. Build: GitHub Actions workflow `Android` (unit tests, lint, debug APK as artifact `recovery-heroes-debug-apk`). Set the repository variable `APP_URL` (or run the workflow manually with `baseUrl`) to bake in your server URL; otherwise change it in the app.
+
+Install: download the artifact from the Actions run, unzip, `adb install app-debug.apk` or open it on the phone ("unknown sources").
+
+Not done / not tested: real GPS and a real device, Android Auto head unit (DHU), FCM push (needs your own Firebase project; polling every 20 s until then), a full Car App Library UI (next step), CarPlay (needs an iOS app and an Apple entitlement).
