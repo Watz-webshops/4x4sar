@@ -24,4 +24,20 @@
     <string name="notif_channel_watch">Oproepservice</string>
     <string name="notif_channel_calls">Nieuwe oproepen</string>
     <string name="location_denied">Zonder locatietoestemming kan je positie niet gedeeld worden.</string>
+    <string name="car_calls_title">Oproepen</string>
+    <string name="car_none">Geen oproepen</string>
+    <string name="car_login">Open de app op je telefoon en log in als Hero.</string>
+    <string name="car_offline">Geen verbinding</string>
+    <string name="car_accept">Accepteer</string>
+    <string name="car_decline">Weiger</string>
+    <string name="car_navigate">Navigeer</string>
+    <string name="car_share">Deel positie</string>
+    <string name="car_active_title">Actieve hulp</string>
+    <string name="car_active_row">%1$s</string>
+    <string name="car_distance">%1$s km</string>
+    <string name="car_accepted">Geaccepteerd</string>
+    <string name="car_declined">Geweigerd</string>
+    <string name="car_taken">Al toegewezen</string>
+    <string name="car_failed">Mislukt</string>
+    <string name="car_sharing">Positie wordt gedeeld</string>
 </resources>

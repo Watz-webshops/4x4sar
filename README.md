@@ -105,3 +105,11 @@ Data staat in `.data/` (verwijder die map om opnieuw te beginnen).
 Install: download the artifact from the Actions run, unzip, `adb install app-debug.apk` or open it on the phone ("unknown sources").
 
 Not done / not tested: real GPS and a real device, Android Auto head unit (DHU), FCM push (needs your own Firebase project; polling every 20 s until then), a full Car App Library UI (next step), CarPlay (needs an iOS app and an Apple entitlement).
+
+## Milestone 8: Android Auto screen (Car App Library, category POI)
+
+The app now registers a car service. On the head unit a hero sees: the list of open calls (refreshed every 15 s) and active help; a call screen with Accept / Decline (ETA 30 min by default, nothing to type while driving); an active-help screen with Navigate (opens the navigation app on the exact location) and Share position. Not logged in as a hero: the screen asks to log in on the phone.
+
+Test (needs the Android Auto Desktop Head Unit or a car): install the debug APK, in Android Auto settings enable developer mode and "Unknown sources", start the head unit server, connect the DHU, open Recovery Heroes. The host validator currently allows every host so the DHU works; before a Play release replace it with the allow-list of Google's hosts and apply for the POI category in Play Console.
+
+Not tested here: any real car or DHU rendering, Play approval. CI builds, lints and unit-tests the code only.

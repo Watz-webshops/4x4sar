@@ -3,6 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import { processEscalations } from '@/lib/escalate';
+import { TRACKABLE as ACTIVE } from '@/lib/tracking';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,9 +28,13 @@ export async function GET() {
       vehicle: v ? `${v.brand} ${v.model}` : null, createdAt: inc.createdAt.toISOString(),
     });
   }
-  const active = await db.select({ id: I.id, status: I.status }).from(I).where(eq(I.assignedHeroId, s.user.id));
+  // Active interventions: the assigned hero may see the exact vehicle location (same rule as HeroIncidentView).
+  const mine = await db.select().from(I).where(eq(I.assignedHeroId, s.user.id));
+  const active = mine.filter((a) => (ACTIVE as readonly string[]).includes(a.status)).map((a) => ({
+    id: a.id, status: a.status, lat: a.vehicleLat, lng: a.vehicleLng,
+  }));
   return NextResponse.json({
     calls,
-    active: active.filter((a) => !['RESOLVED', 'CLOSED'].includes(a.status)),
+    active,
   });
 }

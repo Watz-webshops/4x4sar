@@ -47,3 +47,25 @@ class HelpersTest {
         assertFalse(Helpers.postBody(50.5, 4.5, null, null, 400f).contains("heading"))
     }
 }
+
+class CallModelTest {
+    @Test fun parsesPendingResponse() {
+        val p = CallModel.parse("""{"calls":[{"incidentId":"abc-1","distanceKm":12.34,"vehicle":"Toyota Hilux"},{"incidentId":"../x","distanceKm":1}],"active":[{"id":"def-2","status":"EN_ROUTE","lat":50.5,"lng":4.5}]}""")
+        assertEquals(1, p.calls.size)
+        assertEquals("Toyota Hilux", p.calls[0].vehicle)
+        assertEquals(1, p.active.size)
+        assertEquals(50.5, p.active[0].lat, 0.0)
+    }
+
+    @Test fun badInputGivesEmptyLists() {
+        assertTrue(CallModel.parse("not json").calls.isEmpty())
+        assertTrue(CallModel.parse("{}").active.isEmpty())
+        assertTrue(CallModel.parse("""{"active":[{"id":"ok-1"}]}""").active.isEmpty())
+    }
+
+    @Test fun formatsLabelsAndUris() {
+        assertEquals("3.0", CallModel.distanceLabel(3.0))
+        assertEquals("geo:50.5,4.5?q=50.5,4.5", CallModel.navigateUri(50.5, 4.5))
+        assertNull(CallModel.parse("""{"calls":[{"incidentId":"a-1","distanceKm":1}]}""").calls[0].vehicle)
+    }
+}
