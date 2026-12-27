@@ -381,5 +381,53 @@
     "ended": "L’appel est terminé, le partage est arrêté.",
     "navigate": "Naviguer vers l’aventurier",
     "mapTitle": "Carte des positions"
+  },
+  "game": {
+    "level": "Niveau {n}",
+    "level1": "Recrue",
+    "level2": "Trailblazer",
+    "level3": "Maître du treuil",
+    "level4": "Héros du tout-terrain",
+    "level5": "Légende",
+    "xp": "{xp} XP",
+    "toNext": "Encore {n} XP avant le niveau suivant",
+    "maxLevel": "Niveau maximum atteint !",
+    "howXp": "Les XP viennent uniquement des dépannages terminés, d’une arrivée rapide, d’aide de nuit et d’avis 5 étoiles.",
+    "badges": "Badges",
+    "stats": "{n} dépannages",
+    "calls": "{n} appels",
+    "celebrateTitle": "Dépannage terminé !",
+    "celebrateOwner": "Vous y êtes arrivés. Remerciez {name} avec un avis.",
+    "celebrateHero": "Bien joué ! Tes XP arrivent dès que l’aventurier confirme.",
+    "step": {
+      "OPEN": "Signalé",
+      "ASSIGNED": "Hero trouvé",
+      "EN_ROUTE": "En route",
+      "ARRIVED": "Sur place",
+      "RECOVERING": "Dépannage en cours",
+      "RESOLVED": "Terminé"
+    },
+    "podium": "Podium",
+    "you": "toi"
+  },
+  "badge": {
+    "first": "Premier dépannage",
+    "first_d": "Ton premier dépannage terminé",
+    "ten": "10 dépannages",
+    "ten_d": "Dix fois sorti quelqu’un d’affaire",
+    "night": "Oiseau de nuit",
+    "night_d": "Aide fournie entre 22h et 6h",
+    "fast": "Le plus rapide",
+    "fast_d": "Arrivé dans les 15 min après l’attribution",
+    "winch": "Héros du treuil",
+    "winch_d": "Dépannage avec un treuil dans ton équipement",
+    "star": "Cinq étoiles",
+    "star_d": "Au moins 3 avis avec une moyenne de 4,5 ou plus"
+  },
+  "title": {
+    "1": "Nouveau venu",
+    "2": "Aimant à boue",
+    "3": "Client fidèle",
+    "4": "Légende de la malchance"
   }
 }

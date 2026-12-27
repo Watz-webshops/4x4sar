@@ -1,3 +1,17 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body { font-family: ui-rounded, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; }
+  h1, h2, h3 { letter-spacing: -0.01em; }
+}
+
+@layer components {
+  .card { @apply rounded-lg border-2 bg-white p-4 shadow-card; }
+  .btn-primary { @apply block w-full rounded-xl bg-trail-500 p-3 text-center font-bold text-white shadow-card active:translate-y-px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop, .animate-ring, .animate-fall, .animate-fill { animation: none !important; }
+}

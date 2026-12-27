@@ -8,6 +8,8 @@ import { deleteAccount } from '@/app/gdpr-actions';
 import { AVAILABILITY_LABELS, EQUIPMENT_LABELS, EXPERIENCE_LABELS, RADIUS_OPTIONS } from '@/lib/labels';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import HomeLocation from '@/components/HomeLocation';
+import LevelCard from '@/components/LevelCard';
+import { loadHeroStats } from '@/lib/gamification-data';
 
 export default async function Profile({ searchParams }: { searchParams: Promise<{ saved?: string; code?: string; delete?: string }> }) {
   const { saved, code, delete: del } = await searchParams;
@@ -23,6 +25,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
   return (
     <div className="space-y-6">
       <LanguageSwitcher back="/app/profile" />
+      {s.roles.includes('hero') && <LevelCard stats={await loadHeroStats(s.user.id)} name={s.user.name} />}
       {saved && <p className="rounded bg-green-50 p-2 text-sm text-green-800">{t('profile.saved')}</p>}
 
       <form action={saveProfile} className="space-y-2 rounded-lg border bg-white p-4">

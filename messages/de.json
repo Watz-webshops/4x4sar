@@ -381,5 +381,53 @@
     "ended": "Der Hilferuf ist beendet, das Teilen wurde gestoppt.",
     "navigate": "Zum Abenteurer navigieren",
     "mapTitle": "Karte mit Positionen"
+  },
+  "game": {
+    "level": "Stufe {n}",
+    "level1": "Anfänger",
+    "level2": "Wegbereiter",
+    "level3": "Windenmeister",
+    "level4": "Offroad-Held",
+    "level5": "Legende",
+    "xp": "{xp} XP",
+    "toNext": "Noch {n} XP bis zur nächsten Stufe",
+    "maxLevel": "Höchste Stufe erreicht!",
+    "howXp": "XP gibt es nur für abgeschlossene Bergungen, schnelle Ankunft, Nachthilfe und 5-Sterne-Bewertungen.",
+    "badges": "Abzeichen",
+    "stats": "{n} Bergungen",
+    "calls": "{n} Hilferufe",
+    "celebrateTitle": "Bergung abgeschlossen!",
+    "celebrateOwner": "Geschafft. Bedanke dich bei {name} mit einer Bewertung.",
+    "celebrateHero": "Gut gemacht! Deine XP kommen, sobald der Abenteurer bestätigt.",
+    "step": {
+      "OPEN": "Gemeldet",
+      "ASSIGNED": "Hero gefunden",
+      "EN_ROUTE": "Unterwegs",
+      "ARRIVED": "Vor Ort",
+      "RECOVERING": "Bergung läuft",
+      "RESOLVED": "Fertig"
+    },
+    "podium": "Podium",
+    "you": "du"
+  },
+  "badge": {
+    "first": "Erste Bergung",
+    "first_d": "Erste Bergung abgeschlossen",
+    "ten": "10 Bergungen",
+    "ten_d": "Zehnmal jemandem aus der Patsche geholfen",
+    "night": "Nachteule",
+    "night_d": "Hilfe zwischen 22 und 6 Uhr",
+    "fast": "Blitzhelfer",
+    "fast_d": "Innerhalb von 15 Min. nach Zuteilung eingetroffen",
+    "winch": "Windenheld",
+    "winch_d": "Bergung mit Winde in deiner Ausrüstung",
+    "star": "Fünf Sterne",
+    "star_d": "Mindestens 3 Bewertungen mit Schnitt ab 4,5"
+  },
+  "title": {
+    "1": "Neuling",
+    "2": "Schlammmagnet",
+    "3": "Stammkunde",
+    "4": "Pechvogel-Legende"
   }
 }

@@ -7,6 +7,8 @@ import { acceptIncident, advanceIncident, declineIncident } from '@/app/actions'
 import ReviewForm from '@/components/ReviewForm';
 import LiveLocation from '@/components/LiveLocation';
 import LiveTrack from '@/components/LiveTrack';
+import LevelCard from '@/components/LevelCard';
+import { loadHeroStats } from '@/lib/gamification-data';
 import { trackRole } from '@/lib/tracking';
 import { toHeroIncidentView } from '@/lib/views';
 import { processEscalations } from '@/lib/escalate';
@@ -47,6 +49,7 @@ export default async function HeroPage() {
   return (
     <div className="space-y-5">
       <AutoRefresh seconds={3} />
+      <LevelCard stats={await loadHeroStats(s.user.id)} name={s.user.name} />
       <p className="text-sm">{t('hero.availability')}: <b>{profile ? t(`availability.${profile.availability}`) : t('hero.notAvailable')}</b></p>
 
       <LiveLocation />

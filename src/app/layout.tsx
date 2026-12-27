@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
     icons: { icon: '/icon.svg' },
   };
 }
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#b91c1c' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#252d1f' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();

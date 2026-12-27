@@ -381,5 +381,53 @@
     "ended": "De oproep is afgerond, delen is gestopt.",
     "navigate": "Navigeer naar de avonturier",
     "mapTitle": "Kaart met posities"
+  },
+  "game": {
+    "level": "Niveau {n}",
+    "level1": "Rookie",
+    "level2": "Trailblazer",
+    "level3": "Winch Master",
+    "level4": "Offroad Hero",
+    "level5": "Legend",
+    "xp": "{xp} XP",
+    "toNext": "Nog {n} XP tot het volgende niveau",
+    "maxLevel": "Hoogste niveau bereikt!",
+    "howXp": "XP krijg je enkel voor afgeronde recoveries, snelle aankomst, nachtelijke hulp en 5-sterrenreviews.",
+    "badges": "Badges",
+    "stats": "{n} recoveries",
+    "calls": "{n} oproepen",
+    "celebrateTitle": "Recovery voltooid!",
+    "celebrateOwner": "Jullie hebben het gehaald. Bedank {name} met een review.",
+    "celebrateHero": "Goed gedaan! Je XP komt erbij zodra de avonturier bevestigt.",
+    "step": {
+      "OPEN": "Gemeld",
+      "ASSIGNED": "Hero gevonden",
+      "EN_ROUTE": "Onderweg",
+      "ARRIVED": "Ter plaatse",
+      "RECOVERING": "Recovery bezig",
+      "RESOLVED": "Klaar"
+    },
+    "podium": "Podium",
+    "you": "jij"
+  },
+  "badge": {
+    "first": "Eerste recovery",
+    "first_d": "Je eerste recovery afgerond",
+    "ten": "10 recoveries",
+    "ten_d": "Tien keer iemand uit de put gehaald",
+    "night": "Nachtbraker",
+    "night_d": "Hulp geboden tussen 22u en 6u",
+    "fast": "Snelste ter plaatse",
+    "fast_d": "Binnen 15 min na toewijzing aangekomen",
+    "winch": "Lierheld",
+    "winch_d": "Recovery gedaan met een lier in je uitrusting",
+    "star": "Vijfsterren",
+    "star_d": "Minstens 3 reviews met gemiddeld 4,5 of meer"
+  },
+  "title": {
+    "1": "Nieuwkomer",
+    "2": "Modder-magneet",
+    "3": "Vaste klant",
+    "4": "Pechvogel-legende"
   }
 }

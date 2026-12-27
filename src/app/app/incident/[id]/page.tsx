@@ -11,6 +11,8 @@ import { ESCALATION_STEPS } from '@/lib/escalation';
 import ShareButtons from '@/components/ShareButtons';
 import ReviewForm from '@/components/ReviewForm';
 import LiveTrack from '@/components/LiveTrack';
+import StepStrip from '@/components/StepStrip';
+import Confetti from '@/components/Confetti';
 import { trackRole } from '@/lib/tracking';
 
 export default async function IncidentPage({ params }: { params: Promise<{ id: string }> }) {
@@ -37,8 +39,17 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
     <div className="space-y-4">
       {open && <AutoRefresh seconds={3} />}
       <a href="/app" className="text-sm underline">&larr; {t('common.back')}</a>
-      <div className="rounded-lg border bg-white p-4">
-        <p className="text-sm text-slate-500">{t('incident.status')}</p>
+      {inc.status === 'RESOLVED' && <Confetti />}
+      {done && hero && (
+        <div className="animate-pop card bg-gradient-to-br from-moss-100 to-white text-center">
+          <p className="text-3xl">🏁🎉</p>
+          <p className="text-xl font-extrabold">{t('game.celebrateTitle')}</p>
+          <p className="text-sm">{t('game.celebrateOwner', { name: hero.name })}</p>
+        </div>
+      )}
+      <div className="card">
+        <StepStrip status={inc.status} />
+        <p className="mt-3 text-sm text-slate-500">{t('incident.status')}</p>
         <p className="text-2xl font-bold">{t(`status.${inc.status}`)}</p>
         <p className="text-sm">{t('incident.notified', { n: responses.length })}</p>
         {hero && (

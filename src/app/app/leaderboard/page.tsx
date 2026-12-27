@@ -1,12 +1,15 @@
 import { getTranslations } from 'next-intl/server';
 import { sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
+import { adventurerTitle } from '@/lib/gamification';
 
 type Row = { id: string; name: string; cnt: number; rating: number };
 
 export default async function Leaderboard({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
   const { period } = await searchParams;
   const t = await getTranslations('leaderboard');
+  const g = await getTranslations('game');
+  const gt = await getTranslations('title');
   const month = period === 'month';
   const since = month ? sql`AND i.created_at >= date_trunc('month', now())` : sql``;
   const db = await getDb();
@@ -21,28 +24,49 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
     WHERE u.show_in_leaderboard ${since}
     GROUP BY u.id ORDER BY cnt DESC LIMIT 10`);
 
-  const List = ({ title, unit, rows }: { title: string; unit: string; rows: Row[] }) => (
-    <section className="rounded-lg border bg-white p-4">
-      <h2 className="mb-2 font-bold">{title}</h2>
-      {rows.length === 0 && <p className="text-sm text-slate-500">{t('nobody')}</p>}
-      <ol className="space-y-1">
-        {rows.map((r, n) => (
-          <li key={r.id} className="flex justify-between">
-            <span>{n + 1}. {r.name} {unit === t('recoveries') && r.rating > 0 ? `(${r.rating}★)` : ''}</span>
-            <b>{r.cnt} {unit}</b>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
+  const medal = ['🥇', '🥈', '🥉'];
+  const List = ({ title, unit, rows, heroes: isHero }: { title: string; unit: string; rows: Row[]; heroes: boolean }) => {
+    const podium = rows.slice(0, 3);
+    const order = podium.length === 3 ? [1, 0, 2] : podium.map((_, i) => i); // 2nd, 1st, 3rd
+    const height = ['h-24', 'h-16', 'h-12'];
+    return (
+      <section className="card space-y-3">
+        <h2 className="text-lg font-extrabold">{isHero ? '🦸' : '🙈'} {title}</h2>
+        {rows.length === 0 && <p className="text-sm text-slate-500">{t('nobody')}</p>}
+        {podium.length > 0 && (
+          <div className="flex items-end justify-center gap-2" aria-label={g('podium')}>
+            {order.map((i) => (
+              <div key={podium[i].id} className="flex w-1/3 flex-col items-center text-center">
+                <span className="animate-pop text-2xl">{medal[i]}</span>
+                <span className="w-full truncate text-sm font-bold">{podium[i].name}</span>
+                <span className="text-xs text-slate-500">{podium[i].cnt} {unit}</span>
+                <div className={`mt-1 w-full rounded-t-xl ${height[i]} ${i === 0 ? 'bg-trail-500' : i === 1 ? 'bg-slate-300' : 'bg-trail-400/60'}`} />
+              </div>
+            ))}
+          </div>
+        )}
+        <ol className="space-y-1">
+          {rows.slice(3).map((r, n) => (
+            <li key={r.id} className="flex justify-between rounded-lg bg-slate-50 px-3 py-2">
+              <span>{n + 4}. {r.name} {isHero && r.rating > 0 ? `(${r.rating}★)` : ''}{!isHero && adventurerTitle(r.cnt) > 0 ? ` · ${gt(`${adventurerTitle(r.cnt)}`)}` : ''}</span>
+              <b>{r.cnt} {unit}</b>
+            </li>
+          ))}
+        </ol>
+        {!isHero && podium[0] && adventurerTitle(podium[0].cnt) > 0 && (
+          <p className="text-center text-xs text-slate-500">🏷️ {podium[0].name}: <b>{gt(`${adventurerTitle(podium[0].cnt)}`)}</b></p>
+        )}
+      </section>
+    );
+  };
   return (
     <div className="space-y-4">
       <div className="flex gap-2 text-sm">
         <a href="/app/leaderboard" className={`rounded border px-3 py-1 ${!month ? 'bg-slate-800 text-white' : ''}`}>{t('always')}</a>
         <a href="/app/leaderboard?period=month" className={`rounded border px-3 py-1 ${month ? 'bg-slate-800 text-white' : ''}`}>{t('month')}</a>
       </div>
-      <List title={t('heroes')} unit={t('recoveries')} rows={heroes.rows} />
-      <List title={t('unlucky')} unit={t('calls')} rows={unlucky.rows} />
+      <List title={t('heroes')} unit={t('recoveries')} rows={heroes.rows} heroes />
+      <List title={t('unlucky')} unit={t('calls')} rows={unlucky.rows} heroes={false} />
       <p className="text-xs text-slate-500">{t('optOut')}</p>
     </div>
   );

@@ -381,5 +381,53 @@
     "ended": "The call has ended, sharing has stopped.",
     "navigate": "Navigate to the adventurer",
     "mapTitle": "Map with positions"
+  },
+  "game": {
+    "level": "Level {n}",
+    "level1": "Rookie",
+    "level2": "Trailblazer",
+    "level3": "Winch Master",
+    "level4": "Offroad Hero",
+    "level5": "Legend",
+    "xp": "{xp} XP",
+    "toNext": "{n} XP to the next level",
+    "maxLevel": "Top level reached!",
+    "howXp": "XP only comes from finished recoveries, fast arrival, night help and 5-star reviews.",
+    "badges": "Badges",
+    "stats": "{n} recoveries",
+    "calls": "{n} calls",
+    "celebrateTitle": "Recovery complete!",
+    "celebrateOwner": "You made it. Thank {name} with a review.",
+    "celebrateHero": "Well done! Your XP arrives once the adventurer confirms.",
+    "step": {
+      "OPEN": "Reported",
+      "ASSIGNED": "Hero found",
+      "EN_ROUTE": "On the way",
+      "ARRIVED": "Arrived",
+      "RECOVERING": "Recovering",
+      "RESOLVED": "Done"
+    },
+    "podium": "Podium",
+    "you": "you"
+  },
+  "badge": {
+    "first": "First recovery",
+    "first_d": "Finished your first recovery",
+    "ten": "10 recoveries",
+    "ten_d": "Pulled ten people out of trouble",
+    "night": "Night owl",
+    "night_d": "Helped between 22:00 and 06:00",
+    "fast": "Fast responder",
+    "fast_d": "Arrived within 15 min of assignment",
+    "winch": "Winch hero",
+    "winch_d": "Recovery done with a winch in your kit",
+    "star": "Five stars",
+    "star_d": "At least 3 reviews averaging 4.5 or more"
+  },
+  "title": {
+    "1": "Newcomer",
+    "2": "Mud magnet",
+    "3": "Regular",
+    "4": "Bad-luck legend"
   }
 }
