@@ -9,6 +9,7 @@ export const LIMITS = {
   incident: { limit: 10, windowMs: 24 * 3600_000 }, // per user
   photo: { limit: 50, windowMs: 24 * 3600_000 }, // per user
   track: { limit: 30, windowMs: 60_000 }, // per user: one update every 10 s is typical
+  chat: { limit: 30, windowMs: 60_000 }, // per user
   sms: { limit: 5, windowMs: 3600_000 }, // per user: SMS costs money
   heroLocation: { limit: 120, windowMs: 3600_000 }, // per user: one position update per 30 s is plenty
 } as const;

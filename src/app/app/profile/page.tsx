@@ -38,13 +38,14 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
         <h2 className="font-bold">{t('profile.title')}</h2>
         <input name="name" defaultValue={u.name} placeholder={t('profile.name')} className={input} />
         <input name="nickname" defaultValue={u.nickname ?? ''} placeholder={t('profile.nickname')} className={input} />
-        <input name="phone" defaultValue={u.phone ?? ''} placeholder={t('profile.phone')} className={input} />
+        <input id="phone" name="phone" type="tel" defaultValue={u.phone ?? ''} placeholder={t('profile.phone')} className={input} />
         <select name="language" defaultValue={u.language} className={input}>
           <option value="nl">Nederlands</option><option value="fr">Français</option>
           <option value="en">English</option><option value="de">Deutsch</option>
         </select>
         <label className="flex gap-2"><input type="checkbox" name="role_adventurer" defaultChecked={s.roles.includes('adventurer')} /> {t('role.adventurer')}</label>
         <label className="flex gap-2"><input type="checkbox" name="role_hero" defaultChecked={s.roles.includes('hero')} /> {t('role.hero')}</label>
+        <label className="flex gap-2"><input type="checkbox" name="sharePhone" defaultChecked={u.sharePhone} /> <span>{t('profile.sharePhone')}<span className="block text-xs text-slate-600">{t('profile.sharePhoneInfo')}</span></span></label>
         <label className="flex gap-2"><input type="checkbox" name="showInLeaderboard" defaultChecked={u.showInLeaderboard} /> {t('profile.showInLeaderboard')}</label>
         <button className="w-full rounded bg-slate-800 p-3 text-white">{t('common.save')}</button>
       </form>

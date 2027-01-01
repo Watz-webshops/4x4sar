@@ -22,6 +22,8 @@ export const users = pgTable('users', {
   blockedAt: timestamp('blocked_at'),
   nickname: text('nickname'),
   phone: text('phone'),
+  /** Opt-in: the other side of a running call may see the number. */
+  sharePhone: boolean('share_phone').notNull().default(false),
   showInLeaderboard: boolean('show_in_leaderboard').notNull().default(true),
   language: text('language').notNull().default('nl'),
   rating: doublePrecision('rating').notNull().default(0),
@@ -209,3 +211,12 @@ export const vehiclePhotos = pgTable('vehicle_photos', {
   file: text('file').notNull(),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.vehicleId, t.file] })]);
+
+/** Chat between the people on a running call. The text is stored encrypted and deleted after a while (see chat.ts). */
+export const incidentMessages = pgTable('incident_messages', {
+  id: text('id').primaryKey(),
+  incidentId: text('incident_id').notNull(),
+  senderId: text('sender_id').notNull(),
+  body: text('body').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});

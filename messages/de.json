@@ -318,7 +318,9 @@
     "codeFailed": "Die SMS konnte nicht gesendet werden. Prüfe deine Nummer (mit Ländervorwahl, z. B. +32...).",
     "photosBusy": "Fotos werden verkleinert, einen Moment.",
     "photosType": "Eines der Fotos war nicht lesbar. Nutze JPG oder PNG.",
-    "photosRate": "Du hast das heutige Fotolimit erreicht. Versuche es morgen erneut."
+    "photosRate": "Du hast das heutige Fotolimit erreicht. Versuche es morgen erneut.",
+    "sharePhone": "Meine Nummer während eines Hilferufs zeigen",
+    "sharePhoneInfo": "Nur Abenteurer und zugewiesener Hero sehen die Nummer des anderen, solange der Hilferuf läuft. Wer dich anruft, behält deine Nummer aber in der Anrufliste."
   },
   "leaderboard": {
     "always": "Immer",
@@ -572,5 +574,25 @@
     "home": "Zum Startbildschirm",
     "notFound": "Diese Seite gibt es nicht",
     "notFoundBody": "Der Link stimmt nicht, oder du hast keinen Zugriff."
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": "Noch keine Nachrichten. Schreib kurz, was der andere wissen muss.",
+    "placeholder": "Nachricht schreiben",
+    "send": "Senden",
+    "failed": "Nicht gesendet. Prüfe den Empfang und tippe erneut auf Senden.",
+    "rate": "Zu viele Nachrichten hintereinander. Warte kurz.",
+    "privacy": "Nur Beteiligte an diesem Hilferuf lesen mit, auch zusätzliche Heroes. Der Chat schließt, wenn der Hilferuf endet.",
+    "driving": "Nicht während der Fahrt tippen.",
+    "call": "{name} anrufen",
+    "shareHint": "Soll der andere dich anrufen können? Schalte deine Nummer im Profil ein.",
+    "pushTitle": "Nachricht von {name}",
+    "pushBody": "Öffne den Hilferuf, um sie zu lesen.",
+    "q1": "Wo bist du gerade?",
+    "q2": "Ich stehe beim Fahrzeug",
+    "q3": "Ich sehe dich!",
+    "h1": "Ich fahre jetzt los",
+    "h2": "Ich bin fast da",
+    "h3": "Ich finde dich nicht"
   }
 }

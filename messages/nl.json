@@ -318,7 +318,9 @@
     "codeFailed": "De sms kon niet verzonden worden. Controleer je nummer (met landcode, bv. +32...).",
     "photosBusy": "Foto’s worden verkleind, even geduld.",
     "photosType": "Een van de foto’s kon niet gelezen worden. Gebruik JPG of PNG.",
-    "photosRate": "Je hebt vandaag het maximum aantal foto’s bereikt. Probeer het morgen opnieuw."
+    "photosRate": "Je hebt vandaag het maximum aantal foto’s bereikt. Probeer het morgen opnieuw.",
+    "sharePhone": "Toon mijn nummer tijdens een oproep",
+    "sharePhoneInfo": "Alleen de avonturier en de toegewezen Hero zien elkaars nummer, zolang de oproep loopt. Wie je belt, houdt je nummer wel in de belgeschiedenis."
   },
   "leaderboard": {
     "always": "Altijd",
@@ -572,5 +574,25 @@
     "home": "Naar het startscherm",
     "notFound": "Deze pagina bestaat niet",
     "notFoundBody": "De link klopt niet, of je hebt er geen toegang toe."
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": "Nog geen berichten. Vertel kort wat de ander moet weten.",
+    "placeholder": "Schrijf een bericht",
+    "send": "Stuur",
+    "failed": "Niet verstuurd. Controleer je bereik en tik opnieuw op Stuur.",
+    "rate": "Je stuurt te veel berichten na elkaar. Wacht even.",
+    "privacy": "Alleen wie aan deze oproep meewerkt leest mee, ook extra Heroes. De chat sluit als de oproep eindigt.",
+    "driving": "Niet typen tijdens het rijden.",
+    "call": "Bel {name}",
+    "shareHint": "Wil je dat de ander jou kan bellen? Zet je nummer aan in je profiel.",
+    "pushTitle": "Bericht van {name}",
+    "pushBody": "Open de oproep om het te lezen.",
+    "q1": "Waar ben je nu?",
+    "q2": "Ik sta bij de wagen",
+    "q3": "Ik zie je!",
+    "h1": "Ik vertrek nu",
+    "h2": "Ik ben er bijna",
+    "h3": "Ik vind je niet"
   }
 }

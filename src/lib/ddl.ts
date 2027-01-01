@@ -89,6 +89,11 @@ ALTER TABLE incident_helpers ADD COLUMN IF NOT EXISTS eta_minutes integer;
 CREATE TABLE IF NOT EXISTS vehicle_photos (
   vehicle_id text NOT NULL, file text NOT NULL, created_at timestamp NOT NULL DEFAULT now(), PRIMARY KEY (vehicle_id, file));
 INSERT INTO vehicle_photos (vehicle_id, file) SELECT id, photo_file FROM vehicles WHERE photo_file IS NOT NULL ON CONFLICT DO NOTHING;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS share_phone boolean NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS incident_messages (
+  id text PRIMARY KEY, incident_id text NOT NULL, sender_id text NOT NULL, body text NOT NULL,
+  created_at timestamp NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS incident_messages_incident_idx ON incident_messages (incident_id, created_at);
 CREATE INDEX IF NOT EXISTS incidents_status_idx ON incidents (status);
 CREATE INDEX IF NOT EXISTS incidents_owner_idx ON incidents (owner_id);
 CREATE INDEX IF NOT EXISTS incidents_hero_idx ON incidents (assigned_hero_id);

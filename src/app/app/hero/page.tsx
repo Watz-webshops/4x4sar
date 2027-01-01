@@ -10,6 +10,9 @@ import { MAX_HELPERS, SUPPORT_NEEDS } from '@/lib/support';
 import ReviewForm from '@/components/ReviewForm';
 import LiveLocation from '@/components/LiveLocation';
 import LiveTrack from '@/components/LiveTrack';
+import Chat from '@/components/Chat';
+import { contactLinks } from '@/lib/contact';
+import { decryptPII } from '@/lib/crypto';
 import StepStrip from '@/components/StepStrip';
 import LevelCard from '@/components/LevelCard';
 import { loadHeroStats } from '@/lib/gamification-data';
@@ -60,6 +63,12 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
 
   const busy = mineActive.length > 0 || helping.length > 0;
 
+  /** Number of the adventurer, only on my own running call and only when they switched it on. */
+  async function contactOf(ownerId: string) {
+    const [o] = await db.select().from(schema.users).where(eq(schema.users.id, ownerId));
+    const links = o?.sharePhone ? contactLinks(decryptPII(o.phone)) : null;
+    return links && { name: o.nickname ?? o.name.split(' ')[0], ...links };
+  }
   async function photosOf(id: string) {
     return db.select().from(P).where(eq(P.incidentId, id));
   }
@@ -95,6 +104,7 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
           {meet && <p className="text-sm">{t('hero.meeting')}: {meet.lat.toFixed(5)}, {meet.lng.toFixed(5)}{' '}
             (<a className="underline" target="_blank" href={`https://www.openstreetmap.org/?mlat=${meet.lat}&mlon=${meet.lng}#map=16/${meet.lat}/${meet.lng}`}>{t('hero.map')}</a>)</p>}
           {trackRole(s.user.id, i) && <LiveTrack incidentId={i.id} role="hero" target={loc} autoStart={share === '1'} />}
+          <Chat incidentId={i.id} role="hero" contact={await contactOf(i.ownerId)} hintShare={!s.user.sharePhone} />
           {['ASSIGNED', 'EN_ROUTE'].includes(i.status) && (
             <>
               <p className="rounded-lg bg-slate-100 p-3 text-sm">{t('hero.autoHint')}</p>
@@ -177,6 +187,7 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
             )}
             {h.etaMinutes && <p className="text-sm">{t('support.yourEta', { min: h.etaMinutes })}</p>}
             <LiveTrack incidentId={inc.id} role="helper" target={loc} autoStart={helpShare === inc.id} />
+            <Chat incidentId={inc.id} role="hero" />
             <form action={leaveSupport}>
               <input type="hidden" name="incidentId" value={inc.id} />
               <button className="w-full rounded-xl border-2 p-3 text-sm">{t('support.leave')}</button>

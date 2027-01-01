@@ -144,6 +144,10 @@ The share message holds text with vehicle and **region**, the link to the call a
 - **Vehicles**: up to five photos each, shrunk in the browser; "Mijn wagens" on the home screen.
 - **Layout**: bottom tab bar, main action within thumb reach, active intervention or call first. Logging out is on the profile page. The test location button only shows in demo mode.
 
+## Contact during a call (web)
+- **Chat** between the adventurer, the assigned Hero and accepted extra Heroes, from acceptance until the call ends (`src/lib/chat.ts`). Text is stored encrypted, notifications do not contain it, and a new Hero never sees what was said with one who withdrew. Deleted 30 days after writing once the call is finished (maintenance cron).
+- **Call and WhatsApp buttons** appear only when the other side switched on "Toon mijn nummer tijdens een oproep" in the profile (off by default), and only between the adventurer and the assigned Hero. They open the phone's own dialer or WhatsApp.
+
 ## Status of the Android app
 
 The debug APK (0.3.0) has: accept, accept and share, withdraw in the app and on the Android Auto screens. It does not yet have: extra hero requests, the "recovery in progress" step in the car screens, or sharing through the Android share sheet. The plan is to update the whole Android app once in one go.

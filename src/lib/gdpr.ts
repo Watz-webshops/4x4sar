@@ -6,6 +6,7 @@ import { INACTIVE } from './status';
 
 const { users, vehicles, heroProfiles, incidents, incidentPhotos, photoBlobs, reviews, reports, notifications,
   pushSubscriptions, accounts, verificationTokens, auditLog, rateEvents, incidentTracks, incidentHelpers } = schema;
+import { purgeOldMessages } from './chat';
 import { purgeOldTracks } from './incident-flow';
 
 const OPEN = ['OPEN', 'MATCHING'];
@@ -24,6 +25,7 @@ export async function exportUserData(userId: string) {
   const written = await db.select().from(reviews).where(eq(reviews.reviewerId, userId));
   const received = await db.select().from(reviews).where(eq(reviews.targetId, userId));
   const filed = await db.select().from(reports).where(eq(reports.reporterId, userId));
+  const sent = await db.select().from(schema.incidentMessages).where(eq(schema.incidentMessages.senderId, userId));
   const notes = await db.select().from(notifications).where(eq(notifications.userId, userId));
   const subs = await db.select({ endpoint: pushSubscriptions.endpoint, deviceName: pushSubscriptions.deviceName, createdAt: pushSubscriptions.createdAt })
     .from(pushSubscriptions).where(eq(pushSubscriptions.userId, userId));
@@ -40,6 +42,7 @@ export async function exportUserData(userId: string) {
     reviewsWritten: written,
     reviewsReceived: received,
     reportsFiled: filed,
+    chatMessagesSent: sent.map((m) => ({ incidentId: m.incidentId, at: m.createdAt, text: decryptPII(m.body) })),
     notifications: notes,
     pushDevices: subs,
     linkedAccounts: accs,
@@ -69,9 +72,10 @@ export async function anonymizeUser(userId: string) {
   if (!u) return;
   await db.delete(verificationTokens).where(eq(verificationTokens.identifier, u.email));
   await db.delete(incidentHelpers).where(eq(incidentHelpers.heroId, userId));
+  await db.delete(schema.incidentMessages).where(eq(schema.incidentMessages.senderId, userId));
   await db.delete(incidentTracks).where(eq(incidentTracks.role, `helper:${userId}`));
   await db.update(users).set({
-    name: 'Verwijderde gebruiker', nickname: null, phone: null, phoneCode: null, phoneVerified: false,
+    name: 'Verwijderde gebruiker', nickname: null, phone: null, phoneCode: null, phoneVerified: false, sharePhone: false,
     email: `deleted-${userId}@deleted.invalid`, roles: '', isAdmin: false, showInLeaderboard: false, deletedAt: now,
   }).where(eq(users.id, userId));
   const vehiclePhotos = (await db.select({ f: vehicles.photoFile }).from(vehicles).where(eq(vehicles.userId, userId)))
@@ -142,6 +146,7 @@ export async function runRetention(now = new Date()) {
   await db.delete(verificationTokens).where(lt(verificationTokens.expires, now));
   await db.delete(auditLog).where(lt(auditLog.createdAt, new Date(now.getTime() - 2 * retentionDays() * 86_400_000)));
   await purgeOldTracks(now);
+  await purgeOldMessages(now);
   const encrypted = await encryptExistingPII();
   return { incidentsExpired: old.length, photosRemoved, piiEncrypted: encrypted };
 }

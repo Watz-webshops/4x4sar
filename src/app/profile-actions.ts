@@ -34,6 +34,7 @@ export async function saveProfile(formData: FormData) {
     // A new number has to be verified again.
     ...(phone !== (s.user.phone ?? '') ? { phoneVerified: false, phoneCode: null } : {}),
     language: ['nl', 'fr', 'en', 'de'].includes(String(formData.get('language'))) ? String(formData.get('language')) : 'nl',
+    sharePhone: !!phone && formData.get('sharePhone') === 'on',
     showInLeaderboard: formData.get('showInLeaderboard') === 'on',
     roles: roles.join(','),
   }).where(eq(users.id, s.user.id));

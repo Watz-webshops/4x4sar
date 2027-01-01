@@ -318,7 +318,9 @@
     "codeFailed": "Le SMS n’a pas pu être envoyé. Vérifiez votre numéro (avec indicatif, p. ex. +32...).",
     "photosBusy": "Réduction des photos, un instant.",
     "photosType": "Une des photos est illisible. Utilise JPG ou PNG.",
-    "photosRate": "Tu as atteint le nombre maximal de photos pour aujourd’hui. Réessaie demain."
+    "photosRate": "Tu as atteint le nombre maximal de photos pour aujourd’hui. Réessaie demain.",
+    "sharePhone": "Afficher mon numéro pendant un appel",
+    "sharePhoneInfo": "Seuls l’aventurier et le Hero assigné voient le numéro de l’autre, tant que l’appel est en cours. Ton numéro reste toutefois dans l’historique de la personne qui t’appelle."
   },
   "leaderboard": {
     "always": "Toujours",
@@ -572,5 +574,25 @@
     "home": "Vers l’accueil",
     "notFound": "Cette page n’existe pas",
     "notFoundBody": "Le lien est incorrect ou tu n’y as pas accès."
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": "Pas encore de messages. Dis brièvement ce que l’autre doit savoir.",
+    "placeholder": "Écris un message",
+    "send": "Envoyer",
+    "failed": "Pas envoyé. Vérifie ton réseau et appuie de nouveau sur Envoyer.",
+    "rate": "Trop de messages à la suite. Patiente un instant.",
+    "privacy": "Seuls les participants à cet appel lisent ce chat, y compris les Heroes en renfort. Il se ferme à la fin de l’appel.",
+    "driving": "N’écris pas en conduisant.",
+    "call": "Appeler {name}",
+    "shareHint": "Tu veux que l’autre puisse t’appeler ? Active ton numéro dans ton profil.",
+    "pushTitle": "Message de {name}",
+    "pushBody": "Ouvre l’appel pour le lire.",
+    "q1": "Où es-tu ?",
+    "q2": "Je suis près de la voiture",
+    "q3": "Je te vois !",
+    "h1": "Je pars maintenant",
+    "h2": "J’arrive bientôt",
+    "h3": "Je ne te trouve pas"
   }
 }

@@ -12,6 +12,9 @@ import ShareButtons from '@/components/ShareButtons';
 import ReviewForm from '@/components/ReviewForm';
 import LiveTrack from '@/components/LiveTrack';
 import { confirmHelped } from '@/app/actions';
+import Chat from '@/components/Chat';
+import { contactLinks } from '@/lib/contact';
+import { decryptPII } from '@/lib/crypto';
 import StepStrip from '@/components/StepStrip';
 import { anonymizeLocation } from '@/lib/geo';
 import { regionName } from '@/lib/region';
@@ -39,6 +42,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
   const open = inc.status !== 'CLOSED' && !cancelled;
   const [myReview] = await db.select().from(schema.reviews).where(eq(schema.reviews.incidentId, id))
     .then((rs) => rs.filter((r) => r.reviewerId === s.user.id));
+  const links = hero?.sharePhone ? contactLinks(decryptPII(hero.phone)) : null;
   const helpers = await helpersOf(id);
   const lines = await helperLines(id);
   const helpersIn = helpers.filter((h) => h.status === 'ACCEPTED').length;
@@ -76,6 +80,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
         {(helpersIn > 0 || helpersAsked > 0) && !done && <p className="mt-2 rounded bg-moss-100 p-2 text-sm">🤝 {t('support.ownerStatus', { joined: helpersIn, asked: helpersAsked })}{lines.filter((l) => l.eta).map((l) => <span key={l.name} className="block">{t('support.helperLine', { name: l.name, min: l.eta! })}</span>)}</p>}
       </div>
       {trackRole(s.user.id, inc) && <LiveTrack incidentId={inc.id} role="owner" />}
+      {trackRole(s.user.id, inc) && hero && <Chat incidentId={inc.id} role="owner" contact={links && { name: hero.nickname ?? hero.name.split(' ')[0], ...links }} hintShare={!s.user.sharePhone} />}
       <div className="flex gap-2 overflow-x-auto">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {photos.map((p) => <img key={p.id} src={`/api/photo/${p.file}`} alt={t('common.photoAlt')} className="h-32 rounded" />)}
