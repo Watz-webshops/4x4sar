@@ -522,7 +522,7 @@ T = {
 'chat.empty': ('Nog geen berichten. Vertel kort wat de ander moet weten.', 'Pas encore de messages. Dis brièvement ce que l’autre doit savoir.', 'No messages yet. Briefly say what the other should know.', 'Noch keine Nachrichten. Schreib kurz, was der andere wissen muss.'),
 'chat.placeholder': ('Schrijf een bericht', 'Écris un message', 'Write a message', 'Nachricht schreiben'),
 'chat.send': ('Stuur', 'Envoyer', 'Send', 'Senden'),
-'chat.failed': ('Niet verstuurd. Controleer je bereik en tik opnieuw op Stuur.', 'Pas envoyé. Vérifie ton réseau et appuie de nouveau sur Envoyer.', 'Not sent. Check your signal and tap Send again.', 'Nicht gesendet. Prüfe den Empfang und tippe erneut auf Senden.'),
+'chat.failed': ('Niet verstuurd. Controleer je bereik.', 'Pas envoyé. Vérifie ton réseau.', 'Not sent. Check your signal.', 'Nicht gesendet. Prüfe den Empfang.'),
 'chat.rate': ('Je stuurt te veel berichten na elkaar. Wacht even.', 'Trop de messages à la suite. Patiente un instant.', 'Too many messages in a row. Wait a moment.', 'Zu viele Nachrichten hintereinander. Warte kurz.'),
 'chat.privacy': ('Alleen wie aan deze oproep meewerkt leest mee, ook extra Heroes. De chat sluit als de oproep eindigt.', 'Seuls les participants à cet appel lisent ce chat, y compris les Heroes en renfort. Il se ferme à la fin de l’appel.', 'Only people on this call can read this, extra Heroes included. The chat closes when the call ends.', 'Nur Beteiligte an diesem Hilferuf lesen mit, auch zusätzliche Heroes. Der Chat schließt, wenn der Hilferuf endet.'),
 'chat.driving': ('Niet typen tijdens het rijden.', 'N’écris pas en conduisant.', 'Do not type while driving.', 'Nicht während der Fahrt tippen.'),
@@ -538,6 +538,13 @@ T = {
 'chat.h3': ('Ik vind je niet', 'Je ne te trouve pas', 'I cannot find you', 'Ich finde dich nicht'),
 'profile.sharePhone': ('Toon mijn nummer tijdens een oproep', 'Afficher mon numéro pendant un appel', 'Show my number during a call', 'Meine Nummer während eines Hilferufs zeigen'),
 'profile.sharePhoneInfo': ('Alleen de avonturier en de toegewezen Hero zien elkaars nummer, zolang de oproep loopt. Wie je belt, houdt je nummer wel in de belgeschiedenis.', 'Seuls l’aventurier et le Hero assigné voient le numéro de l’autre, tant que l’appel est en cours. Ton numéro reste toutefois dans l’historique de la personne qui t’appelle.', 'Only the adventurer and the assigned Hero see each other’s number, while the call runs. Whoever calls you does keep your number in their call history.', 'Nur Abenteurer und zugewiesener Hero sehen die Nummer des anderen, solange der Hilferuf läuft. Wer dich anruft, behält deine Nummer aber in der Anrufliste.'),
+'chat.unread': ('{n, plural, one {1 nieuw bericht} other {# nieuwe berichten}}', '{n, plural, one {1 nouveau message} other {# nouveaux messages}}', '{n, plural, one {1 new message} other {# new messages}}', '{n, plural, one {1 neue Nachricht} other {# neue Nachrichten}}'),
+'chat.seen': ('Gelezen door {names}', 'Lu par {names}', 'Seen by {names}', 'Gelesen von {names}'),
+'chat.photo': ('Foto sturen', 'Envoyer une photo', 'Send a photo', 'Foto senden'),
+'chat.photoAlt': ('Foto van {name}', 'Photo de {name}', 'Photo from {name}', 'Foto von {name}'),
+'chat.photoBad': ('Deze foto kan niet gelezen worden. Neem een nieuwe.', 'Cette photo est illisible. Prends-en une nouvelle.', 'This photo cannot be read. Take a new one.', 'Dieses Foto ist nicht lesbar. Mach ein neues.'),
+'chat.retry': ('Opnieuw sturen', 'Renvoyer', 'Send again', 'Erneut senden'),
+'chat.report': ('Ongepast bericht melden', 'Signaler un message inapproprié', 'Report an inappropriate message', 'Unangemessene Nachricht melden'),
 }
 
 def nest(flat, idx):

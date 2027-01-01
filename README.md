@@ -146,6 +146,7 @@ The share message holds text with vehicle and **region**, the link to the call a
 
 ## Contact during a call (web)
 - **Chat** between the adventurer, the assigned Hero and accepted extra Heroes, from acceptance until the call ends (`src/lib/chat.ts`). Text is stored encrypted, notifications do not contain it, and a new Hero never sees what was said with one who withdrew. Deleted 30 days after writing once the call is finished (maintenance cron).
+- Chat photos (only readable by people on the call, metadata removed), quick replies, "seen by", an unread counter on the call and on the home screen, and a report link.
 - **Call and WhatsApp buttons** appear only when the other side switched on "Toon mijn nummer tijdens een oproep" in the profile (off by default), and only between the adventurer and the assigned Hero. They open the phone's own dialer or WhatsApp.
 
 ## Status of the Android app

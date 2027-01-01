@@ -580,7 +580,7 @@
     "empty": "Pas encore de messages. Dis brièvement ce que l’autre doit savoir.",
     "placeholder": "Écris un message",
     "send": "Envoyer",
-    "failed": "Pas envoyé. Vérifie ton réseau et appuie de nouveau sur Envoyer.",
+    "failed": "Pas envoyé. Vérifie ton réseau.",
     "rate": "Trop de messages à la suite. Patiente un instant.",
     "privacy": "Seuls les participants à cet appel lisent ce chat, y compris les Heroes en renfort. Il se ferme à la fin de l’appel.",
     "driving": "N’écris pas en conduisant.",
@@ -593,6 +593,13 @@
     "q3": "Je te vois !",
     "h1": "Je pars maintenant",
     "h2": "J’arrive bientôt",
-    "h3": "Je ne te trouve pas"
+    "h3": "Je ne te trouve pas",
+    "unread": "{n, plural, one {1 nouveau message} other {# nouveaux messages}}",
+    "seen": "Lu par {names}",
+    "photo": "Envoyer une photo",
+    "photoAlt": "Photo de {name}",
+    "photoBad": "Cette photo est illisible. Prends-en une nouvelle.",
+    "retry": "Renvoyer",
+    "report": "Signaler un message inapproprié"
   }
 }

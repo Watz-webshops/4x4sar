@@ -14,6 +14,8 @@
   .btn-quiet { @apply block min-h-11 w-full p-2 text-center text-sm underline; }
   /* Keeps the one thing to do in reach of the thumb, just above the tab bar. */
   .dock { @apply sticky z-10; bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+  /* While typing in the chat the button that ends the call must not sit next to "send". */
+  body:has(#chat input:focus) .dock { position: static; }
   .fold > summary { @apply flex min-h-11 cursor-pointer items-center text-sm underline; }
 }
 

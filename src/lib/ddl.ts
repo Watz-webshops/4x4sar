@@ -93,6 +93,9 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS share_phone boolean NOT NULL DEFAULT 
 CREATE TABLE IF NOT EXISTS incident_messages (
   id text PRIMARY KEY, incident_id text NOT NULL, sender_id text NOT NULL, body text NOT NULL,
   created_at timestamp NOT NULL DEFAULT now());
+ALTER TABLE incident_messages ADD COLUMN IF NOT EXISTS photo bytea;
+CREATE TABLE IF NOT EXISTS incident_reads (
+  incident_id text NOT NULL, user_id text NOT NULL, read_at timestamp NOT NULL, PRIMARY KEY (incident_id, user_id));
 CREATE INDEX IF NOT EXISTS incident_messages_incident_idx ON incident_messages (incident_id, created_at);
 CREATE INDEX IF NOT EXISTS incidents_status_idx ON incidents (status);
 CREATE INDEX IF NOT EXISTS incidents_owner_idx ON incidents (owner_id);

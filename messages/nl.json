@@ -580,7 +580,7 @@
     "empty": "Nog geen berichten. Vertel kort wat de ander moet weten.",
     "placeholder": "Schrijf een bericht",
     "send": "Stuur",
-    "failed": "Niet verstuurd. Controleer je bereik en tik opnieuw op Stuur.",
+    "failed": "Niet verstuurd. Controleer je bereik.",
     "rate": "Je stuurt te veel berichten na elkaar. Wacht even.",
     "privacy": "Alleen wie aan deze oproep meewerkt leest mee, ook extra Heroes. De chat sluit als de oproep eindigt.",
     "driving": "Niet typen tijdens het rijden.",
@@ -593,6 +593,13 @@
     "q3": "Ik zie je!",
     "h1": "Ik vertrek nu",
     "h2": "Ik ben er bijna",
-    "h3": "Ik vind je niet"
+    "h3": "Ik vind je niet",
+    "unread": "{n, plural, one {1 nieuw bericht} other {# nieuwe berichten}}",
+    "seen": "Gelezen door {names}",
+    "photo": "Foto sturen",
+    "photoAlt": "Foto van {name}",
+    "photoBad": "Deze foto kan niet gelezen worden. Neem een nieuwe.",
+    "retry": "Opnieuw sturen",
+    "report": "Ongepast bericht melden"
   }
 }

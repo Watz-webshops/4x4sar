@@ -580,7 +580,7 @@
     "empty": "No messages yet. Briefly say what the other should know.",
     "placeholder": "Write a message",
     "send": "Send",
-    "failed": "Not sent. Check your signal and tap Send again.",
+    "failed": "Not sent. Check your signal.",
     "rate": "Too many messages in a row. Wait a moment.",
     "privacy": "Only people on this call can read this, extra Heroes included. The chat closes when the call ends.",
     "driving": "Do not type while driving.",
@@ -593,6 +593,13 @@
     "q3": "I can see you!",
     "h1": "I am leaving now",
     "h2": "I am almost there",
-    "h3": "I cannot find you"
+    "h3": "I cannot find you",
+    "unread": "{n, plural, one {1 new message} other {# new messages}}",
+    "seen": "Seen by {names}",
+    "photo": "Send a photo",
+    "photoAlt": "Photo from {name}",
+    "photoBad": "This photo cannot be read. Take a new one.",
+    "retry": "Send again",
+    "report": "Report an inappropriate message"
   }
 }

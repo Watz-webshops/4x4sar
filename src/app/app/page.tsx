@@ -5,6 +5,7 @@ import { getDb, schema } from '@/lib/db';
 import { requireSession } from '@/lib/session';
 import AutoRefresh from '@/components/AutoRefresh';
 import { processEscalations } from '@/lib/escalate';
+import { unreadCount } from '@/lib/chat';
 import { isInactive } from '@/lib/status';
 import { adventurerTitle } from '@/lib/gamification';
 
@@ -19,6 +20,7 @@ export default async function Dashboard() {
     .where(eq(schema.incidents.ownerId, s.user.id)).orderBy(desc(schema.incidents.createdAt));
   const real = mine.filter((i) => i.status !== 'CANCELLED').length;
   const active = mine.filter((i) => !isInactive(i.status));
+  const unread = new Map(await Promise.all(active.map(async (i) => [i.id, await unreadCount(s.user.id, i.id)] as const)));
   const title = adventurerTitle(real);
   const cars = await db.select().from(schema.vehicles).where(and(eq(schema.vehicles.userId, s.user.id), isNull(schema.vehicles.deletedAt)));
   return (
@@ -26,7 +28,7 @@ export default async function Dashboard() {
       <AutoRefresh seconds={5} />
       {active.map((i) => (
         <a key={i.id} href={`/app/incident/${i.id}`} data-testid="active-call" className="card flex items-center justify-between border-trail-500">
-          <span><b className="block text-lg">{t(`status.${i.status}`)}</b><span className="text-sm">{t('dashboard.openCall')}</span></span><span aria-hidden className="text-2xl">›</span>
+          <span><b className="block text-lg">{t(`status.${i.status}`)}</b><span className="text-sm">{t('dashboard.openCall')}</span>{!!unread.get(i.id) && <b className="block text-sm text-trail-600">💬 {t('chat.unread', { n: unread.get(i.id)! })}</b>}</span><span aria-hidden className="text-2xl">›</span>
         </a>
       ))}
       <a href="/app/help" className="animate-ring block rounded-xl border-b-4 border-sos-700 bg-sos-600 px-4 py-9 text-center text-2xl font-extrabold text-white shadow-card active:translate-y-px">

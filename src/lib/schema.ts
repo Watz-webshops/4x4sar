@@ -217,6 +217,14 @@ export const incidentMessages = pgTable('incident_messages', {
   id: text('id').primaryKey(),
   incidentId: text('incident_id').notNull(),
   senderId: text('sender_id').notNull(),
-  body: text('body').notNull(),
+  body: text('body').notNull(), // empty for a photo without text
+  photo: bytea('photo'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 });
+
+/** Until when somebody has seen the chat of a call; drives the unread counter and the "seen by" line. */
+export const incidentReads = pgTable('incident_reads', {
+  incidentId: text('incident_id').notNull(),
+  userId: text('user_id').notNull(),
+  readAt: timestamp('read_at').notNull(),
+}, (t) => [primaryKey({ columns: [t.incidentId, t.userId] })]);

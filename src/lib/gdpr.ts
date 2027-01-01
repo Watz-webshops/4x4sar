@@ -73,6 +73,7 @@ export async function anonymizeUser(userId: string) {
   await db.delete(verificationTokens).where(eq(verificationTokens.identifier, u.email));
   await db.delete(incidentHelpers).where(eq(incidentHelpers.heroId, userId));
   await db.delete(schema.incidentMessages).where(eq(schema.incidentMessages.senderId, userId));
+  await db.delete(schema.incidentReads).where(eq(schema.incidentReads.userId, userId));
   await db.delete(incidentTracks).where(eq(incidentTracks.role, `helper:${userId}`));
   await db.update(users).set({
     name: 'Verwijderde gebruiker', nickname: null, phone: null, phoneCode: null, phoneVerified: false, sharePhone: false,

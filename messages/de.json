@@ -580,7 +580,7 @@
     "empty": "Noch keine Nachrichten. Schreib kurz, was der andere wissen muss.",
     "placeholder": "Nachricht schreiben",
     "send": "Senden",
-    "failed": "Nicht gesendet. Prüfe den Empfang und tippe erneut auf Senden.",
+    "failed": "Nicht gesendet. Prüfe den Empfang.",
     "rate": "Zu viele Nachrichten hintereinander. Warte kurz.",
     "privacy": "Nur Beteiligte an diesem Hilferuf lesen mit, auch zusätzliche Heroes. Der Chat schließt, wenn der Hilferuf endet.",
     "driving": "Nicht während der Fahrt tippen.",
@@ -593,6 +593,13 @@
     "q3": "Ich sehe dich!",
     "h1": "Ich fahre jetzt los",
     "h2": "Ich bin fast da",
-    "h3": "Ich finde dich nicht"
+    "h3": "Ich finde dich nicht",
+    "unread": "{n, plural, one {1 neue Nachricht} other {# neue Nachrichten}}",
+    "seen": "Gelesen von {names}",
+    "photo": "Foto senden",
+    "photoAlt": "Foto von {name}",
+    "photoBad": "Dieses Foto ist nicht lesbar. Mach ein neues.",
+    "retry": "Erneut senden",
+    "report": "Unangemessene Nachricht melden"
   }
 }
