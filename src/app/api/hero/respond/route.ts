@@ -12,5 +12,5 @@ export async function POST(req: Request) {
   if (!b?.incidentId || (b.action !== 'accept' && b.action !== 'decline' && b.action !== 'withdraw')) return NextResponse.json({ error: 'invalid' }, { status: 400 });
   if (b.action === 'withdraw') return NextResponse.json({ result: await withdrawFor(s.user.id, b.incidentId, String((b as { reason?: string }).reason ?? 'OTHER')) });
   if (b.action === 'decline') { await declineFor(s.user.id, b.incidentId); return NextResponse.json({ result: 'DECLINED' }); }
-  return NextResponse.json({ result: await acceptFor(s.user.id, b.incidentId, Number(b.eta) || 30) });
+  return NextResponse.json({ result: await acceptFor(s.user.id, b.incidentId, Number(b.eta) || null) });
 }

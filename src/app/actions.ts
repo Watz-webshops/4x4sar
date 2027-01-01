@@ -99,7 +99,7 @@ export async function createIncident(formData: FormData) {
 export async function acceptIncident(formData: FormData) {
   const s = await getSession();
   if (!s || !s.roles.includes('hero')) redirect('/');
-  const result = await acceptFor(s.user.id, String(formData.get('incidentId')), Number(formData.get('eta')));
+  const result = await acceptFor(s.user.id, String(formData.get('incidentId')), Number(formData.get('eta')) || null);
   // "Accept and share" carries the consent to the next page, which starts sharing; a plain accept never does.
   redirect(result === 'ACCEPTED' && formData.get('share') === '1' ? '/app/hero?share=1' : '/app/hero');
 }

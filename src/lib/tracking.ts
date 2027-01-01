@@ -62,6 +62,16 @@ export function counterpartView(mine: Position, theirs: Position & { updatedAt: 
   };
 }
 
+/**
+ * Suggested arrival time when a hero accepts: straight-line distance at the average speed, plus a little margin for
+ * tracks and parking, rounded up to 5 minutes (minimum 5). The hero can change it; live tracking replaces it once sharing.
+ */
+export function suggestEta(distanceKm: number | null | undefined): number {
+  if (distanceKm == null || !Number.isFinite(distanceKm) || distanceKm < 0) return 30;
+  const minutes = (distanceKm / FALLBACK_SPEED_KMH) * 60 + 5;
+  return Math.min(600, Math.max(5, Math.ceil(minutes / 5) * 5));
+}
+
 /** A hero within this distance of the vehicle counts as "arrived" (GPS in the bush is rough, so not too tight). */
 export const ARRIVE_KM = 0.12;
 /** Distance the hero must have closed since the previous fix to count as "on the way" when no speed is reported. */

@@ -101,3 +101,17 @@ describe('helper roles', () => {
     expect(otherRole('hero')).toBe('owner');
   });
 });
+
+import { suggestEta } from './tracking';
+describe('suggestEta', () => {
+  it('follows the distance, rounded up to 5 minutes', () => {
+    expect(suggestEta(1.2)).toBe(10); // 1.8 + 5 min margin -> 10
+    expect(suggestEta(20)).toBe(35); // 30 + 5 -> 35
+    expect(suggestEta(0)).toBe(10 - 5); // margin only -> minimum 5
+  });
+  it('falls back to 30 when the distance is unknown', () => {
+    expect(suggestEta(null)).toBe(30);
+    expect(suggestEta(NaN)).toBe(30);
+  });
+  it('caps at 10 hours', () => { expect(suggestEta(100000)).toBe(600); });
+});

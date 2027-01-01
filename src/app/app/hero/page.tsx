@@ -12,7 +12,7 @@ import LiveLocation from '@/components/LiveLocation';
 import LiveTrack from '@/components/LiveTrack';
 import LevelCard from '@/components/LevelCard';
 import { loadHeroStats } from '@/lib/gamification-data';
-import { trackRole } from '@/lib/tracking';
+import { suggestEta, trackRole } from '@/lib/tracking';
 import { toHeroIncidentView } from '@/lib/views';
 import { processEscalations } from '@/lib/escalate';
 import { desc } from 'drizzle-orm';
@@ -183,7 +183,7 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
                   <input type="hidden" name="incidentId" value={inc.id} />
                   <label className="flex items-center gap-2 text-sm">
                     {t('hero.etaAria')}
-                    <input name="eta" type="number" min={1} defaultValue={30} className="w-20 rounded border p-2" />
+                    <input name="eta" type="number" min={1} defaultValue={suggestEta(resp.distanceKm)} className="w-20 rounded border p-2" />
                   </label>
                   {/* Two explicit choices: sharing the position is never implied by a plain accept. */}
                   <button name="share" value="1" className="btn-primary">📡 {t('hero.acceptShare')}</button>

@@ -5,6 +5,7 @@ import { audit } from './audit';
 import { loadHeroCandidates } from './candidates';
 import { matchHeroes } from './matching';
 import { ASK_AT_ONCE, fitsNeed, MAX_HELPERS, parseNeed, SUPPORT_STATUSES } from './support';
+import { suggestEta } from './tracking';
 import { recordInApp, sendPush } from './notify';
 import { translatorFor } from '@/i18n/server';
 
@@ -13,12 +14,14 @@ const { incidents, heroResponses, heroProfiles, incidentTracks, incidentHelpers 
 export type AcceptResult = 'ACCEPTED' | 'TAKEN' | 'NOT_NOTIFIED';
 
 /** First notified hero to accept wins; atomic via the `assigned_hero_id IS NULL` guard. Shared by the web action and the app API. */
-export async function acceptFor(heroId: string, incidentId: string, etaInput: number): Promise<AcceptResult> {
-  const eta = Math.max(1, Math.min(600, Math.round(etaInput) || 30));
+export async function acceptFor(heroId: string, incidentId: string, etaInput?: number | null): Promise<AcceptResult> {
   const db = await getDb();
   const [mine] = await db.select().from(heroResponses)
     .where(and(eq(heroResponses.incidentId, incidentId), eq(heroResponses.heroId, heroId), eq(heroResponses.status, 'NOTIFIED')));
   if (!mine) return 'NOT_NOTIFIED';
+  // No ETA given (or nonsense): suggest one from the distance instead of a fixed guess.
+  const given = Math.round(Number(etaInput));
+  const eta = Number.isFinite(given) && given >= 1 ? Math.min(600, given) : suggestEta(mine.distanceKm);
   const won = await db.update(incidents)
     .set({ status: 'ASSIGNED', assignedHeroId: heroId, assignedAt: new Date(), etaMinutes: eta })
     .where(and(eq(incidents.id, incidentId), isNull(incidents.assignedHeroId)))
