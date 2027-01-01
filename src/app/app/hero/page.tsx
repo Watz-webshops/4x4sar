@@ -16,7 +16,8 @@ import { desc } from 'drizzle-orm';
 
 const NEXT_STATES = ['ASSIGNED', 'EN_ROUTE', 'ARRIVED', 'RECOVERING'];
 
-export default async function HeroPage() {
+export default async function HeroPage({ searchParams }: { searchParams: Promise<{ share?: string }> }) {
+  const { share } = await searchParams;
   const s = await requireSession();
   const t = await getTranslations();
   const f = await getFormatter();
@@ -67,7 +68,7 @@ export default async function HeroPage() {
             (<a className="underline" target="_blank" href={`https://www.openstreetmap.org/?mlat=${loc.lat}&mlon=${loc.lng}#map=16/${loc.lat}/${loc.lng}`}>{t('hero.map')}</a>)</p>}
           {meet && <p className="text-sm">{t('hero.meeting')}: {meet.lat.toFixed(5)}, {meet.lng.toFixed(5)}{' '}
             (<a className="underline" target="_blank" href={`https://www.openstreetmap.org/?mlat=${meet.lat}&mlon=${meet.lng}#map=16/${meet.lat}/${meet.lng}`}>{t('hero.map')}</a>)</p>}
-          {trackRole(s.user.id, i) && <LiveTrack incidentId={i.id} role="hero" target={loc} />}
+          {trackRole(s.user.id, i) && <LiveTrack incidentId={i.id} role="hero" target={loc} autoStart={share === '1'} />}
           {['ASSIGNED', 'EN_ROUTE'].includes(i.status) && (
             <>
               <p className="rounded-lg bg-slate-100 p-3 text-sm">{t('hero.autoHint')}</p>
@@ -130,15 +131,21 @@ export default async function HeroPage() {
             {taken ? (
               <p className="rounded bg-amber-50 p-2 text-sm">{t('hero.alreadyAssigned')}</p>
             ) : (
-              <div className="flex gap-2">
-                <form action={acceptIncident} className="flex flex-1 gap-2">
+              <div className="space-y-2">
+                <form action={acceptIncident} className="space-y-2">
                   <input type="hidden" name="incidentId" value={inc.id} />
-                  <input name="eta" type="number" min={1} defaultValue={30} className="w-20 rounded border p-2" aria-label={t('hero.etaAria')} />
-                  <button className="flex-1 rounded bg-emerald-700 p-3 text-white">{t('hero.accept')}</button>
+                  <label className="flex items-center gap-2 text-sm">
+                    {t('hero.etaAria')}
+                    <input name="eta" type="number" min={1} defaultValue={30} className="w-20 rounded border p-2" />
+                  </label>
+                  {/* Two explicit choices: sharing the position is never implied by a plain accept. */}
+                  <button name="share" value="1" className="btn-primary">📡 {t('hero.acceptShare')}</button>
+                  <button name="share" value="0" className="w-full rounded-xl border-2 bg-white p-3 font-semibold">{t('hero.accept')}</button>
+                  <p className="text-xs text-slate-500">{t('hero.acceptShareInfo')}</p>
                 </form>
                 <form action={declineIncident}>
                   <input type="hidden" name="incidentId" value={inc.id} />
-                  <button className="rounded border p-3">{t('hero.decline')}</button>
+                  <button className="w-full rounded-xl p-2 text-sm underline">{t('hero.decline')}</button>
                 </form>
               </div>
             )}

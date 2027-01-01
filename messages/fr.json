@@ -218,7 +218,9 @@
     "withdraw": "Finalement je ne peux pas venir",
     "withdrawInfo": "L’appel retourne tout de suite aux autres Heroes et l’aventurier est prévenu. Possible uniquement avant ton arrivée.",
     "withdrawReason": "Raison",
-    "withdrawConfirm": "Confirmer : je ne peux pas venir"
+    "withdrawConfirm": "Confirmer : je ne peux pas venir",
+    "acceptShare": "Accepter et partager la position",
+    "acceptShareInfo": "En partageant, ton statut suit automatiquement et l’aventurier te voit arriver. Tu peux toujours arrêter."
   },
   "review": {
     "comment": "Commentaire (facultatif)",

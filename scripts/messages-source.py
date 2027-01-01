@@ -401,6 +401,10 @@ T = {
 # ---- why share (optional, with the added value)
 'track.benefitOwner': ('Waarom delen? De Hero ziet je naderen en vindt je sneller, ook als je naar een ontmoetingspunt stapt of je plek niet helemaal klopt. Zonder delen werkt je oproep gewoon verder.', 'Pourquoi partager ? Le Hero te voit arriver et te trouve plus vite, même si tu marches vers un point de rencontre ou si ta position n’est pas exacte. Sans partage, ton appel continue normalement.', 'Why share? The Hero sees you and finds you faster, even if you walk to a meeting point or your spot is not exact. Without sharing your call works just the same.', 'Warum teilen? Der Hero sieht dich kommen und findet dich schneller, auch wenn du zu einem Treffpunkt gehst oder dein Standort nicht genau stimmt. Ohne Teilen läuft dein Hilferuf normal weiter.'),
 'track.benefitHero': ('Waarom delen? Je status (onderweg, ter plaatse) volgt dan automatisch en de avonturier ziet je naderen.', 'Pourquoi partager ? Ton statut (en route, sur place) suit alors automatiquement et l’aventurier te voit arriver.', 'Why share? Your status (on the way, arrived) then follows automatically and the adventurer sees you coming.', 'Warum teilen? Dein Status (unterwegs, vor Ort) folgt dann automatisch und der Abenteurer sieht dich kommen.'),
+
+# ---- accept with or without sharing
+'hero.acceptShare': ('Accepteren en deel locatie', 'Accepter et partager la position', 'Accept and share location', 'Annehmen und Standort teilen'),
+'hero.acceptShareInfo': ('Met delen volgt je status automatisch en ziet de avonturier je naderen. Je kan het altijd stoppen.', 'En partageant, ton statut suit automatiquement et l’aventurier te voit arriver. Tu peux toujours arrêter.', 'Sharing updates your status automatically and lets the adventurer see you coming. You can stop any time.', 'Mit Teilen folgt dein Status automatisch und der Abenteurer sieht dich kommen. Du kannst jederzeit stoppen.'),
 }
 
 def nest(flat, idx):

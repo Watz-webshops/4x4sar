@@ -218,7 +218,9 @@
     "withdraw": "I cannot make it after all",
     "withdrawInfo": "The call goes straight back to other Heroes and the adventurer is told. Only possible before you arrive.",
     "withdrawReason": "Reason",
-    "withdrawConfirm": "Confirm: I cannot come"
+    "withdrawConfirm": "Confirm: I cannot come",
+    "acceptShare": "Accept and share location",
+    "acceptShareInfo": "Sharing updates your status automatically and lets the adventurer see you coming. You can stop any time."
   },
   "review": {
     "comment": "Feedback (optional)",

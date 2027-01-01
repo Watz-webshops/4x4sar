@@ -218,7 +218,9 @@
     "withdraw": "Toch niet kunnen komen",
     "withdrawInfo": "De oproep gaat meteen terug naar andere Heroes en de avonturier wordt verwittigd. Enkel mogelijk voor je aankomt.",
     "withdrawReason": "Reden",
-    "withdrawConfirm": "Bevestig: ik kan niet komen"
+    "withdrawConfirm": "Bevestig: ik kan niet komen",
+    "acceptShare": "Accepteren en deel locatie",
+    "acceptShareInfo": "Met delen volgt je status automatisch en ziet de avonturier je naderen. Je kan het altijd stoppen."
   },
   "review": {
     "comment": "Feedback (optioneel)",

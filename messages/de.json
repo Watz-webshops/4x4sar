@@ -218,7 +218,9 @@
     "withdraw": "Ich kann doch nicht kommen",
     "withdrawInfo": "Der Hilferuf geht sofort an andere Heroes zurück und der Abenteurer wird informiert. Nur vor deiner Ankunft möglich.",
     "withdrawReason": "Grund",
-    "withdrawConfirm": "Bestätigen: Ich kann nicht kommen"
+    "withdrawConfirm": "Bestätigen: Ich kann nicht kommen",
+    "acceptShare": "Annehmen und Standort teilen",
+    "acceptShareInfo": "Mit Teilen folgt dein Status automatisch und der Abenteurer sieht dich kommen. Du kannst jederzeit stoppen."
   },
   "review": {
     "comment": "Feedback (optional)",

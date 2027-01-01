@@ -9,6 +9,8 @@ interface Props {
   role: 'owner' | 'hero';
   /** Fallback destination for navigation (hero: the exact vehicle location). */
   target?: { lat: number; lng: number } | null;
+  /** Start sharing on load: only set right after the user pressed "accept and share". */
+  autoStart?: boolean;
 }
 
 declare global {
@@ -28,7 +30,7 @@ export function navLinks(lat: number, lng: number) {
 }
 
 /** Two-way live position: share my own (opt-in, stops when the call ends) and see the counterpart approaching. */
-export default function LiveTrack({ incidentId, role, target }: Props) {
+export default function LiveTrack({ incidentId, role, target, autoStart }: Props) {
   const t = useTranslations('track');
   const storageKey = `track:${incidentId}`;
   const [sharing, setSharing] = useState(false);
@@ -87,7 +89,7 @@ export default function LiveTrack({ incidentId, role, target }: Props) {
 
   // Resume after a reload when the user had switched sharing on.
   useEffect(() => {
-    try { if (localStorage.getItem(storageKey) === '1') start(); } catch { /* ignore */ }
+    try { if (autoStart || localStorage.getItem(storageKey) === '1') start(); } catch { /* ignore */ }
     return () => { if (watchId.current !== null) navigator.geolocation.clearWatch(watchId.current); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
