@@ -15,7 +15,7 @@ import { confirmHelped } from '@/app/actions';
 import StepStrip from '@/components/StepStrip';
 import { anonymizeLocation } from '@/lib/geo';
 import { regionName } from '@/lib/region';
-import { helpersOf } from '@/lib/incident-flow';
+import { helperLines, helpersOf } from '@/lib/incident-flow';
 import Confetti from '@/components/Confetti';
 import { trackRole } from '@/lib/tracking';
 
@@ -38,6 +38,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
   const [myReview] = await db.select().from(schema.reviews).where(eq(schema.reviews.incidentId, id))
     .then((rs) => rs.filter((r) => r.reviewerId === s.user.id));
   const helpers = await helpersOf(id);
+  const lines = await helperLines(id);
   const helpersIn = helpers.filter((h) => h.status === 'ACCEPTED').length;
   const helpersAsked = helpers.filter((h) => h.status === 'NOTIFIED').length;
   const anon = anonymizeLocation(inc.vehicleLat, inc.vehicleLng, inc.visibilityRadiusM);
@@ -68,7 +69,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
           </p>
         )}
         {!hero && open && <p className="mt-2 text-sm text-slate-600">{t('incident.waiting')}</p>}
-        {(helpersIn > 0 || helpersAsked > 0) && !done && <p className="mt-2 rounded bg-moss-100 p-2 text-sm">🤝 {t('support.ownerStatus', { joined: helpersIn, asked: helpersAsked })}</p>}
+        {(helpersIn > 0 || helpersAsked > 0) && !done && <p className="mt-2 rounded bg-moss-100 p-2 text-sm">🤝 {t('support.ownerStatus', { joined: helpersIn, asked: helpersAsked })}{lines.filter((l) => l.eta).map((l) => <span key={l.name} className="block">{t('support.helperLine', { name: l.name, min: l.eta! })}</span>)}</p>}
       </div>
       {trackRole(s.user.id, inc) && <LiveTrack incidentId={inc.id} role="owner" />}
       <div className="flex gap-2 overflow-x-auto">

@@ -479,6 +479,9 @@
     "ownerStatus": "Aide supplémentaire : {joined} Hero en plus, {asked} encore sollicité(s)",
     "helping": "Tu aides en tant que Hero en renfort",
     "accept": "Je viens aider",
+    "acceptShare": "Je viens aider et je partage ma position",
+    "yourEta": "Tu as indiqué arriver dans {min} min.",
+    "helperLine": "{name} : arrivée dans {min} min",
     "leave": "Je pars (terminé ou je ne peux pas rester)",
     "result": {
       "REQUESTED": "Des Heroes en renfort ont été prévenus.",

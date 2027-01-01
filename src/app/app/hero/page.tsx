@@ -5,7 +5,7 @@ import { requireSession } from '@/lib/session';
 import AutoRefresh from '@/components/AutoRefresh';
 import { acceptIncident, acceptSupport, advanceIncident, declineIncident, declineSupport, leaveSupport, requestSupport, withdrawIncident } from '@/app/actions';
 import { navLinks } from '@/lib/nav';
-import { helpersOf } from '@/lib/incident-flow';
+import { helperLines, helpersOf } from '@/lib/incident-flow';
 import { MAX_HELPERS, SUPPORT_NEEDS } from '@/lib/support';
 import ReviewForm from '@/components/ReviewForm';
 import LiveLocation from '@/components/LiveLocation';
@@ -20,8 +20,8 @@ import { desc } from 'drizzle-orm';
 
 const NEXT_STATES = ['ASSIGNED', 'EN_ROUTE', 'ARRIVED', 'RECOVERING'];
 
-export default async function HeroPage({ searchParams }: { searchParams: Promise<{ share?: string; support?: string }> }) {
-  const { share, support } = await searchParams;
+export default async function HeroPage({ searchParams }: { searchParams: Promise<{ share?: string; support?: string; helpShare?: string }> }) {
+  const { share, support, helpShare } = await searchParams;
   const s = await requireSession();
   const t = await getTranslations();
   const f = await getFormatter();
@@ -118,10 +118,11 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
             const hs = await helpersOf(i.id);
             const joined = hs.filter((x) => x.status === 'ACCEPTED').length;
             const asked = hs.filter((x) => x.status === 'NOTIFIED').length;
+            const lines = await helperLines(i.id);
             return (
               <div className="space-y-2 text-sm">
                 {support && <p className="rounded-lg bg-amber-50 p-2">{t(`support.result.${support}`)}</p>}
-                {(joined > 0 || asked > 0) && <p className="rounded-lg bg-moss-100 p-2">🤝 {t('support.status', { joined, asked })}</p>}
+                {(joined > 0 || asked > 0) && <p className="rounded-lg bg-moss-100 p-2">🤝 {t('support.status', { joined, asked })}{lines.filter((l) => l.eta).map((l) => <span key={l.name} className="block">{t('support.helperLine', { name: l.name, min: l.eta! })}</span>)}</p>}
                 {joined < MAX_HELPERS && asked === 0 && (
                   <details>
                     <summary className="cursor-pointer underline">🤝 {t('support.ask')}</summary>
@@ -198,7 +199,7 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
         );
       }))}
 
-      {helping.map(({ inc }) => {
+      {helping.map(({ inc, h }) => {
         const view = toHeroIncidentView(inc, null, s.user.id, true);
         const loc = view.exactLocation;
         return (
@@ -212,7 +213,8 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
                 ))}
               </div>
             )}
-            <LiveTrack incidentId={inc.id} role="helper" target={loc} />
+            {h.etaMinutes && <p className="text-sm">{t('support.yourEta', { min: h.etaMinutes })}</p>}
+            <LiveTrack incidentId={inc.id} role="helper" target={loc} autoStart={helpShare === inc.id} />
             <form action={leaveSupport}>
               <input type="hidden" name="incidentId" value={inc.id} />
               <button className="w-full rounded-xl border-2 p-3 text-sm">{t('support.leave')}</button>
@@ -227,7 +229,9 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
           <p className="text-sm">{t(`support.need.${h.need}`)}</p>
           <form action={acceptSupport} className="space-y-2">
             <input type="hidden" name="incidentId" value={inc.id} />
-            <button className="btn-primary">{t('support.accept')}</button>
+            <EtaField base={suggestEta(h.distanceKm)} />
+            <button name="share" value="1" className="btn-primary">📡 {t('support.acceptShare')}</button>
+            <button name="share" value="0" className="w-full rounded-xl border-2 bg-white p-3 font-semibold">{t('support.accept')}</button>
           </form>
           <form action={declineSupport}>
             <input type="hidden" name="incidentId" value={inc.id} />

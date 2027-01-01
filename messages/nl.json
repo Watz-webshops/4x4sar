@@ -479,6 +479,9 @@
     "ownerStatus": "Extra hulp: {joined} Hero erbij, {asked} nog gevraagd",
     "helping": "Je helpt als extra Hero",
     "accept": "Ik kom helpen",
+    "acceptShare": "Ik kom helpen en deel mijn locatie",
+    "yourEta": "Je hebt aangegeven dat je er binnen {min} min bent.",
+    "helperLine": "{name}: aankomst over {min} min",
     "leave": "Ik vertrek (klaar of kan niet blijven)",
     "result": {
       "REQUESTED": "Extra Heroes zijn gemeld.",

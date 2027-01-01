@@ -479,6 +479,9 @@
     "ownerStatus": "Zusätzliche Hilfe: {joined} Hero dabei, {asked} noch angefragt",
     "helping": "Du hilfst als zusätzlicher Hero",
     "accept": "Ich komme helfen",
+    "acceptShare": "Ich komme helfen und teile meinen Standort",
+    "yourEta": "Du hast angegeben, in {min} Min. da zu sein.",
+    "helperLine": "{name}: Ankunft in {min} Min.",
     "leave": "Ich gehe (fertig oder kann nicht bleiben)",
     "result": {
       "REQUESTED": "Zusätzliche Heroes wurden benachrichtigt.",

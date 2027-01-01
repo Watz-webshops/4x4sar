@@ -150,8 +150,10 @@ export async function requestSupport(formData: FormData) {
 export async function acceptSupport(formData: FormData) {
   const s = await getSession();
   if (!s || !s.roles.includes('hero')) redirect('/');
-  await acceptSupportFor(s.user.id, String(formData.get('incidentId')));
-  redirect('/app/hero');
+  const incidentId = String(formData.get('incidentId'));
+  const r = await acceptSupportFor(s.user.id, incidentId, Number(formData.get('eta')) || null);
+  // Same choice as for a normal call: only "accept and share" starts sharing the position.
+  redirect(r === 'ACCEPTED' && formData.get('share') === '1' ? `/app/hero?helpShare=${encodeURIComponent(incidentId)}` : '/app/hero');
 }
 
 export async function declineSupport(formData: FormData) {

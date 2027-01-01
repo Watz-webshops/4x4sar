@@ -200,4 +200,5 @@ export const incidentHelpers = pgTable('incident_helpers', {
   distanceKm: doublePrecision('distance_km').notNull(),
   notifiedAt: timestamp('notified_at').notNull().defaultNow(),
   acceptedAt: timestamp('accepted_at'),
+  etaMinutes: integer('eta_minutes'),
 }, (t) => [primaryKey({ columns: [t.incidentId, t.heroId] })]);

@@ -153,7 +153,7 @@ export async function requestSupportFor(heroId: string, incidentId: string, need
   return { result: 'REQUESTED', notified: matches.length };
 }
 
-export async function acceptSupportFor(heroId: string, incidentId: string): Promise<'ACCEPTED' | 'FULL' | 'NOT_ALLOWED'> {
+export async function acceptSupportFor(heroId: string, incidentId: string, etaInput?: number | null): Promise<'ACCEPTED' | 'FULL' | 'NOT_ALLOWED'> {
   const db = await getDb();
   const [inc] = await db.select().from(incidents).where(eq(incidents.id, incidentId));
   const [mine] = await db.select().from(incidentHelpers)
@@ -161,7 +161,9 @@ export async function acceptSupportFor(heroId: string, incidentId: string): Prom
   if (!inc || !mine || !(SUPPORT_STATUSES as readonly string[]).includes(inc.status)) return 'NOT_ALLOWED';
   const taken = await db.select().from(incidentHelpers).where(and(eq(incidentHelpers.incidentId, incidentId), eq(incidentHelpers.status, 'ACCEPTED')));
   if (taken.length >= MAX_HELPERS) return 'FULL';
-  await db.update(incidentHelpers).set({ status: 'ACCEPTED', acceptedAt: new Date() })
+  const given = Math.round(Number(etaInput));
+  const eta = Number.isFinite(given) && given >= 1 ? Math.min(600, given) : suggestEta(mine.distanceKm);
+  await db.update(incidentHelpers).set({ status: 'ACCEPTED', acceptedAt: new Date(), etaMinutes: eta })
     .where(and(eq(incidentHelpers.incidentId, incidentId), eq(incidentHelpers.heroId, heroId)));
   // Two heroes accepting at the same moment: the later one steps back if the call is now over-full.
   const now = await db.select().from(incidentHelpers).where(and(eq(incidentHelpers.incidentId, incidentId), eq(incidentHelpers.status, 'ACCEPTED')));
@@ -204,4 +206,16 @@ export async function leaveSupportFor(heroId: string, incidentId: string) {
 export async function helpersOf(incidentId: string) {
   const db = await getDb();
   return db.select().from(incidentHelpers).where(and(eq(incidentHelpers.incidentId, incidentId), ne(incidentHelpers.status, 'DECLINED')));
+}
+
+/** Accepted extra heroes with nickname and the arrival time they gave, for the adventurer and the lead hero. */
+export async function helperLines(incidentId: string) {
+  const db = await getDb();
+  const rows = await db.select().from(incidentHelpers).where(and(eq(incidentHelpers.incidentId, incidentId), eq(incidentHelpers.status, 'ACCEPTED')));
+  const out: { name: string; eta: number | null }[] = [];
+  for (const r of rows) {
+    const [u] = await db.select({ nickname: schema.users.nickname }).from(schema.users).where(eq(schema.users.id, r.heroId));
+    out.push({ name: u?.nickname ?? 'Hero', eta: r.etaMinutes });
+  }
+  return out;
 }

@@ -85,4 +85,5 @@ CREATE TABLE IF NOT EXISTS incident_helpers (
   incident_id text NOT NULL, hero_id text NOT NULL, status text NOT NULL, need text NOT NULL,
   distance_km double precision NOT NULL, notified_at timestamp NOT NULL DEFAULT now(), accepted_at timestamp,
   PRIMARY KEY (incident_id, hero_id));
+ALTER TABLE incident_helpers ADD COLUMN IF NOT EXISTS eta_minutes integer;
 `;

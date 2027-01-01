@@ -479,6 +479,9 @@
     "ownerStatus": "Extra help: {joined} Hero joined, {asked} still asked",
     "helping": "You are helping as an extra Hero",
     "accept": "I will help",
+    "acceptShare": "I will help and share my location",
+    "yourEta": "You said you will be there within {min} min.",
+    "helperLine": "{name}: arriving in {min} min",
     "leave": "I am leaving (done or cannot stay)",
     "result": {
       "REQUESTED": "Extra Heroes have been notified.",
