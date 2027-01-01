@@ -384,6 +384,19 @@ T = {
 'hero.autoHint': ('Zet "Deel mijn positie" aan: je status (onderweg, ter plaatse) volgt dan automatisch. Je hoeft niets aan te tikken tot de recovery klaar is.', 'Active « Partager ma position » : ton statut (en route, sur place) suit automatiquement. Tu n’as rien à toucher jusqu’à la fin du dépannage.', 'Switch on "Share my position": your status (on the way, arrived) then follows automatically. No taps needed until the recovery is finished.', 'Schalte „Meine Position teilen“ ein: Dein Status (unterwegs, vor Ort) folgt dann automatisch. Du musst erst wieder tippen, wenn die Bergung fertig ist.'),
 'hero.manual': ('Geen GPS? Status handmatig aanpassen', 'Pas de GPS ? Modifier le statut à la main', 'No GPS? Set status manually', 'Kein GPS? Status manuell ändern'),
 'incident.helped': ('Ik ben geholpen', 'Je suis dépanné', 'I have been helped', 'Mir ist geholfen worden'),
+
+# ---- hero withdraws after accepting
+'hero.withdraw': ('Toch niet kunnen komen', 'Finalement je ne peux pas venir', 'I cannot make it after all', 'Ich kann doch nicht kommen'),
+'hero.withdrawInfo': ('De oproep gaat meteen terug naar andere Heroes en de avonturier wordt verwittigd. Enkel mogelijk voor je aankomt.', 'L’appel retourne tout de suite aux autres Heroes et l’aventurier est prévenu. Possible uniquement avant ton arrivée.', 'The call goes straight back to other Heroes and the adventurer is told. Only possible before you arrive.', 'Der Hilferuf geht sofort an andere Heroes zurück und der Abenteurer wird informiert. Nur vor deiner Ankunft möglich.'),
+'hero.withdrawReason': ('Reden', 'Raison', 'Reason', 'Grund'),
+'hero.withdrawConfirm': ('Bevestig: ik kan niet komen', 'Confirmer : je ne peux pas venir', 'Confirm: I cannot come', 'Bestätigen: Ich kann nicht kommen'),
+'withdraw.CAR_PROBLEM': ('Probleem met mijn voertuig', 'Problème avec mon véhicule', 'Problem with my vehicle', 'Problem mit meinem Fahrzeug'),
+'withdraw.TOO_FAR': ('Te ver of te lang onderweg', 'Trop loin ou trop long', 'Too far or taking too long', 'Zu weit oder dauert zu lange'),
+'withdraw.EMERGENCY': ('Dringende omstandigheid', 'Urgence personnelle', 'Urgent circumstance', 'Dringender Umstand'),
+'withdraw.OTHER': ('Andere reden', 'Autre raison', 'Other reason', 'Anderer Grund'),
+'event.HERO_WITHDREW': ('Hero kan toch niet komen, we zoeken verder', 'Le Hero ne peut finalement pas venir, nous cherchons encore', 'The Hero cannot come after all, we keep searching', 'Der Hero kann doch nicht kommen, wir suchen weiter'),
+'notify.withdrewTitle': ('Je Hero kan toch niet komen', 'Ton Hero ne peut finalement pas venir', 'Your Hero cannot come after all', 'Dein Hero kann doch nicht kommen'),
+'notify.withdrewBody': ('We zoeken meteen verder naar een andere Hero.', 'Nous cherchons tout de suite un autre Hero.', 'We are looking for another Hero right away.', 'Wir suchen sofort einen anderen Hero.'),
 }
 
 def nest(flat, idx):

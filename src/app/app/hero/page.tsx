@@ -3,7 +3,7 @@ import { and, eq, inArray, ne } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { requireSession } from '@/lib/session';
 import AutoRefresh from '@/components/AutoRefresh';
-import { acceptIncident, advanceIncident, declineIncident } from '@/app/actions';
+import { acceptIncident, advanceIncident, declineIncident, withdrawIncident } from '@/app/actions';
 import ReviewForm from '@/components/ReviewForm';
 import LiveLocation from '@/components/LiveLocation';
 import LiveTrack from '@/components/LiveTrack';
@@ -76,6 +76,17 @@ export default async function HeroPage() {
                 <form action={advanceIncident} className="mt-2">
                   <input type="hidden" name="incidentId" value={i.id} />
                   <button className="w-full rounded-xl border-2 p-3">{t(`hero.next.${i.status}`)}</button>
+                </form>
+              </details>
+              <details className="text-sm">
+                <summary className="cursor-pointer underline">{t('hero.withdraw')}</summary>
+                <form action={withdrawIncident} className="mt-2 space-y-2 rounded-lg border-2 p-3">
+                  <input type="hidden" name="incidentId" value={i.id} />
+                  <p className="text-slate-600">{t('hero.withdrawInfo')}</p>
+                  <select name="reason" className="w-full rounded border p-2" defaultValue="CAR_PROBLEM" aria-label={t('hero.withdrawReason')}>
+                    {['CAR_PROBLEM', 'TOO_FAR', 'EMERGENCY', 'OTHER'].map((r) => <option key={r} value={r}>{t(`withdraw.${r}`)}</option>)}
+                  </select>
+                  <button className="w-full rounded-xl bg-slate-800 p-3 text-white">{t('hero.withdrawConfirm')}</button>
                 </form>
               </details>
             </>

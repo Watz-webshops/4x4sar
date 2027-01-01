@@ -53,6 +53,38 @@ export async function moveTo(incidentId: string, from: string[], to: 'EN_ROUTE' 
   return true;
 }
 
+export const WITHDRAW_REASONS = ['CAR_PROBLEM', 'TOO_FAR', 'EMERGENCY', 'OTHER'] as const;
+export type WithdrawReason = (typeof WITHDRAW_REASONS)[number];
+
+/**
+ * The assigned hero cannot come after all. Only before arrival: once on site, the call is finished or handed over in person.
+ * The call goes back to MATCHING, the others are notified again, and this hero never gets the same call twice.
+ */
+export async function withdrawFor(heroId: string, incidentId: string, reason: string): Promise<'WITHDRAWN' | 'NOT_ALLOWED'> {
+  const why: WithdrawReason = (WITHDRAW_REASONS as readonly string[]).includes(reason) ? (reason as WithdrawReason) : 'OTHER';
+  const db = await getDb();
+  const back = await db.update(incidents)
+    .set({ status: 'MATCHING', assignedHeroId: null, assignedAt: null, etaMinutes: null })
+    .where(and(eq(incidents.id, incidentId), eq(incidents.assignedHeroId, heroId), inArray(incidents.status, ['ASSIGNED', 'EN_ROUTE'])))
+    .returning();
+  if (!back.length) return 'NOT_ALLOWED';
+  await db.update(heroResponses).set({ status: 'WITHDRAWN' })
+    .where(and(eq(heroResponses.incidentId, incidentId), eq(heroResponses.heroId, heroId)));
+  await db.update(heroProfiles).set({ availability: 'ONLINE' }).where(eq(heroProfiles.userId, heroId));
+  await clearTracks(incidentId);
+  await logEvent(incidentId, 'HERO_WITHDREW');
+  await audit('HERO_WITHDREW', { actorId: heroId, targetType: 'INCIDENT', targetId: incidentId, detail: why });
+  // Step 4 (share suggestion) may already have fired; let it fire again if nobody picks the call up.
+  let inc = back[0];
+  if (inc.escalationStep >= 4) {
+    await db.update(incidents).set({ escalationStep: 3 }).where(eq(incidents.id, incidentId));
+    inc = { ...inc, escalationStep: 3 };
+  }
+  const { renotify } = await import('./escalate');
+  await renotify(inc);
+  return 'WITHDRAWN';
+}
+
 /** Shared positions only live while the intervention runs. */
 export async function clearTracks(incidentId: string) {
   const db = await getDb();

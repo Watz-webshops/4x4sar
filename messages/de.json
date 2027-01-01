@@ -33,7 +33,8 @@
     "INCIDENT_CLOSED": "Hilferuf geschlossen",
     "EMAIL_FALLBACK_SENT": "E-Mail-Ersatz gesendet",
     "SHARING_SUGGESTED": "Teilen vorgeschlagen",
-    "SHARE_CLICKED": "Hilferuf geteilt"
+    "SHARE_CLICKED": "Hilferuf geteilt",
+    "HERO_WITHDREW": "Der Hero kann doch nicht kommen, wir suchen weiter"
   },
   "equipment": {
     "winch": "Seilwinde",
@@ -213,7 +214,11 @@
     "shareLocationHint": "Je genauer deine Position, desto besser die Hilferufe in deiner Nähe. Nur die App nutzt dies; es wird nie angezeigt.",
     "locationFailed": "Standort nicht verfügbar",
     "autoHint": "Schalte „Meine Position teilen“ ein: Dein Status (unterwegs, vor Ort) folgt dann automatisch. Du musst erst wieder tippen, wenn die Bergung fertig ist.",
-    "manual": "Kein GPS? Status manuell ändern"
+    "manual": "Kein GPS? Status manuell ändern",
+    "withdraw": "Ich kann doch nicht kommen",
+    "withdrawInfo": "Der Hilferuf geht sofort an andere Heroes zurück und der Abenteurer wird informiert. Nur vor deiner Ankunft möglich.",
+    "withdrawReason": "Grund",
+    "withdrawConfirm": "Bestätigen: Ich kann nicht kommen"
   },
   "review": {
     "comment": "Feedback (optional)",
@@ -316,7 +321,9 @@
     "emailBody": "Noch ist kein Hero zu einem Abenteurer in deiner Nähe unterwegs. Öffne die App, um zu helfen.",
     "shareTitle": "Noch kein Hero unterwegs: teile deinen Hilferuf",
     "shareBody": "Teile deinen Hilferuf über Facebook, WhatsApp, Telegram oder Messenger.",
-    "sharePush": "Teile deinen Hilferuf für zusätzliche Hilfe."
+    "sharePush": "Teile deinen Hilferuf für zusätzliche Hilfe.",
+    "withdrewTitle": "Dein Hero kann doch nicht kommen",
+    "withdrewBody": "Wir suchen sofort einen anderen Hero."
   },
   "admin": {
     "nav": {
@@ -432,5 +439,11 @@
     "2": "Schlammmagnet",
     "3": "Stammkunde",
     "4": "Pechvogel-Legende"
+  },
+  "withdraw": {
+    "CAR_PROBLEM": "Problem mit meinem Fahrzeug",
+    "TOO_FAR": "Zu weit oder dauert zu lange",
+    "EMERGENCY": "Dringender Umstand",
+    "OTHER": "Anderer Grund"
   }
 }

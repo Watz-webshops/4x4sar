@@ -40,6 +40,19 @@ async function notifyRound(inc: Incident, round: number) {
   }
 }
 
+/**
+ * After a hero withdrew: put the call back in front of the others. Heroes that were notified earlier still have their
+ * NOTIFIED row and see the call again; the not-yet-notified rounds go out now instead of waiting for their timer.
+ */
+export async function renotify(inc: Incident) {
+  await notifyRound(inc, 1);
+  await notifyRound(inc, 2);
+  const t = await tFor(inc.ownerId);
+  const title = t('notify.withdrewTitle');
+  await recordInApp(inc.ownerId, inc.id, title, t('notify.withdrewBody'));
+  await sendPush(inc.ownerId, inc.id, { title, body: t('notify.withdrewBody'), url: `/app/incident/${inc.id}`, tag: inc.id });
+}
+
 async function emailFallback(inc: Incident) {
   const db = await getDb();
   const waiting = await db.select().from(heroResponses)

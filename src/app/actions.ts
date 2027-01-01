@@ -13,7 +13,7 @@ import { splitRounds } from '@/lib/escalation';
 import { demoEnabled } from '@/lib/session';
 import { consume, clientIp } from '@/lib/ratelimit';
 import { audit } from '@/lib/audit';
-import { acceptFor, clearTracks, declineFor, moveTo } from '@/lib/incident-flow';
+import { acceptFor, clearTracks, declineFor, moveTo, withdrawFor } from '@/lib/incident-flow';
 
 const { incidents, incidentPhotos, photoBlobs, heroResponses, heroProfiles, users, vehicles } = schema;
 
@@ -147,6 +147,13 @@ export async function advanceIncident(formData: FormData) {
   // From ARRIVED the only thing left is "done": one tap, RECOVERING is implied.
   if (inc.status === 'ARRIVED') await moveTo(incidentId, ['ARRIVED'], 'RESOLVED');
   else if (step) await moveTo(incidentId, [inc.status], step.to as 'EN_ROUTE' | 'ARRIVED' | 'RECOVERING' | 'RESOLVED');
+  redirect('/app/hero');
+}
+
+export async function withdrawIncident(formData: FormData) {
+  const s = await getSession();
+  if (!s || !s.roles.includes('hero')) redirect('/');
+  await withdrawFor(s.user.id, String(formData.get('incidentId')), String(formData.get('reason') ?? 'OTHER'));
   redirect('/app/hero');
 }
 

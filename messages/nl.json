@@ -33,7 +33,8 @@
     "INCIDENT_CLOSED": "Oproep gesloten",
     "EMAIL_FALLBACK_SENT": "E-mailfallback verstuurd",
     "SHARING_SUGGESTED": "Delen voorgesteld",
-    "SHARE_CLICKED": "Oproep gedeeld"
+    "SHARE_CLICKED": "Oproep gedeeld",
+    "HERO_WITHDREW": "Hero kan toch niet komen, we zoeken verder"
   },
   "equipment": {
     "winch": "Lier",
@@ -213,7 +214,11 @@
     "shareLocationHint": "Hoe nauwkeuriger je positie, hoe beter je oproepen in je buurt krijgt. Alleen de app gebruikt dit; het wordt nooit getoond.",
     "locationFailed": "Locatie niet beschikbaar",
     "autoHint": "Zet \"Deel mijn positie\" aan: je status (onderweg, ter plaatse) volgt dan automatisch. Je hoeft niets aan te tikken tot de recovery klaar is.",
-    "manual": "Geen GPS? Status handmatig aanpassen"
+    "manual": "Geen GPS? Status handmatig aanpassen",
+    "withdraw": "Toch niet kunnen komen",
+    "withdrawInfo": "De oproep gaat meteen terug naar andere Heroes en de avonturier wordt verwittigd. Enkel mogelijk voor je aankomt.",
+    "withdrawReason": "Reden",
+    "withdrawConfirm": "Bevestig: ik kan niet komen"
   },
   "review": {
     "comment": "Feedback (optioneel)",
@@ -316,7 +321,9 @@
     "emailBody": "Er is nog geen Hero onderweg naar een avonturier in jouw buurt. Open de app om te helpen.",
     "shareTitle": "Nog geen Hero onderweg: deel je oproep",
     "shareBody": "Deel je oproep via Facebook, WhatsApp, Telegram of Messenger.",
-    "sharePush": "Deel je oproep voor extra hulp."
+    "sharePush": "Deel je oproep voor extra hulp.",
+    "withdrewTitle": "Je Hero kan toch niet komen",
+    "withdrewBody": "We zoeken meteen verder naar een andere Hero."
   },
   "admin": {
     "nav": {
@@ -432,5 +439,11 @@
     "2": "Modder-magneet",
     "3": "Vaste klant",
     "4": "Pechvogel-legende"
+  },
+  "withdraw": {
+    "CAR_PROBLEM": "Probleem met mijn voertuig",
+    "TOO_FAR": "Te ver of te lang onderweg",
+    "EMERGENCY": "Dringende omstandigheid",
+    "OTHER": "Andere reden"
   }
 }
