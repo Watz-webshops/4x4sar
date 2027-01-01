@@ -5,7 +5,8 @@ import { and, eq, notInArray, sql } from 'drizzle-orm';
 import { canCreateIncident } from '@/lib/active-limit';
 import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
-import { matchHeroes, type HeroCandidate } from '@/lib/matching';
+import { matchHeroes } from '@/lib/matching';
+import { loadHeroCandidates } from '@/lib/candidates';
 import { needsIncidentDisclaimer } from '@/lib/consent';
 import { logEvent } from '@/lib/events';
 import { processIncident } from '@/lib/escalate';
@@ -13,7 +14,7 @@ import { splitRounds } from '@/lib/escalation';
 import { demoEnabled } from '@/lib/session';
 import { consume, clientIp } from '@/lib/ratelimit';
 import { audit } from '@/lib/audit';
-import { acceptFor, clearTracks, declineFor, moveTo, withdrawFor } from '@/lib/incident-flow';
+import { acceptFor, acceptSupportFor, clearTracks, declineFor, declineSupportFor, leaveSupportFor, moveTo, requestSupportFor, withdrawFor } from '@/lib/incident-flow';
 
 const { incidents, incidentPhotos, photoBlobs, heroResponses, heroProfiles, users, vehicles } = schema;
 
@@ -72,27 +73,7 @@ export async function createIncident(formData: FormData) {
 
   // Matching
   await logEvent(id, 'MATCHING_STARTED');
-  const rows = await db.select().from(heroProfiles);
-  const heroes: HeroCandidate[] = [];
-  for (const r of rows) {
-    if (r.userId === s.user.id) continue;
-    const [u] = await db.select().from(users).where(eq(users.id, r.userId));
-    if (u?.blockedAt || u?.deletedAt) continue;
-    const fresh = r.lastKnownLat !== null && r.lastKnownLng !== null && !!r.lastKnownAt && Date.now() - r.lastKnownAt.getTime() < 2 * 3600_000;
-    heroes.push({
-      heroId: r.userId,
-      availability: r.availability as HeroCandidate['availability'],
-      radiusKm: r.radiusKm,
-      // A shared live position only counts while it is fresh (2 h); otherwise the home location is used.
-      lat: fresh ? r.lastKnownLat! : r.homeLat,
-      lng: fresh ? r.lastKnownLng! : r.homeLng,
-      experience: r.experience as HeroCandidate['experience'],
-      rating: u?.rating ?? 0,
-      equipment: r.equipment ? r.equipment.split(',') : [],
-      maxRecoveryWeightKg: r.maxRecoveryWeightKg,
-      winchCapacityKg: r.winchCapacityKg,
-    });
-  }
+  const heroes = await loadHeroCandidates([s.user.id]);
   let vehicleWeightKg: number | null = null;
   const vid = (formData.get('vehicleId') as string) || null;
   if (vid) {
@@ -156,6 +137,34 @@ export async function withdrawIncident(formData: FormData) {
   const s = await getSession();
   if (!s || !s.roles.includes('hero')) redirect('/');
   await withdrawFor(s.user.id, String(formData.get('incidentId')), String(formData.get('reason') ?? 'OTHER'));
+  redirect('/app/hero');
+}
+
+export async function requestSupport(formData: FormData) {
+  const s = await getSession();
+  if (!s || !s.roles.includes('hero')) redirect('/');
+  const r = await requestSupportFor(s.user.id, String(formData.get('incidentId')), formData.get('need'));
+  redirect(`/app/hero?support=${r.result}`);
+}
+
+export async function acceptSupport(formData: FormData) {
+  const s = await getSession();
+  if (!s || !s.roles.includes('hero')) redirect('/');
+  await acceptSupportFor(s.user.id, String(formData.get('incidentId')));
+  redirect('/app/hero');
+}
+
+export async function declineSupport(formData: FormData) {
+  const s = await getSession();
+  if (!s || !s.roles.includes('hero')) redirect('/');
+  await declineSupportFor(s.user.id, String(formData.get('incidentId')));
+  redirect('/app/hero');
+}
+
+export async function leaveSupport(formData: FormData) {
+  const s = await getSession();
+  if (!s || !s.roles.includes('hero')) redirect('/');
+  await leaveSupportFor(s.user.id, String(formData.get('incidentId')));
   redirect('/app/hero');
 }
 

@@ -3,7 +3,10 @@ import { and, eq, inArray, ne } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { requireSession } from '@/lib/session';
 import AutoRefresh from '@/components/AutoRefresh';
-import { acceptIncident, advanceIncident, declineIncident, withdrawIncident } from '@/app/actions';
+import { acceptIncident, acceptSupport, advanceIncident, declineIncident, declineSupport, leaveSupport, requestSupport, withdrawIncident } from '@/app/actions';
+import { navLinks } from '@/lib/nav';
+import { helpersOf } from '@/lib/incident-flow';
+import { MAX_HELPERS, SUPPORT_NEEDS } from '@/lib/support';
 import ReviewForm from '@/components/ReviewForm';
 import LiveLocation from '@/components/LiveLocation';
 import LiveTrack from '@/components/LiveTrack';
@@ -16,8 +19,8 @@ import { desc } from 'drizzle-orm';
 
 const NEXT_STATES = ['ASSIGNED', 'EN_ROUTE', 'ARRIVED', 'RECOVERING'];
 
-export default async function HeroPage({ searchParams }: { searchParams: Promise<{ share?: string }> }) {
-  const { share } = await searchParams;
+export default async function HeroPage({ searchParams }: { searchParams: Promise<{ share?: string; support?: string }> }) {
+  const { share, support } = await searchParams;
   const s = await requireSession();
   const t = await getTranslations();
   const f = await getFormatter();
@@ -30,6 +33,18 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
     .where(and(eq(R.heroId, s.user.id), eq(R.status, 'NOTIFIED')));
   const mineActive = await db.select().from(I)
     .where(and(eq(I.assignedHeroId, s.user.id), ne(I.status, 'RESOLVED'), ne(I.status, 'CLOSED')));
+
+  // Extra-hero requests addressed to me, and calls where I already joined as an extra hero.
+  const H2 = schema.incidentHelpers;
+  const supportCalls = (await db.select({ inc: I, h: H2 }).from(H2).innerJoin(I, eq(H2.incidentId, I.id))
+    .where(and(eq(H2.heroId, s.user.id), eq(H2.status, 'NOTIFIED'), inArray(I.status, ['ARRIVED', 'RECOVERING']))));
+  const supportOpen = [];
+  for (const c of supportCalls) {
+    const taken = (await helpersOf(c.inc.id)).filter((x) => x.status === 'ACCEPTED').length;
+    if (taken < MAX_HELPERS) supportOpen.push(c);
+  }
+  const helping = await db.select({ inc: I, h: H2 }).from(H2).innerJoin(I, eq(H2.incidentId, I.id))
+    .where(and(eq(H2.heroId, s.user.id), eq(H2.status, 'ACCEPTED'), ne(I.status, 'RESOLVED'), ne(I.status, 'CLOSED')));
 
   const history = (await db.select().from(I)
     .where(and(eq(I.assignedHeroId, s.user.id), inArray(I.status, ['RESOLVED', 'CLOSED'])))).slice(0, 5);
@@ -98,6 +113,31 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
               <button className="btn-primary">{t('hero.next.RECOVERING')}</button>
             </form>
           )}
+          {['ARRIVED', 'RECOVERING'].includes(i.status) && await (async () => {
+            const hs = await helpersOf(i.id);
+            const joined = hs.filter((x) => x.status === 'ACCEPTED').length;
+            const asked = hs.filter((x) => x.status === 'NOTIFIED').length;
+            return (
+              <div className="space-y-2 text-sm">
+                {support && <p className="rounded-lg bg-amber-50 p-2">{t(`support.result.${support}`)}</p>}
+                {(joined > 0 || asked > 0) && <p className="rounded-lg bg-moss-100 p-2">🤝 {t('support.status', { joined, asked })}</p>}
+                {joined < MAX_HELPERS && asked === 0 && (
+                  <details>
+                    <summary className="cursor-pointer underline">🤝 {t('support.ask')}</summary>
+                    <form action={requestSupport} className="mt-2 space-y-2 rounded-lg border-2 p-3">
+                      <input type="hidden" name="incidentId" value={i.id} />
+                      <p className="text-slate-600">{t('support.info', { max: MAX_HELPERS })}</p>
+                      <select name="need" defaultValue="HANDS" className="w-full rounded border p-2" aria-label={t('support.needLabel')}>
+                        {SUPPORT_NEEDS.map((n) => <option key={n} value={n}>{t(`support.need.${n}`)}</option>)}
+                      </select>
+                      <p className="text-xs text-slate-500">{t('support.danger')}</p>
+                      <button className="btn-primary">{t('support.send')}</button>
+                    </form>
+                  </details>
+                )}
+              </div>
+            );
+          })()}
           {i.status === 'ARRIVED' && (
             <form action={advanceIncident} className="text-sm">
               <input type="hidden" name="incidentId" value={i.id} />
@@ -159,6 +199,43 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
           </div>
         );
       }))}
+
+      {helping.map(({ inc }) => {
+        const view = toHeroIncidentView(inc, null, s.user.id, true);
+        const loc = view.exactLocation;
+        return (
+          <div key={inc.id} className="card space-y-2 border-moss-500">
+            <p className="font-bold">🤝 {t('support.helping')}</p>
+            <p className="text-sm">{t(`status.${inc.status}`)}</p>
+            {loc && (
+              <div className="flex flex-wrap gap-2 text-sm" data-testid="helper-nav">
+                {navLinks(loc.lat, loc.lng).map(([name, href]) => (
+                  <a key={name} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="rounded border bg-white px-3 py-2">{name}</a>
+                ))}
+              </div>
+            )}
+            <form action={leaveSupport}>
+              <input type="hidden" name="incidentId" value={inc.id} />
+              <button className="w-full rounded-xl border-2 p-3 text-sm">{t('support.leave')}</button>
+            </form>
+          </div>
+        );
+      })}
+
+      {supportOpen.map(({ inc, h }) => (
+        <div key={inc.id} className="card space-y-2 border-trail-500">
+          <p className="font-bold">🤝 {t('notify.supportTitle', { km: h.distanceKm })}</p>
+          <p className="text-sm">{t(`support.need.${h.need}`)}</p>
+          <form action={acceptSupport} className="space-y-2">
+            <input type="hidden" name="incidentId" value={inc.id} />
+            <button className="btn-primary">{t('support.accept')}</button>
+          </form>
+          <form action={declineSupport}>
+            <input type="hidden" name="incidentId" value={inc.id} />
+            <button className="w-full p-2 text-sm underline">{t('hero.decline')}</button>
+          </form>
+        </div>
+      ))}
 
       <h2 className="font-semibold">{t('hero.notifLog')}</h2>
       {log.length === 0 && <p className="text-sm text-slate-500">{t('hero.noNotif')}</p>}

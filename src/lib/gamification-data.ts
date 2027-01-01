@@ -2,7 +2,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { getDb, schema } from './db';
 import { brusselsHour, FAST_MINUTES, isNightHour, type HeroStats } from './gamification';
 
-const { incidents, incidentEvents, reviews, heroProfiles } = schema;
+const { incidents, incidentEvents, reviews, heroProfiles, incidentHelpers } = schema;
 
 export async function loadHeroStats(userId: string): Promise<HeroStats> {
   const db = await getDb();
@@ -20,10 +20,14 @@ export async function loadHeroStats(userId: string): Promise<HeroStats> {
       if (a && b && b.getTime() - a.getTime() <= FAST_MINUTES * 60_000) fast++;
     }
   }
+  // Extra heroes who stayed on a call that got resolved earn the recovery too (no speed/night bonus).
+  const helped = await db.select({ id: incidentHelpers.incidentId }).from(incidentHelpers)
+    .innerJoin(incidents, eq(incidents.id, incidentHelpers.incidentId))
+    .where(and(eq(incidentHelpers.heroId, userId), eq(incidentHelpers.status, 'ACCEPTED'), inArray(incidents.status, ['RESOLVED', 'CLOSED'])));
   const rs = await db.select({ rating: reviews.rating }).from(reviews).where(eq(reviews.targetId, userId));
   const [hp] = await db.select({ equipment: heroProfiles.equipment }).from(heroProfiles).where(eq(heroProfiles.userId, userId));
   return {
-    resolved: done.length,
+    resolved: done.length + helped.length,
     fastArrivals: fast,
     nightRecoveries: night,
     fiveStarReviews: rs.filter((r) => r.rating === 5).length,

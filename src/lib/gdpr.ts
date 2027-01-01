@@ -4,7 +4,7 @@ import { decryptPII, encryptPII } from './crypto';
 import { getDb, schema } from './db';
 
 const { users, vehicles, heroProfiles, incidents, incidentPhotos, photoBlobs, reviews, reports, notifications,
-  pushSubscriptions, accounts, verificationTokens, auditLog, rateEvents, incidentTracks } = schema;
+  pushSubscriptions, accounts, verificationTokens, auditLog, rateEvents, incidentTracks, incidentHelpers } = schema;
 import { purgeOldTracks } from './incident-flow';
 
 const OPEN = ['OPEN', 'MATCHING'];
@@ -69,6 +69,7 @@ export async function anonymizeUser(userId: string) {
   const [u] = await db.select().from(users).where(eq(users.id, userId));
   if (!u) return;
   await db.delete(verificationTokens).where(eq(verificationTokens.identifier, u.email));
+  await db.delete(incidentHelpers).where(eq(incidentHelpers.heroId, userId));
   await db.update(users).set({
     name: 'Verwijderde gebruiker', nickname: null, phone: null, phoneCode: null, phoneVerified: false,
     email: `deleted-${userId}@deleted.invalid`, roles: '', isAdmin: false, showInLeaderboard: false, deletedAt: now,

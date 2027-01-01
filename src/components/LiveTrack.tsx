@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { navLinks } from '@/lib/nav';
 
 interface Other { lat: number; lng: number; distanceKm: number; etaMin: number; updatedAt: string; stale: boolean }
 interface Props {
@@ -19,15 +20,6 @@ declare global {
 
 const POST_EVERY_MS = 10_000;
 const POLL_EVERY_MS = 5_000;
-
-export function navLinks(lat: number, lng: number) {
-  return [
-    ['Google Maps', `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`],
-    ['Waze', `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`],
-    ['Apple Maps', `https://maps.apple.com/?daddr=${lat},${lng}&dirflg=d`],
-    ['geo:', `geo:${lat},${lng}?q=${lat},${lng}`],
-  ] as const;
-}
 
 /** Two-way live position: share my own (opt-in, stops when the call ends) and see the counterpart approaching. */
 export default function LiveTrack({ incidentId, role, target, autoStart }: Props) {

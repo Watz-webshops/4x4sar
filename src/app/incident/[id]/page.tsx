@@ -30,12 +30,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const origin = `${h.get('x-forwarded-proto') ?? 'http'}://${h.get('x-forwarded-host') ?? h.get('host')}`;
   const tt = await getTranslations();
   const title = t('ogTitle', { vehicle: v.vehicleType ? `: ${v.vehicleType}` : '', status: tt(`status.${v.status}`) });
-  const description = t('ogDescription');
+  const description = `${v.region ? `📍 ${v.region} · ` : ''}${t('ogDescription')}`;
   return {
     metadataBase: new URL(origin),
     title,
     description,
-    openGraph: { title, description, type: 'website', images: v.photos[0] ? [v.photos[0]] : [] },
+    openGraph: { title, description, type: 'website', siteName: 'Recovery Heroes', images: v.photos[0] ? [v.photos[0]] : [] },
+    twitter: { card: v.photos[0] ? 'summary_large_image' : 'summary', title, description, images: v.photos[0] ? [v.photos[0]] : [] },
   };
 }
 
@@ -56,6 +57,7 @@ export default async function PublicIncident({ params }: { params: Promise<{ id:
         <p className="text-sm text-slate-500">{t('incident.status')}</p>
         <p className="text-xl font-bold">{t(`status.${v.status}`)}</p>
         <p className="text-sm">{v.vehicleType ?? t('common.unknownVehicle')}</p>
+        <p className="text-sm font-semibold">📍 {v.region ?? t('public.regionUnknown')}</p>
         <p className="text-sm text-slate-600">{t('public.region', { lat: v.map.lat.toFixed(3), lng: v.map.lng.toFixed(3), radius: v.map.radiusM })}</p>
       </div>
       <iframe
@@ -78,7 +80,7 @@ export default async function PublicIncident({ params }: { params: Promise<{ id:
       <p className="text-sm"><a className="underline" href={`/app/report?type=INCIDENT&id=${v.id}`}>{t('public.reportIncident')}</a>
         {v.photos.length > 0 && <> · <a className="underline" href={`/app/report?type=PHOTO&id=${v.photos[0].split('/').pop()}`}>{t('public.reportPhoto')}</a></>}</p>
       <h2 className="font-semibold">{t('public.share')}</h2>
-      <ShareButtons incidentId={v.id} path={`/incident/${v.id}`} text={t('public.shareText', { vehicle: v.vehicleType ? `: ${v.vehicleType}` : '' })} />
+      <ShareButtons incidentId={v.id} path={`/incident/${v.id}`} photo={v.photos[0]} text={t('public.shareText', { vehicle: v.vehicleType ? `: ${v.vehicleType}` : '', region: v.region ?? `${v.map.lat.toFixed(2)}, ${v.map.lng.toFixed(2)}` })} />
     </main>
   );
 }

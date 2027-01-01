@@ -34,7 +34,10 @@
     "EMAIL_FALLBACK_SENT": "E-mail de secours envoyé",
     "SHARING_SUGGESTED": "Partage suggéré",
     "SHARE_CLICKED": "Appel partagé",
-    "HERO_WITHDREW": "Le Hero ne peut finalement pas venir, nous cherchons encore"
+    "HERO_WITHDREW": "Le Hero ne peut finalement pas venir, nous cherchons encore",
+    "SUPPORT_REQUESTED": "Renfort demandé",
+    "HELPER_JOINED": "Un Hero en renfort arrive",
+    "HELPER_LEFT": "Le Hero en renfort est parti"
   },
   "equipment": {
     "winch": "Treuil",
@@ -307,12 +310,15 @@
     "reportIncident": "Signaler cet incident",
     "reportPhoto": "Signaler une photo",
     "share": "Partager cet appel",
-    "shareText": "Dépannage nécessaire{vehicle}. Voir les détails :",
+    "shareText": "🆘 Dépannage nécessaire{vehicle} – région {region}. Peux-tu aider ? Photo et détails :",
+    "regionUnknown": "Région inconnue",
     "ogTitle": "Dépannage nécessaire{vehicle} ({status})",
     "ogDescription": "Un conducteur de 4x4 est bloqué et cherche de l’aide. Pouvez-vous aider ? Recovery Heroes.",
     "notFound": "Incident introuvable"
   },
   "share": {
+    "app": "Deviens Hero dans l’app :",
+    "native": "Partager…",
     "copy": "Copier le lien",
     "copied": "Copié !",
     "prompt": "Copier le lien"
@@ -325,7 +331,10 @@
     "shareBody": "Partagez votre appel via Facebook, WhatsApp, Telegram ou Messenger.",
     "sharePush": "Partagez votre appel pour plus d’aide.",
     "withdrewTitle": "Ton Hero ne peut finalement pas venir",
-    "withdrewBody": "Nous cherchons tout de suite un autre Hero."
+    "withdrewBody": "Nous cherchons tout de suite un autre Hero.",
+    "supportTitle": "Renfort demandé à {km} km",
+    "helperJoinedTitle": "Un Hero en renfort arrive",
+    "helperJoinedBody": "Un renfort arrive sur place."
   },
   "admin": {
     "nav": {
@@ -449,5 +458,30 @@
     "TOO_FAR": "Trop loin ou trop long",
     "EMERGENCY": "Urgence personnelle",
     "OTHER": "Autre raison"
+  },
+  "support": {
+    "ask": "Demander un Hero en renfort",
+    "info": "Nous demandons les Heroes les mieux adaptés à proximité. Maximum {max} Heroes en renfort par appel.",
+    "needLabel": "De quoi as-tu besoin ?",
+    "need": {
+      "WINCH": "Treuil plus puissant nécessaire",
+      "EQUIPMENT": "Plus d’équipement nécessaire",
+      "HANDS": "Des bras supplémentaires nécessaires",
+      "OTHER": "Autre aide nécessaire"
+    },
+    "danger": "Danger pour des personnes ? Appelle d’abord le 112.",
+    "send": "Demander un Hero en renfort",
+    "status": "{joined} Hero en renfort en route ou sur place, {asked} encore sollicité(s)",
+    "ownerStatus": "Aide supplémentaire : {joined} Hero en plus, {asked} encore sollicité(s)",
+    "helping": "Tu aides en tant que Hero en renfort",
+    "accept": "Je viens aider",
+    "leave": "Je pars (terminé ou je ne peux pas rester)",
+    "result": {
+      "REQUESTED": "Des Heroes en renfort ont été prévenus.",
+      "PENDING": "Une demande est déjà en cours. Attends une réponse.",
+      "FULL": "Tu as déjà le maximum de Heroes en renfort.",
+      "NONE": "Aucun Hero adapté trouvé à proximité. Pense à une dépanneuse.",
+      "NOT_ALLOWED": "Possible uniquement une fois sur place."
+    }
   }
 }

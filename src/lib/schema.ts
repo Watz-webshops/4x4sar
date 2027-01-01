@@ -190,3 +190,14 @@ export const auditLog = pgTable('audit_log', {
   ip: text('ip'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 });
+
+/** Extra heroes on an ongoing intervention (asked for by the lead hero once on site). */
+export const incidentHelpers = pgTable('incident_helpers', {
+  incidentId: text('incident_id').notNull(),
+  heroId: text('hero_id').notNull(),
+  status: text('status').notNull(), // NOTIFIED | ACCEPTED | DECLINED | LEFT
+  need: text('need').notNull(), // WINCH | EQUIPMENT | HANDS | OTHER
+  distanceKm: doublePrecision('distance_km').notNull(),
+  notifiedAt: timestamp('notified_at').notNull().defaultNow(),
+  acceptedAt: timestamp('accepted_at'),
+}, (t) => [primaryKey({ columns: [t.incidentId, t.heroId] })]);

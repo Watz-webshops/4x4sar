@@ -1,4 +1,5 @@
 import { anonymizeLocation } from './geo';
+import { regionName } from './region';
 import type { schema } from './db';
 
 type Incident = typeof schema.incidents.$inferSelect;
@@ -11,6 +12,8 @@ export interface PublicIncidentView {
   status: string;
   vehicleType: string | null;
   map: { lat: number; lng: number; radiusM: number };
+  /** Coarse region name derived from the already-anonymized position; never the exact spot. */
+  region: string | null;
   photos: string[];
   timeline: { at: string; type: string }[];
 }
@@ -23,6 +26,7 @@ export function toPublicIncidentView(i: Incident, v: Vehicle | null, photos: Pho
     status: i.status,
     vehicleType: v ? `${v.brand} ${v.model}` : null,
     map: { lat: a.lat, lng: a.lng, radiusM: i.visibilityRadiusM },
+    region: regionName(a.lat, a.lng),
     photos: photos.map((p) => `/api/photo/${p.file}`),
     timeline: events.map((e) => ({ at: e.createdAt.toISOString(), type: e.eventType })),
   };
@@ -41,8 +45,9 @@ export interface HeroIncidentView {
   meetingLocation: { lat: number; lng: number } | null;
 }
 
-export function toHeroIncidentView(i: Incident, v: Vehicle | null, viewerHeroId: string): HeroIncidentView {
-  const assigned = i.assignedHeroId === viewerHeroId;
+export function toHeroIncidentView(i: Incident, v: Vehicle | null, viewerHeroId: string, viewerIsHelper = false): HeroIncidentView {
+  // The assigned hero and heroes that accepted to help get the exact location; nobody else.
+  const assigned = i.assignedHeroId === viewerHeroId || viewerIsHelper;
   return {
     id: i.id,
     status: i.status,

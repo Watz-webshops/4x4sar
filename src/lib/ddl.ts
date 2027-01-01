@@ -81,4 +81,8 @@ CREATE TABLE IF NOT EXISTS incident_tracks (
   incident_id text NOT NULL, role text NOT NULL, lat double precision NOT NULL, lng double precision NOT NULL,
   accuracy_m double precision, speed_kmh double precision, heading double precision,
   updated_at timestamp NOT NULL DEFAULT now(), PRIMARY KEY (incident_id, role));
+CREATE TABLE IF NOT EXISTS incident_helpers (
+  incident_id text NOT NULL, hero_id text NOT NULL, status text NOT NULL, need text NOT NULL,
+  distance_km double precision NOT NULL, notified_at timestamp NOT NULL DEFAULT now(), accepted_at timestamp,
+  PRIMARY KEY (incident_id, hero_id));
 `;

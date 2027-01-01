@@ -13,6 +13,9 @@ import ReviewForm from '@/components/ReviewForm';
 import LiveTrack from '@/components/LiveTrack';
 import { confirmHelped } from '@/app/actions';
 import StepStrip from '@/components/StepStrip';
+import { anonymizeLocation } from '@/lib/geo';
+import { regionName } from '@/lib/region';
+import { helpersOf } from '@/lib/incident-flow';
 import Confetti from '@/components/Confetti';
 import { trackRole } from '@/lib/tracking';
 
@@ -34,6 +37,11 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
   const open = inc.status !== 'CLOSED';
   const [myReview] = await db.select().from(schema.reviews).where(eq(schema.reviews.incidentId, id))
     .then((rs) => rs.filter((r) => r.reviewerId === s.user.id));
+  const helpers = await helpersOf(id);
+  const helpersIn = helpers.filter((h) => h.status === 'ACCEPTED').length;
+  const helpersAsked = helpers.filter((h) => h.status === 'NOTIFIED').length;
+  const anon = anonymizeLocation(inc.vehicleLat, inc.vehicleLng, inc.visibilityRadiusM);
+  const shareRegion = regionName(anon.lat, anon.lng) ?? `${anon.lat.toFixed(2)}, ${anon.lng.toFixed(2)}`;
   const done = ['RESOLVED', 'CLOSED'].includes(inc.status);
   const waiting = ['OPEN', 'MATCHING'].includes(inc.status);
   return (
@@ -60,6 +68,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
           </p>
         )}
         {!hero && open && <p className="mt-2 text-sm text-slate-600">{t('incident.waiting')}</p>}
+        {(helpersIn > 0 || helpersAsked > 0) && !done && <p className="mt-2 rounded bg-moss-100 p-2 text-sm">🤝 {t('support.ownerStatus', { joined: helpersIn, asked: helpersAsked })}</p>}
       </div>
       {trackRole(s.user.id, inc) && <LiveTrack incidentId={inc.id} role="owner" />}
       <div className="flex gap-2 overflow-x-auto">
@@ -97,7 +106,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
       {!done && (
         <section className="space-y-2">
           <h2 className="font-semibold">{t('incident.shareTitle')}</h2>
-          <ShareButtons incidentId={inc.id} path={`/incident/${inc.id}`} text={t('incident.shareText')} />
+          <ShareButtons incidentId={inc.id} path={`/incident/${inc.id}`} photo={photos[0] ? `/api/photo/${photos[0].file}` : undefined} text={t('public.shareText', { vehicle: '', region: shareRegion })} />
           <a href={`/incident/${inc.id}`} className="text-sm underline">{t('incident.publicPage')}</a>
         </section>
       )}

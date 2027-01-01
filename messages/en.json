@@ -34,7 +34,10 @@
     "EMAIL_FALLBACK_SENT": "E-mail fallback sent",
     "SHARING_SUGGESTED": "Sharing suggested",
     "SHARE_CLICKED": "Call shared",
-    "HERO_WITHDREW": "The Hero cannot come after all, we keep searching"
+    "HERO_WITHDREW": "The Hero cannot come after all, we keep searching",
+    "SUPPORT_REQUESTED": "Extra Heroes requested",
+    "HELPER_JOINED": "Extra Hero joined",
+    "HELPER_LEFT": "Extra Hero left"
   },
   "equipment": {
     "winch": "Winch",
@@ -307,12 +310,15 @@
     "reportIncident": "Report this incident",
     "reportPhoto": "Report a photo",
     "share": "Share this call",
-    "shareText": "Recovery needed{vehicle}. See details:",
+    "shareText": "🆘 Recovery needed{vehicle} – region {region}. Can you help? Photo and details:",
+    "regionUnknown": "Region unknown",
     "ogTitle": "Recovery needed{vehicle} ({status})",
     "ogDescription": "A 4x4 driver is stuck and needs help. Can you help? Recovery Heroes.",
     "notFound": "Incident not found"
   },
   "share": {
+    "app": "Become a Hero in the app:",
+    "native": "Share…",
     "copy": "Copy link",
     "copied": "Copied!",
     "prompt": "Copy link"
@@ -325,7 +331,10 @@
     "shareBody": "Share your call via Facebook, WhatsApp, Telegram or Messenger.",
     "sharePush": "Share your call for extra help.",
     "withdrewTitle": "Your Hero cannot come after all",
-    "withdrewBody": "We are looking for another Hero right away."
+    "withdrewBody": "We are looking for another Hero right away.",
+    "supportTitle": "Extra help needed {km} km away",
+    "helperJoinedTitle": "An extra Hero is coming to help",
+    "helperJoinedBody": "Extra help is on its way to the spot."
   },
   "admin": {
     "nav": {
@@ -449,5 +458,30 @@
     "TOO_FAR": "Too far or taking too long",
     "EMERGENCY": "Urgent circumstance",
     "OTHER": "Other reason"
+  },
+  "support": {
+    "ask": "Call in an extra Hero",
+    "info": "We ask the best matching Heroes nearby. At most {max} extra Heroes per call.",
+    "needLabel": "What do you need?",
+    "need": {
+      "WINCH": "Stronger winch needed",
+      "EQUIPMENT": "More equipment needed",
+      "HANDS": "Extra hands needed",
+      "OTHER": "Other help needed"
+    },
+    "danger": "Anyone in danger? Call 112 first.",
+    "send": "Ask for an extra Hero",
+    "status": "{joined} extra Hero on the way or on site, {asked} still asked",
+    "ownerStatus": "Extra help: {joined} Hero joined, {asked} still asked",
+    "helping": "You are helping as an extra Hero",
+    "accept": "I will help",
+    "leave": "I am leaving (done or cannot stay)",
+    "result": {
+      "REQUESTED": "Extra Heroes have been notified.",
+      "PENDING": "A request is already open. Wait for an answer.",
+      "FULL": "You already have the maximum of extra Heroes.",
+      "NONE": "No suitable Hero found nearby. Consider a tow service.",
+      "NOT_ALLOWED": "Only possible once you are on site."
+    }
   }
 }

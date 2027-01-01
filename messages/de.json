@@ -34,7 +34,10 @@
     "EMAIL_FALLBACK_SENT": "E-Mail-Ersatz gesendet",
     "SHARING_SUGGESTED": "Teilen vorgeschlagen",
     "SHARE_CLICKED": "Hilferuf geteilt",
-    "HERO_WITHDREW": "Der Hero kann doch nicht kommen, wir suchen weiter"
+    "HERO_WITHDREW": "Der Hero kann doch nicht kommen, wir suchen weiter",
+    "SUPPORT_REQUESTED": "Zusätzliche Heroes angefragt",
+    "HELPER_JOINED": "Zusätzlicher Hero dabei",
+    "HELPER_LEFT": "Zusätzlicher Hero ist gegangen"
   },
   "equipment": {
     "winch": "Seilwinde",
@@ -307,12 +310,15 @@
     "reportIncident": "Diesen Vorfall melden",
     "reportPhoto": "Foto melden",
     "share": "Diesen Hilferuf teilen",
-    "shareText": "Bergung benötigt{vehicle}. Details ansehen:",
+    "shareText": "🆘 Bergung benötigt{vehicle} – Region {region}. Kannst du helfen? Foto und Details:",
+    "regionUnknown": "Region unbekannt",
     "ogTitle": "Bergung benötigt{vehicle} ({status})",
     "ogDescription": "Ein 4x4-Fahrer steckt fest und braucht Hilfe. Kannst du helfen? Recovery Heroes.",
     "notFound": "Vorfall nicht gefunden"
   },
   "share": {
+    "app": "Werde Hero in der App:",
+    "native": "Teilen…",
     "copy": "Link kopieren",
     "copied": "Kopiert!",
     "prompt": "Link kopieren"
@@ -325,7 +331,10 @@
     "shareBody": "Teile deinen Hilferuf über Facebook, WhatsApp, Telegram oder Messenger.",
     "sharePush": "Teile deinen Hilferuf für zusätzliche Hilfe.",
     "withdrewTitle": "Dein Hero kann doch nicht kommen",
-    "withdrewBody": "Wir suchen sofort einen anderen Hero."
+    "withdrewBody": "Wir suchen sofort einen anderen Hero.",
+    "supportTitle": "Zusätzliche Hilfe gesucht, {km} km entfernt",
+    "helperJoinedTitle": "Ein zusätzlicher Hero kommt helfen",
+    "helperJoinedBody": "Zusätzliche Hilfe ist auf dem Weg."
   },
   "admin": {
     "nav": {
@@ -449,5 +458,30 @@
     "TOO_FAR": "Zu weit oder dauert zu lange",
     "EMERGENCY": "Dringender Umstand",
     "OTHER": "Anderer Grund"
+  },
+  "support": {
+    "ask": "Zusätzlichen Hero anfordern",
+    "info": "Wir fragen die am besten passenden Heroes in der Nähe an. Höchstens {max} zusätzliche Heroes pro Hilferuf.",
+    "needLabel": "Was brauchst du?",
+    "need": {
+      "WINCH": "Stärkere Winde nötig",
+      "EQUIPMENT": "Mehr Ausrüstung nötig",
+      "HANDS": "Zusätzliche Hände nötig",
+      "OTHER": "Andere Hilfe nötig"
+    },
+    "danger": "Gefahr für Personen? Rufe zuerst die 112 an.",
+    "send": "Zusätzlichen Hero anfragen",
+    "status": "{joined} zusätzlicher Hero unterwegs oder vor Ort, {asked} noch angefragt",
+    "ownerStatus": "Zusätzliche Hilfe: {joined} Hero dabei, {asked} noch angefragt",
+    "helping": "Du hilfst als zusätzlicher Hero",
+    "accept": "Ich komme helfen",
+    "leave": "Ich gehe (fertig oder kann nicht bleiben)",
+    "result": {
+      "REQUESTED": "Zusätzliche Heroes wurden benachrichtigt.",
+      "PENDING": "Eine Anfrage läuft bereits. Warte auf Antwort.",
+      "FULL": "Du hast bereits die maximale Zahl zusätzlicher Heroes.",
+      "NONE": "Kein passender Hero in der Nähe. Erwäge einen Abschleppdienst.",
+      "NOT_ALLOWED": "Nur möglich, wenn du vor Ort bist."
+    }
   }
 }

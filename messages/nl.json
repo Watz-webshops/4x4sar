@@ -34,7 +34,10 @@
     "EMAIL_FALLBACK_SENT": "E-mailfallback verstuurd",
     "SHARING_SUGGESTED": "Delen voorgesteld",
     "SHARE_CLICKED": "Oproep gedeeld",
-    "HERO_WITHDREW": "Hero kan toch niet komen, we zoeken verder"
+    "HERO_WITHDREW": "Hero kan toch niet komen, we zoeken verder",
+    "SUPPORT_REQUESTED": "Extra Heroes gevraagd",
+    "HELPER_JOINED": "Extra Hero komt helpen",
+    "HELPER_LEFT": "Extra Hero is vertrokken"
   },
   "equipment": {
     "winch": "Lier",
@@ -307,12 +310,15 @@
     "reportIncident": "Meld dit incident",
     "reportPhoto": "Meld een foto",
     "share": "Deel deze oproep",
-    "shareText": "Recovery nodig{vehicle}. Bekijk details:",
+    "shareText": "🆘 Recovery nodig{vehicle} – regio {region}. Kan jij helpen? Foto en details:",
+    "regionUnknown": "Regio onbekend",
     "ogTitle": "Recovery nodig{vehicle} ({status})",
     "ogDescription": "Een 4x4-rijder zit vast en zoekt hulp. Kan jij helpen? Recovery Heroes.",
     "notFound": "Incident niet gevonden"
   },
   "share": {
+    "app": "Word Hero in de app:",
+    "native": "Delen…",
     "copy": "Kopieer link",
     "copied": "Gekopieerd!",
     "prompt": "Kopieer link"
@@ -325,7 +331,10 @@
     "shareBody": "Deel je oproep via Facebook, WhatsApp, Telegram of Messenger.",
     "sharePush": "Deel je oproep voor extra hulp.",
     "withdrewTitle": "Je Hero kan toch niet komen",
-    "withdrewBody": "We zoeken meteen verder naar een andere Hero."
+    "withdrewBody": "We zoeken meteen verder naar een andere Hero.",
+    "supportTitle": "Extra hulp gevraagd op {km} km",
+    "helperJoinedTitle": "Extra Hero komt helpen",
+    "helperJoinedBody": "Er komt extra hulp naar de plek."
   },
   "admin": {
     "nav": {
@@ -449,5 +458,30 @@
     "TOO_FAR": "Te ver of te lang onderweg",
     "EMERGENCY": "Dringende omstandigheid",
     "OTHER": "Andere reden"
+  },
+  "support": {
+    "ask": "Extra Hero erbij",
+    "info": "We vragen de best passende Heroes in de buurt. Maximaal {max} extra Heroes per oproep.",
+    "needLabel": "Wat heb je nodig?",
+    "need": {
+      "WINCH": "Sterkere lier nodig",
+      "EQUIPMENT": "Meer uitrusting nodig",
+      "HANDS": "Extra handen nodig",
+      "OTHER": "Andere hulp nodig"
+    },
+    "danger": "Gevaar voor personen? Bel eerst 112.",
+    "send": "Vraag extra Hero",
+    "status": "{joined} extra Hero onderweg of ter plaatse, {asked} nog gevraagd",
+    "ownerStatus": "Extra hulp: {joined} Hero erbij, {asked} nog gevraagd",
+    "helping": "Je helpt als extra Hero",
+    "accept": "Ik kom helpen",
+    "leave": "Ik vertrek (klaar of kan niet blijven)",
+    "result": {
+      "REQUESTED": "Extra Heroes zijn gemeld.",
+      "PENDING": "Er loopt al een aanvraag. Wacht even op antwoord.",
+      "FULL": "Je hebt al het maximum aan extra Heroes.",
+      "NONE": "Geen passende Hero in de buurt gevonden. Overweeg een takeldienst.",
+      "NOT_ALLOWED": "Dit kan enkel als je ter plaatse bent."
+    }
   }
 }
