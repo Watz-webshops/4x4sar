@@ -318,6 +318,7 @@
   },
   "share": {
     "app": "Deviens Hero dans l’app :",
+    "fbHint": "Texte copié. Dans Facebook, choisis en haut “Partager dans un groupe” (recherche par nom, ex. 4x4 Rescue) ou ton profil, et colle le texte.",
     "native": "Partager…",
     "copy": "Copier le lien",
     "copied": "Copié !",
@@ -483,5 +484,19 @@
       "NONE": "Aucun Hero adapté trouvé à proximité. Pense à une dépanneuse.",
       "NOT_ALLOWED": "Possible uniquement une fois sur place."
     }
+  },
+  "sharePreview": {
+    "title": "Aperçu de ton message",
+    "intro": "Voici à quoi ressemble ton appel une fois partagé. Rien n’est envoyé ici.",
+    "message": "Le message (WhatsApp, Telegram, Messenger)",
+    "messageNote": "Facebook ne reprend que le lien ; tu choisis le texte en partageant.",
+    "card": "La carte du lien",
+    "cardNote": "C’est ainsi que les réseaux affichent le lien, s’il est public. En local (localhost) ils ne construisent pas cette carte.",
+    "noPhoto": "Pas de photo",
+    "privacy": "Ce qui est partagé",
+    "p1": "Seulement une région et un cercle de ±{radius} m, jamais ta position exacte.",
+    "p2": "Ni nom, ni numéro de téléphone, ni plaque.",
+    "back": "Retour à l’appel",
+    "link": "Voir l’aperçu de ton message"
   }
 }

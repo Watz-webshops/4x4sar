@@ -318,6 +318,7 @@
   },
   "share": {
     "app": "Word Hero in de app:",
+    "fbHint": "Tekst gekopieerd. Kies in Facebook bovenaan “Delen in een groep” (je kan zoeken op naam, bv. 4x4 Rescue) of je eigen profiel, en plak de tekst.",
     "native": "Delen…",
     "copy": "Kopieer link",
     "copied": "Gekopieerd!",
@@ -483,5 +484,19 @@
       "NONE": "Geen passende Hero in de buurt gevonden. Overweeg een takeldienst.",
       "NOT_ALLOWED": "Dit kan enkel als je ter plaatse bent."
     }
+  },
+  "sharePreview": {
+    "title": "Voorbeeld van je deelbericht",
+    "intro": "Zo ziet je oproep eruit als je hem deelt. Hier wordt niets verstuurd.",
+    "message": "Het bericht (WhatsApp, Telegram, Messenger)",
+    "messageNote": "Facebook neemt enkel de link over; de tekst kies je zelf bij het delen.",
+    "card": "De linkkaart",
+    "cardNote": "Zo tonen sociale netwerken de link, als die publiek bereikbaar is. Lokaal (localhost) bouwen zij deze kaart niet zelf.",
+    "noPhoto": "Geen foto",
+    "privacy": "Wat wordt gedeeld",
+    "p1": "Enkel een regio en een kaartcirkel van ±{radius} m, nooit je exacte plek.",
+    "p2": "Geen naam, telefoonnummer of nummerplaat.",
+    "back": "Terug naar de oproep",
+    "link": "Voorbeeld van je bericht bekijken"
   }
 }

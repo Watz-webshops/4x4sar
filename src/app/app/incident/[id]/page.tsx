@@ -106,6 +106,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
       {!done && (
         <section className="space-y-2">
           <h2 className="font-semibold">{t('incident.shareTitle')}</h2>
+          <a className="block text-sm underline" href={`/app/incident/${inc.id}/share`}>{t('sharePreview.link')}</a>
           <ShareButtons incidentId={inc.id} path={`/incident/${inc.id}`} photo={photos[0] ? `/api/photo/${photos[0].file}` : undefined} text={t('public.shareText', { vehicle: '', region: shareRegion })} />
           <a href={`/incident/${inc.id}`} className="text-sm underline">{t('incident.publicPage')}</a>
         </section>

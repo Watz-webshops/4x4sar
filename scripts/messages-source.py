@@ -251,6 +251,7 @@ T = {
 'public.shareText': ('🆘 Recovery nodig{vehicle} – regio {region}. Kan jij helpen? Foto en details:', '🆘 Dépannage nécessaire{vehicle} – région {region}. Peux-tu aider ? Photo et détails :', '🆘 Recovery needed{vehicle} – region {region}. Can you help? Photo and details:', '🆘 Bergung benötigt{vehicle} – Region {region}. Kannst du helfen? Foto und Details:'),
 'public.regionUnknown': ('Regio onbekend', 'Région inconnue', 'Region unknown', 'Region unbekannt'),
 'share.app': ('Word Hero in de app:', 'Deviens Hero dans l\u2019app :', 'Become a Hero in the app:', 'Werde Hero in der App:'),
+'share.fbHint': ('Tekst gekopieerd. Kies in Facebook bovenaan \u201cDelen in een groep\u201d (je kan zoeken op naam, bv. 4x4 Rescue) of je eigen profiel, en plak de tekst.', 'Texte copié. Dans Facebook, choisis en haut \u201cPartager dans un groupe\u201d (recherche par nom, ex. 4x4 Rescue) ou ton profil, et colle le texte.', 'Text copied. In Facebook, choose \u201cShare to a group\u201d at the top (search by name, e.g. 4x4 Rescue) or your own profile, then paste the text.', 'Text kopiert. Wähle in Facebook oben \u201cIn einer Gruppe teilen\u201d (Suche nach Namen, z. B. 4x4 Rescue) oder dein Profil und füge den Text ein.'),
 'share.native': ('Delen…', 'Partager…', 'Share…', 'Teilen…'),
 'public.ogTitle': ('Recovery nodig{vehicle} ({status})', 'Dépannage nécessaire{vehicle} ({status})', 'Recovery needed{vehicle} ({status})', 'Bergung benötigt{vehicle} ({status})'),
 'public.ogDescription': ('Een 4x4-rijder zit vast en zoekt hulp. Kan jij helpen? Recovery Heroes.', 'Un conducteur de 4x4 est bloqué et cherche de l’aide. Pouvez-vous aider ? Recovery Heroes.', 'A 4x4 driver is stuck and needs help. Can you help? Recovery Heroes.', 'Ein 4x4-Fahrer steckt fest und braucht Hilfe. Kannst du helfen? Recovery Heroes.'),
@@ -435,6 +436,20 @@ T = {
 'event.SUPPORT_REQUESTED': ('Extra Heroes gevraagd', 'Renfort demandé', 'Extra Heroes requested', 'Zusätzliche Heroes angefragt'),
 'event.HELPER_JOINED': ('Extra Hero komt helpen', 'Un Hero en renfort arrive', 'Extra Hero joined', 'Zusätzlicher Hero dabei'),
 'event.HELPER_LEFT': ('Extra Hero is vertrokken', 'Le Hero en renfort est parti', 'Extra Hero left', 'Zusätzlicher Hero ist gegangen'),
+
+# ---- share preview
+'sharePreview.title': ('Voorbeeld van je deelbericht', 'Aperçu de ton message', 'Preview of your share message', 'Vorschau deiner Nachricht'),
+'sharePreview.intro': ('Zo ziet je oproep eruit als je hem deelt. Hier wordt niets verstuurd.', 'Voici à quoi ressemble ton appel une fois partagé. Rien n’est envoyé ici.', 'This is how your call looks when shared. Nothing is sent from here.', 'So sieht dein Hilferuf beim Teilen aus. Hier wird nichts gesendet.'),
+'sharePreview.message': ('Het bericht (WhatsApp, Telegram, Messenger)', 'Le message (WhatsApp, Telegram, Messenger)', 'The message (WhatsApp, Telegram, Messenger)', 'Die Nachricht (WhatsApp, Telegram, Messenger)'),
+'sharePreview.messageNote': ('Facebook neemt enkel de link over; de tekst kies je zelf bij het delen.', 'Facebook ne reprend que le lien ; tu choisis le texte en partageant.', 'Facebook only takes the link; you write the text when sharing.', 'Facebook übernimmt nur den Link; den Text wählst du beim Teilen.'),
+'sharePreview.card': ('De linkkaart', 'La carte du lien', 'The link card', 'Die Link-Vorschau'),
+'sharePreview.cardNote': ('Zo tonen sociale netwerken de link, als die publiek bereikbaar is. Lokaal (localhost) bouwen zij deze kaart niet zelf.', 'C’est ainsi que les réseaux affichent le lien, s’il est public. En local (localhost) ils ne construisent pas cette carte.', 'This is how social networks show the link when it is publicly reachable. On localhost they cannot build this card.', 'So zeigen soziale Netzwerke den Link, wenn er öffentlich erreichbar ist. Auf localhost bauen sie diese Karte nicht.'),
+'sharePreview.noPhoto': ('Geen foto', 'Pas de photo', 'No photo', 'Kein Foto'),
+'sharePreview.privacy': ('Wat wordt gedeeld', 'Ce qui est partagé', 'What is shared', 'Was geteilt wird'),
+'sharePreview.p1': ('Enkel een regio en een kaartcirkel van ±{radius} m, nooit je exacte plek.', 'Seulement une région et un cercle de ±{radius} m, jamais ta position exacte.', 'Only a region and a map circle of ±{radius} m, never your exact spot.', 'Nur eine Region und ein Kartenkreis von ±{radius} m, nie dein genauer Standort.'),
+'sharePreview.p2': ('Geen naam, telefoonnummer of nummerplaat.', 'Ni nom, ni numéro de téléphone, ni plaque.', 'No name, phone number or plate.', 'Kein Name, keine Telefonnummer, kein Kennzeichen.'),
+'sharePreview.back': ('Terug naar de oproep', 'Retour à l’appel', 'Back to the call', 'Zurück zum Hilferuf'),
+'sharePreview.link': ('Voorbeeld van je bericht bekijken', 'Voir l’aperçu de ton message', 'See a preview of your message', 'Vorschau deiner Nachricht ansehen'),
 }
 
 def nest(flat, idx):

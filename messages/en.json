@@ -318,6 +318,7 @@
   },
   "share": {
     "app": "Become a Hero in the app:",
+    "fbHint": "Text copied. In Facebook, choose “Share to a group” at the top (search by name, e.g. 4x4 Rescue) or your own profile, then paste the text.",
     "native": "Share…",
     "copy": "Copy link",
     "copied": "Copied!",
@@ -483,5 +484,19 @@
       "NONE": "No suitable Hero found nearby. Consider a tow service.",
       "NOT_ALLOWED": "Only possible once you are on site."
     }
+  },
+  "sharePreview": {
+    "title": "Preview of your share message",
+    "intro": "This is how your call looks when shared. Nothing is sent from here.",
+    "message": "The message (WhatsApp, Telegram, Messenger)",
+    "messageNote": "Facebook only takes the link; you write the text when sharing.",
+    "card": "The link card",
+    "cardNote": "This is how social networks show the link when it is publicly reachable. On localhost they cannot build this card.",
+    "noPhoto": "No photo",
+    "privacy": "What is shared",
+    "p1": "Only a region and a map circle of ±{radius} m, never your exact spot.",
+    "p2": "No name, phone number or plate.",
+    "back": "Back to the call",
+    "link": "See a preview of your message"
   }
 }

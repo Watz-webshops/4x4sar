@@ -318,6 +318,7 @@
   },
   "share": {
     "app": "Werde Hero in der App:",
+    "fbHint": "Text kopiert. Wähle in Facebook oben “In einer Gruppe teilen” (Suche nach Namen, z. B. 4x4 Rescue) oder dein Profil und füge den Text ein.",
     "native": "Teilen…",
     "copy": "Link kopieren",
     "copied": "Kopiert!",
@@ -483,5 +484,19 @@
       "NONE": "Kein passender Hero in der Nähe. Erwäge einen Abschleppdienst.",
       "NOT_ALLOWED": "Nur möglich, wenn du vor Ort bist."
     }
+  },
+  "sharePreview": {
+    "title": "Vorschau deiner Nachricht",
+    "intro": "So sieht dein Hilferuf beim Teilen aus. Hier wird nichts gesendet.",
+    "message": "Die Nachricht (WhatsApp, Telegram, Messenger)",
+    "messageNote": "Facebook übernimmt nur den Link; den Text wählst du beim Teilen.",
+    "card": "Die Link-Vorschau",
+    "cardNote": "So zeigen soziale Netzwerke den Link, wenn er öffentlich erreichbar ist. Auf localhost bauen sie diese Karte nicht.",
+    "noPhoto": "Kein Foto",
+    "privacy": "Was geteilt wird",
+    "p1": "Nur eine Region und ein Kartenkreis von ±{radius} m, nie dein genauer Standort.",
+    "p2": "Kein Name, keine Telefonnummer, kein Kennzeichen.",
+    "back": "Zurück zum Hilferuf",
+    "link": "Vorschau deiner Nachricht ansehen"
   }
 }
