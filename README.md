@@ -113,3 +113,26 @@ The app now registers a car service. On the head unit a hero sees: the list of o
 Test (needs the Android Auto Desktop Head Unit or a car): install the debug APK, in Android Auto settings enable developer mode and "Unknown sources", start the head unit server, connect the DHU, open Recovery Heroes. The host validator currently allows every host so the DHU works; before a Play release replace it with the allow-list of Google's hosts and apply for the POI category in Play Console.
 
 Not tested here: any real car or DHU rendering, Play approval. CI builds, lints and unit-tests the code only.
+
+## Milestone 9: game layer (web)
+
+XP, levels (Rookie to Legend), six badges and wink-titles for adventurers are derived from existing data (no extra tables): `src/lib/gamification.ts` (pure, tested) and `gamification-data.ts`. XP only counts for RESOLVED/CLOSED calls. Adventurer calls never earn points. Leaderboards "Super Heroes" and "Unlucky Adventurers" sit under `/app/leaderboard`.
+
+## Hero flow after milestone 9 (web, tested in a browser)
+
+- **Accept, or accept and share.** The call card has two buttons; "accept and share location" starts live sharing on the next page, plain accept never shares. Sharing stays optional for the adventurer; the screen explains what it adds (status follows by itself, the other side sees you coming).
+- **Automatic status.** With sharing on, ASSIGNED becomes EN_ROUTE when the hero moves (speed at least 5 km/h or 50 m closer) and ARRIVED within 120 m of the vehicle (`autoStatus`). If the hero stays within 300 m for a minute, ARRIVED becomes RECOVERING (`autoRecovering`). Manual steps stay under "No GPS?". The hero has one finishing tap; the adventurer can also tap "I've been helped".
+- **Cannot come after all.** Only before arrival (ASSIGNED/EN_ROUTE). The call returns to MATCHING, the hero is marked `WITHDRAWN` (not asked again), the adventurer is told, escalation resumes. API: `POST /api/hero/respond` with `action: "withdraw"` and an optional `reason`.
+- **Extra hero on site.** From ARRIVED/RECOVERING the lead hero asks for hands, a stronger winch or more equipment (`src/lib/support.ts`, table `incident_helpers`). The best matching heroes nearby are notified (max 5 at once, one open request at a time, max 2 extra heroes per call). Extra heroes who accept get the exact location and navigation links, may leave again, and earn XP for a finished call (no speed or night bonus). The adventurer sees how many joined.
+
+## Sharing a call
+
+The share message holds text with vehicle and **region**, the link to the call and the link to the app; the **photo** goes in `og:image` of the public page and in the native share sheet when the device supports files (`src/components/ShareButtons.tsx`, `src/lib/share.ts`). The region name comes from an offline list (`src/lib/region.ts`), so no location is sent to a geocoder; the public page only has the anonymized position (radius circle), never the exact spot, name, phone or plate.
+
+- **Preview without sending:** `/app/incident/<id>/share` (owner only) shows the chat message and the link card.
+- **Facebook:** the button copies the message and opens Facebook's own share dialog, where the user picks their profile or a group (with search). Facebook ignores prefilled text, so the user pastes it.
+- **Limits:** social networks can only build the link card for a publicly reachable URL, not for `localhost`. The native share sheet needs a real phone.
+
+## Status of the Android app
+
+The debug APK (0.3.0) has: accept, accept and share, withdraw in the app and on the Android Auto screens. It does not yet have: extra hero requests, the "recovery in progress" step in the car screens, or sharing through the Android share sheet. The plan is to update the whole Android app once in one go.
