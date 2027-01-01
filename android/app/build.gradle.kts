@@ -11,8 +11,8 @@ android {
         applicationId = "be.recoveryheroes.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         // Server used on first start; the user can change it in the app (menu). Override: ./gradlew assembleDebug -PbaseUrl=https://...
         val baseUrl = (project.findProperty("baseUrl") as String?) ?: "http://10.0.2.2:3000"
         buildConfigField("String", "DEFAULT_BASE_URL", "\"$baseUrl\"")
