@@ -379,6 +379,11 @@ T = {
 'game.step.RESOLVED': ('Klaar', 'Terminé', 'Done', 'Fertig'),
 'game.podium': ('Podium', 'Podium', 'Podium', 'Podium'),
 'game.you': ('jij', 'toi', 'you', 'du'),
+
+# ---- automatic status
+'hero.autoHint': ('Zet "Deel mijn positie" aan: je status (onderweg, ter plaatse) volgt dan automatisch. Je hoeft niets aan te tikken tot de recovery klaar is.', 'Active « Partager ma position » : ton statut (en route, sur place) suit automatiquement. Tu n’as rien à toucher jusqu’à la fin du dépannage.', 'Switch on "Share my position": your status (on the way, arrived) then follows automatically. No taps needed until the recovery is finished.', 'Schalte „Meine Position teilen“ ein: Dein Status (unterwegs, vor Ort) folgt dann automatisch. Du musst erst wieder tippen, wenn die Bergung fertig ist.'),
+'hero.manual': ('Geen GPS? Status handmatig aanpassen', 'Pas de GPS ? Modifier le statut à la main', 'No GPS? Set status manually', 'Kein GPS? Status manuell ändern'),
+'incident.helped': ('Ik ben geholpen', 'Je suis dépanné', 'I have been helped', 'Mir ist geholfen worden'),
 }
 
 def nest(flat, idx):

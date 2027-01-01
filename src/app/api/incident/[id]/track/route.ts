@@ -4,7 +4,8 @@ import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import { consume } from '@/lib/ratelimit';
 import { audit } from '@/lib/audit';
-import { counterpartView, otherRole, parsePosition, trackRole } from '@/lib/tracking';
+import { autoStatus, counterpartView, otherRole, parsePosition, trackRole } from '@/lib/tracking';
+import { moveTo } from '@/lib/incident-flow';
 
 export const dynamic = 'force-dynamic';
 const { incidents, incidentTracks } = schema;
@@ -31,6 +32,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const [existing] = await c.db.select({ at: incidentTracks.updatedAt }).from(incidentTracks)
     .where(and(eq(incidentTracks.incidentId, id), eq(incidentTracks.role, c.role)));
   const values = { lat: pos.lat, lng: pos.lng, accuracyM: pos.accuracyM ?? null, speedKmh: pos.speedKmh ?? null, heading: pos.heading ?? null, updatedAt: new Date() };
+  // Status follows the hero's movement, so nobody has to tap through every step.
+  if (c.role === 'hero') {
+    const [prev] = await c.db.select().from(incidentTracks).where(and(eq(incidentTracks.incidentId, id), eq(incidentTracks.role, 'hero')));
+    const next = autoStatus(c.inc.status, { lat: c.inc.vehicleLat, lng: c.inc.vehicleLng }, pos, prev ?? null);
+    if (next === 'ARRIVED' && c.inc.status === 'ASSIGNED') await moveTo(id, ['ASSIGNED'], 'EN_ROUTE');
+    if (next) await moveTo(id, ['ASSIGNED', 'EN_ROUTE'], next);
+  }
   await c.db.insert(incidentTracks).values({ incidentId: id, role: c.role, ...values })
     .onConflictDoUpdate({ target: [incidentTracks.incidentId, incidentTracks.role], set: values });
   if (!existing) await audit('TRACKING_STARTED', { actorId: c.s.user.id, targetType: 'INCIDENT', targetId: id, detail: c.role });

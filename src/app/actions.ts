@@ -13,7 +13,7 @@ import { splitRounds } from '@/lib/escalation';
 import { demoEnabled } from '@/lib/session';
 import { consume, clientIp } from '@/lib/ratelimit';
 import { audit } from '@/lib/audit';
-import { acceptFor, clearTracks, declineFor } from '@/lib/incident-flow';
+import { acceptFor, clearTracks, declineFor, moveTo } from '@/lib/incident-flow';
 
 const { incidents, incidentPhotos, photoBlobs, heroResponses, heroProfiles, users, vehicles } = schema;
 
@@ -144,15 +144,21 @@ export async function advanceIncident(formData: FormData) {
   const [inc] = await db.select().from(incidents).where(eq(incidents.id, incidentId));
   if (!inc || inc.assignedHeroId !== s.user.id) redirect('/app');
   const step = NEXT[inc.status];
-  if (step) {
-    await db.update(incidents).set({ status: step.to }).where(eq(incidents.id, incidentId));
-    await logEvent(incidentId, step.event);
-    if (step.to === 'RESOLVED') {
-      await clearTracks(incidentId);
-      await db.update(heroProfiles).set({ availability: 'ONLINE' }).where(eq(heroProfiles.userId, s.user.id));
-    }
-  }
+  // From ARRIVED the only thing left is "done": one tap, RECOVERING is implied.
+  if (inc.status === 'ARRIVED') await moveTo(incidentId, ['ARRIVED'], 'RESOLVED');
+  else if (step) await moveTo(incidentId, [inc.status], step.to as 'EN_ROUTE' | 'ARRIVED' | 'RECOVERING' | 'RESOLVED');
   redirect('/app/hero');
+}
+
+/** The adventurer can also close the loop ("I am helped") once the hero is on site. */
+export async function confirmHelped(formData: FormData) {
+  const s = await getSession();
+  if (!s) redirect('/');
+  const incidentId = String(formData.get('incidentId'));
+  const db = await getDb();
+  const [inc] = await db.select().from(incidents).where(and(eq(incidents.id, incidentId), eq(incidents.ownerId, s.user.id)));
+  if (inc) await moveTo(incidentId, ['ARRIVED', 'RECOVERING'], 'RESOLVED');
+  redirect(`/app/incident/${incidentId}`);
 }
 
 export async function closeIncident(formData: FormData) {

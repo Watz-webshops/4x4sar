@@ -1,4 +1,4 @@
-import { and, eq, isNull, lt } from 'drizzle-orm';
+import { and, eq, inArray, isNull, lt } from 'drizzle-orm';
 import { getDb, schema } from './db';
 import { logEvent } from './events';
 import { audit } from './audit';
@@ -32,6 +32,25 @@ export async function declineFor(heroId: string, incidentId: string) {
   const db = await getDb();
   await db.update(heroResponses).set({ status: 'DECLINED' })
     .where(and(eq(heroResponses.incidentId, incidentId), eq(heroResponses.heroId, heroId)));
+}
+
+const EVENT: Record<string, string> = {
+  EN_ROUTE: 'HERO_EN_ROUTE', ARRIVED: 'HERO_ARRIVED', RECOVERING: 'RECOVERY_STARTED', RESOLVED: 'RECOVERY_COMPLETED',
+};
+
+/** One place for every status change of an intervention (manual tap, GPS, adventurer confirmation). */
+export async function moveTo(incidentId: string, from: string[], to: 'EN_ROUTE' | 'ARRIVED' | 'RECOVERING' | 'RESOLVED'): Promise<boolean> {
+  const db = await getDb();
+  const changed = await db.update(incidents).set({ status: to })
+    .where(and(eq(incidents.id, incidentId), inArray(incidents.status, from)))
+    .returning({ id: incidents.id, hero: incidents.assignedHeroId });
+  if (!changed.length) return false;
+  await logEvent(incidentId, EVENT[to]);
+  if (to === 'RESOLVED') {
+    await clearTracks(incidentId);
+    if (changed[0].hero) await db.update(heroProfiles).set({ availability: 'ONLINE' }).where(eq(heroProfiles.userId, changed[0].hero));
+  }
+  return true;
 }
 
 /** Shared positions only live while the intervention runs. */

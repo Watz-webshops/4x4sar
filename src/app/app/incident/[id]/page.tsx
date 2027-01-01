@@ -11,6 +11,7 @@ import { ESCALATION_STEPS } from '@/lib/escalation';
 import ShareButtons from '@/components/ShareButtons';
 import ReviewForm from '@/components/ReviewForm';
 import LiveTrack from '@/components/LiveTrack';
+import { confirmHelped } from '@/app/actions';
 import StepStrip from '@/components/StepStrip';
 import Confetti from '@/components/Confetti';
 import { trackRole } from '@/lib/tracking';
@@ -103,6 +104,12 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
       {done && hero && (myReview
         ? <p className="rounded bg-green-50 p-2 text-sm">{t('incident.rated', { name: hero.name, rating: myReview.rating })}</p>
         : <ReviewForm incidentId={inc.id} label={t('incident.reviewQuestion', { name: hero.name })} />)}
+      {['ARRIVED', 'RECOVERING'].includes(inc.status) && (
+        <form action={confirmHelped}>
+          <input type="hidden" name="incidentId" value={inc.id} />
+          <button className="btn-primary">{t('incident.helped')}</button>
+        </form>
+      )}
       {inc.status === 'RESOLVED' && (
         <form action={closeIncident}>
           <input type="hidden" name="incidentId" value={inc.id} />

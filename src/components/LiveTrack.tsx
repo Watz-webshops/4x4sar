@@ -39,11 +39,19 @@ export default function LiveTrack({ incidentId, role, target }: Props) {
   const [now, setNow] = useState(() => Date.now());
   const watchId = useRef<number | null>(null);
   const lastPost = useRef(0);
+  const latest = useRef<GeolocationPosition | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const post = useCallback(async (p: GeolocationPosition) => {
     const here = { lat: p.coords.latitude, lng: p.coords.longitude };
     setMine(here);
-    if (Date.now() - lastPost.current < POST_EVERY_MS) return;
+    const wait = POST_EVERY_MS - (Date.now() - lastPost.current);
+    if (wait > 0) {
+      // Too soon: keep only the newest fix and send it when the window is over, so a change is never lost.
+      latest.current = p;
+      if (!timer.current) timer.current = setTimeout(() => { timer.current = null; const l = latest.current; latest.current = null; if (l) post(l); }, wait);
+      return;
+    }
     lastPost.current = Date.now();
     const res = await fetch(`/api/incident/${incidentId}/track`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -69,6 +77,8 @@ export default function LiveTrack({ incidentId, role, target }: Props) {
 
   function stop(tellServer = true) {
     setSharing(false); setMine(null);
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    latest.current = null;
     try { localStorage.removeItem(storageKey); } catch { /* ignore */ }
     if (watchId.current !== null) { navigator.geolocation.clearWatch(watchId.current); watchId.current = null; }
     window.RHAndroid?.stopTracking();

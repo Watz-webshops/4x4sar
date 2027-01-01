@@ -55,3 +55,20 @@ describe('counterpartView', () => {
     expect(v.stale).toBe(false);
   });
 });
+
+import { autoStatus } from './tracking';
+describe('autoStatus', () => {
+  const car = { lat: 50.95, lng: 4.35 };
+  it('needs no taps: moving hero becomes EN_ROUTE, close hero ARRIVED', () => {
+    expect(autoStatus('ASSIGNED', car, { lat: 50.85, lng: 4.35, speedKmh: 50 })).toBe('EN_ROUTE');
+    expect(autoStatus('ASSIGNED', car, { lat: 50.86, lng: 4.35 }, { lat: 50.85, lng: 4.35 })).toBe('EN_ROUTE'); // got closer
+    expect(autoStatus('ASSIGNED', car, { lat: 50.85, lng: 4.35 }, { lat: 50.85, lng: 4.35 })).toBeNull(); // standing at home
+    expect(autoStatus('EN_ROUTE', car, { lat: 50.9505, lng: 4.3501 })).toBe('ARRIVED');
+    expect(autoStatus('ASSIGNED', car, { lat: 50.9501, lng: 4.35 })).toBe('ARRIVED'); // skipped EN_ROUTE
+  });
+  it('never moves other statuses', () => {
+    expect(autoStatus('ARRIVED', car, { lat: 50.85, lng: 4.35, speedKmh: 60 })).toBeNull();
+    expect(autoStatus('RECOVERING', car, car)).toBeNull();
+    expect(autoStatus('OPEN', car, car)).toBeNull();
+  });
+});

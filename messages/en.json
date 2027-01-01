@@ -177,7 +177,8 @@
     "publicPage": "View the public page",
     "rated": "You gave {name} {rating}★. Thanks!",
     "reviewQuestion": "How was the help from {name}?",
-    "confirmClose": "Confirm resolved and close"
+    "confirmClose": "Confirm resolved and close",
+    "helped": "I have been helped"
   },
   "hero": {
     "availability": "Availability",
@@ -210,7 +211,9 @@
     "shareLocation": "Share my live location",
     "shareLocationOn": "Live location is on (stop)",
     "shareLocationHint": "The more accurate your position, the better the calls near you. Only the app uses this; it is never shown.",
-    "locationFailed": "Location unavailable"
+    "locationFailed": "Location unavailable",
+    "autoHint": "Switch on \"Share my position\": your status (on the way, arrived) then follows automatically. No taps needed until the recovery is finished.",
+    "manual": "No GPS? Set status manually"
   },
   "review": {
     "comment": "Feedback (optional)",

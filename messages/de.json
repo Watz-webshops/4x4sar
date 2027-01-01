@@ -177,7 +177,8 @@
     "publicPage": "Öffentliche Seite ansehen",
     "rated": "Du hast {name} {rating}★ gegeben. Danke!",
     "reviewQuestion": "Wie war die Hilfe von {name}?",
-    "confirmClose": "Als gelöst bestätigen und schließen"
+    "confirmClose": "Als gelöst bestätigen und schließen",
+    "helped": "Mir ist geholfen worden"
   },
   "hero": {
     "availability": "Verfügbarkeit",
@@ -210,7 +211,9 @@
     "shareLocation": "Meinen Live-Standort teilen",
     "shareLocationOn": "Live-Standort ist an (stoppen)",
     "shareLocationHint": "Je genauer deine Position, desto besser die Hilferufe in deiner Nähe. Nur die App nutzt dies; es wird nie angezeigt.",
-    "locationFailed": "Standort nicht verfügbar"
+    "locationFailed": "Standort nicht verfügbar",
+    "autoHint": "Schalte „Meine Position teilen“ ein: Dein Status (unterwegs, vor Ort) folgt dann automatisch. Du musst erst wieder tippen, wenn die Bergung fertig ist.",
+    "manual": "Kein GPS? Status manuell ändern"
   },
   "review": {
     "comment": "Feedback (optional)",

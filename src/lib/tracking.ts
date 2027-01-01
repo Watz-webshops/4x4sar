@@ -58,3 +58,30 @@ export function counterpartView(mine: Position, theirs: Position & { updatedAt: 
     stale: isStale(theirs.updatedAt, now),
   };
 }
+
+/** A hero within this distance of the vehicle counts as "arrived" (GPS in the bush is rough, so not too tight). */
+export const ARRIVE_KM = 0.12;
+/** Distance the hero must have closed since the previous fix to count as "on the way" when no speed is reported. */
+export const APPROACH_KM = 0.05;
+
+/**
+ * The hero should not have to report every step: while sharing position, the status follows the movement.
+ * ASSIGNED -> EN_ROUTE when moving towards the vehicle, any of ASSIGNED/EN_ROUTE -> ARRIVED close to the vehicle.
+ * Returns the new status or null. The last step (recovery finished) is always a deliberate tap.
+ */
+export function autoStatus(
+  status: string,
+  vehicle: { lat: number; lng: number },
+  now: Position,
+  prev?: { lat: number; lng: number } | null,
+): 'EN_ROUTE' | 'ARRIVED' | null {
+  if (status !== 'ASSIGNED' && status !== 'EN_ROUTE') return null;
+  const d = haversineKm(now.lat, now.lng, vehicle.lat, vehicle.lng);
+  if (d <= ARRIVE_KM) return 'ARRIVED';
+  if (status === 'ASSIGNED') {
+    const moving = !!now.speedKmh && now.speedKmh >= MIN_SPEED_KMH;
+    const closer = !!prev && haversineKm(prev.lat, prev.lng, vehicle.lat, vehicle.lng) - d >= APPROACH_KM;
+    if (moving || closer) return 'EN_ROUTE';
+  }
+  return null;
+}

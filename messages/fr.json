@@ -177,7 +177,8 @@
     "publicPage": "Voir la page publique",
     "rated": "Vous avez donné {rating}★ à {name}. Merci !",
     "reviewQuestion": "Comment était l’aide de {name} ?",
-    "confirmClose": "Confirmer la résolution et clôturer"
+    "confirmClose": "Confirmer la résolution et clôturer",
+    "helped": "Je suis dépanné"
   },
   "hero": {
     "availability": "Disponibilité",
@@ -210,7 +211,9 @@
     "shareLocation": "Partager ma position en direct",
     "shareLocationOn": "Position en direct activée (arrêter)",
     "shareLocationHint": "Plus votre position est précise, mieux vous recevez les appels proches. Seule l’app l’utilise ; elle n’est jamais affichée.",
-    "locationFailed": "Position indisponible"
+    "locationFailed": "Position indisponible",
+    "autoHint": "Active « Partager ma position » : ton statut (en route, sur place) suit automatiquement. Tu n’as rien à toucher jusqu’à la fin du dépannage.",
+    "manual": "Pas de GPS ? Modifier le statut à la main"
   },
   "review": {
     "comment": "Commentaire (facultatif)",

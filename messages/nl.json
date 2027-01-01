@@ -177,7 +177,8 @@
     "publicPage": "Bekijk de publieke pagina",
     "rated": "Je gaf {name} {rating}★. Bedankt!",
     "reviewQuestion": "Hoe was de hulp van {name}?",
-    "confirmClose": "Bevestig opgelost en sluit"
+    "confirmClose": "Bevestig opgelost en sluit",
+    "helped": "Ik ben geholpen"
   },
   "hero": {
     "availability": "Beschikbaarheid",
@@ -210,7 +211,9 @@
     "shareLocation": "Deel mijn live locatie",
     "shareLocationOn": "Live locatie staat aan (stop)",
     "shareLocationHint": "Hoe nauwkeuriger je positie, hoe beter je oproepen in je buurt krijgt. Alleen de app gebruikt dit; het wordt nooit getoond.",
-    "locationFailed": "Locatie niet beschikbaar"
+    "locationFailed": "Locatie niet beschikbaar",
+    "autoHint": "Zet \"Deel mijn positie\" aan: je status (onderweg, ter plaatse) volgt dan automatisch. Je hoeft niets aan te tikken tot de recovery klaar is.",
+    "manual": "Geen GPS? Status handmatig aanpassen"
   },
   "review": {
     "comment": "Feedback (optioneel)",

@@ -68,10 +68,22 @@ export default async function HeroPage() {
           {meet && <p className="text-sm">{t('hero.meeting')}: {meet.lat.toFixed(5)}, {meet.lng.toFixed(5)}{' '}
             (<a className="underline" target="_blank" href={`https://www.openstreetmap.org/?mlat=${meet.lat}&mlon=${meet.lng}#map=16/${meet.lat}/${meet.lng}`}>{t('hero.map')}</a>)</p>}
           {trackRole(s.user.id, i) && <LiveTrack incidentId={i.id} role="hero" target={loc} />}
-          {NEXT_STATES.includes(i.status) && (
+          {['ASSIGNED', 'EN_ROUTE'].includes(i.status) && (
+            <>
+              <p className="rounded-lg bg-slate-100 p-3 text-sm">{t('hero.autoHint')}</p>
+              <details className="text-sm">
+                <summary className="cursor-pointer underline">{t('hero.manual')}</summary>
+                <form action={advanceIncident} className="mt-2">
+                  <input type="hidden" name="incidentId" value={i.id} />
+                  <button className="w-full rounded-xl border-2 p-3">{t(`hero.next.${i.status}`)}</button>
+                </form>
+              </details>
+            </>
+          )}
+          {['ARRIVED', 'RECOVERING'].includes(i.status) && (
             <form action={advanceIncident}>
               <input type="hidden" name="incidentId" value={i.id} />
-              <button className="w-full rounded bg-emerald-700 p-3 text-white">{t(`hero.next.${i.status}`)}</button>
+              <button className="btn-primary">{t('hero.next.RECOVERING')}</button>
             </form>
           )}
         </div>
