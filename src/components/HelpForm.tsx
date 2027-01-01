@@ -95,14 +95,18 @@ export default function HelpForm({ vehicles, needsDisclaimer }: { vehicles: { id
         </div>
         {meet && <p className="text-sm text-slate-600">{t('help.meetingSet', { lat: meet.lat.toFixed(4), lng: meet.lng.toFixed(4) })}</p>}
       </section>
+      {vehicles.length > 0 ? (
+        <label className="block text-sm">{t('help.vehicle')}
+          <select name="vehicleId" className="mt-1 w-full rounded border p-3">
+            {vehicles.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+          </select>
+        </label>
+      ) : (
+        <p className="rounded-lg bg-moss-100 p-3 text-sm">{t('help.noVehicle')} <a className="underline" href="/app/profile#vehicles">{t('help.addVehicle')}</a></p>
+      )}
       <details className="rounded-lg border p-4">
         <summary className="cursor-pointer font-semibold">{t('help.optional')}</summary>
         <div className="mt-3 space-y-3">
-          {vehicles.length > 0 && (
-            <select name="vehicleId" className="w-full rounded border p-2">
-              {vehicles.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
-            </select>
-          )}
           <select name="urgency" className="w-full rounded border p-2">
             <option value="">{t('urgency.label')}</option>
             {['LAAG', 'NORMAAL', 'HOOG'].map((u) => <option key={u} value={u}>{t(`urgency.${u}`)}</option>)}

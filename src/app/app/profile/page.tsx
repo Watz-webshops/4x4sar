@@ -66,8 +66,8 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
         )}
       </section>
 
-      <section className="space-y-2 rounded-lg border bg-white p-4">
-        <h2 className="font-bold">{t('profile.vehicles')}</h2>
+      <section id="vehicles" className="scroll-mt-4 space-y-2 rounded-lg border bg-white p-4">
+        <h2 className="font-bold">🚙 {t('profile.vehicles')}</h2>
         {vs.length === 0 && <p className="text-sm text-slate-500">{t('profile.noVehicles')}</p>}
         {vs.map((v) => (
           <form key={v.id} action={deleteVehicle} className="flex items-center justify-between gap-2 rounded border p-2">
