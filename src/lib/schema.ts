@@ -202,3 +202,10 @@ export const incidentHelpers = pgTable('incident_helpers', {
   acceptedAt: timestamp('accepted_at'),
   etaMinutes: integer('eta_minutes'),
 }, (t) => [primaryKey({ columns: [t.incidentId, t.heroId] })]);
+
+/** Up to five photos per vehicle; vehicles.photo_file keeps the first one for older code. */
+export const vehiclePhotos = pgTable('vehicle_photos', {
+  vehicleId: text('vehicle_id').notNull(),
+  file: text('file').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.vehicleId, t.file] })]);

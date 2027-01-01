@@ -86,4 +86,6 @@ CREATE TABLE IF NOT EXISTS incident_helpers (
   distance_km double precision NOT NULL, notified_at timestamp NOT NULL DEFAULT now(), accepted_at timestamp,
   PRIMARY KEY (incident_id, hero_id));
 ALTER TABLE incident_helpers ADD COLUMN IF NOT EXISTS eta_minutes integer;
+CREATE TABLE IF NOT EXISTS vehicle_photos (
+  vehicle_id text NOT NULL, file text NOT NULL, created_at timestamp NOT NULL DEFAULT now(), PRIMARY KEY (vehicle_id, file));
 `;

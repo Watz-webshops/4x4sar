@@ -77,6 +77,12 @@ export async function anonymizeUser(userId: string) {
   }).where(eq(users.id, userId));
   const vehiclePhotos = (await db.select({ f: vehicles.photoFile }).from(vehicles).where(eq(vehicles.userId, userId)))
     .map((v) => v.f).filter((f): f is string => !!f);
+  const myVehicleIds = (await db.select({ id: vehicles.id }).from(vehicles).where(eq(vehicles.userId, userId))).map((v) => v.id);
+  if (myVehicleIds.length) {
+    const extra = (await db.select({ f: schema.vehiclePhotos.file }).from(schema.vehiclePhotos).where(inArray(schema.vehiclePhotos.vehicleId, myVehicleIds))).map((x) => x.f);
+    vehiclePhotos.push(...extra);
+    await db.delete(schema.vehiclePhotos).where(inArray(schema.vehiclePhotos.vehicleId, myVehicleIds));
+  }
   if (vehiclePhotos.length) await db.delete(photoBlobs).where(inArray(photoBlobs.file, vehiclePhotos));
   await db.update(vehicles).set({ plate: null, photoFile: null, deletedAt: now }).where(eq(vehicles.userId, userId));
   await db.delete(heroProfiles).where(eq(heroProfiles.userId, userId));

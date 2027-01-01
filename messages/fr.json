@@ -280,6 +280,11 @@
     "deleteActive": "Vous avez encore une intervention en cours. Terminez-la d’abord.",
     "deleteButton": "Supprimer définitivement le compte",
     "winchCapacity": "Force de traction du treuil (kg)",
+    "photosMax": "Maximum {max} photos par voiture : les photos en trop ont été refusées.",
+    "photoCount": "{n} sur {max} photos",
+    "addPhotos": "Ajouter des photos",
+    "removePhoto": "Supprimer la photo",
+    "photosHint": "Jusqu’à {max} photos ; choisis-en plusieurs à la fois.",
     "vehiclePhoto": "Photo du véhicule (facultatif)",
     "codeRate": "Trop de codes demandés. Réessayez plus tard.",
     "codeFailed": "Le SMS n’a pas pu être envoyé. Vérifiez votre numéro (avec indicatif, p. ex. +32...)."

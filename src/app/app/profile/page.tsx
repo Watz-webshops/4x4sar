@@ -1,8 +1,9 @@
 import { getTranslations } from 'next-intl/server';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { requireSession } from '@/lib/session';
-import { addVehicle, deleteVehicle, saveHeroProfile, saveProfile } from '@/app/profile-actions';
+import { MAX_VEHICLE_PHOTOS } from '@/lib/vehicle-photos';
+import { addVehicle, addVehiclePhotos, deleteVehicle, deleteVehiclePhoto, saveHeroProfile, saveProfile } from '@/app/profile-actions';
 import { sendPhoneCode, verifyPhoneCode } from '@/app/auth-actions';
 import { deleteAccount } from '@/app/gdpr-actions';
 import { AVAILABILITY_LABELS, EQUIPMENT_LABELS, EXPERIENCE_LABELS, RADIUS_OPTIONS } from '@/lib/labels';
@@ -11,14 +12,15 @@ import HomeLocation from '@/components/HomeLocation';
 import LevelCard from '@/components/LevelCard';
 import { loadHeroStats } from '@/lib/gamification-data';
 
-export default async function Profile({ searchParams }: { searchParams: Promise<{ saved?: string; code?: string; delete?: string }> }) {
-  const { saved, code, delete: del } = await searchParams;
+export default async function Profile({ searchParams }: { searchParams: Promise<{ saved?: string; code?: string; delete?: string; photos?: string }> }) {
+  const { saved, code, delete: del, photos: photosMsg } = await searchParams;
   const s = await requireSession();
   const t = await getTranslations();
   const word = t('profile.deleteWord');
   const db = await getDb();
   const vs = await db.select().from(schema.vehicles)
     .where(and(eq(schema.vehicles.userId, s.user.id), isNull(schema.vehicles.deletedAt)));
+  const vphotos = vs.length ? await db.select().from(schema.vehiclePhotos).where(inArray(schema.vehiclePhotos.vehicleId, vs.map((x) => x.id))) : [];
   const [hp] = await db.select().from(schema.heroProfiles).where(eq(schema.heroProfiles.userId, s.user.id));
   const u = s.user;
   const input = 'w-full rounded border p-2';
@@ -26,6 +28,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
     <div className="space-y-6">
       <LanguageSwitcher back="/app/profile" />
       {s.roles.includes('hero') && <LevelCard stats={await loadHeroStats(s.user.id)} name={s.user.name} />}
+      {photosMsg === 'max' && <p className="rounded bg-amber-50 p-2 text-sm">{t('profile.photosMax', { max: MAX_VEHICLE_PHOTOS })}</p>}
       {saved && <p className="rounded bg-green-50 p-2 text-sm text-green-800">{t('profile.saved')}</p>}
 
       <form action={saveProfile} className="space-y-2 rounded-lg border bg-white p-4">
@@ -69,15 +72,39 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
       <section id="vehicles" className="scroll-mt-4 space-y-2 rounded-lg border bg-white p-4">
         <h2 className="font-bold">🚙 {t('profile.vehicles')}</h2>
         {vs.length === 0 && <p className="text-sm text-slate-500">{t('profile.noVehicles')}</p>}
-        {vs.map((v) => (
-          <form key={v.id} action={deleteVehicle} className="flex items-center justify-between gap-2 rounded border p-2">
-            <input type="hidden" name="vehicleId" value={v.id} />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {v.photoFile && <img src={`/api/photo/${v.photoFile}`} alt={`${v.brand} ${v.model}`} className="h-12 w-16 rounded object-cover" />}
-            <span className="flex-1">{v.brand} {v.model} {v.year ?? ''} {v.weightKg ? `· ${v.weightKg} kg` : ''}</span>
-            <button className="rounded border px-2 py-1 text-sm">{t('profile.remove')}</button>
-          </form>
-        ))}
+        {vs.map((v) => {
+          const ph = vphotos.filter((x) => x.vehicleId === v.id);
+          return (
+            <div key={v.id} className="space-y-2 rounded border p-2" data-testid="vehicle">
+              <form action={deleteVehicle} className="flex items-center justify-between gap-2">
+                <input type="hidden" name="vehicleId" value={v.id} />
+                <span className="flex-1">{v.brand} {v.model} {v.year ?? ''} {v.weightKg ? `· ${v.weightKg} kg` : ''}</span>
+                <button className="min-h-11 rounded border px-3 text-sm">{t('profile.remove')}</button>
+              </form>
+              {ph.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {ph.map((x) => (
+                    <form key={x.file} action={deleteVehiclePhoto} className="relative">
+                      <input type="hidden" name="vehicleId" value={v.id} />
+                      <input type="hidden" name="file" value={x.file} />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/api/photo/${x.file}`} alt={`${v.brand} ${v.model}`} className="h-16 w-20 rounded object-cover" />
+                      <button aria-label={t('profile.removePhoto')} className="absolute -right-2 -top-2 h-7 w-7 rounded-full bg-slate-800 text-xs text-white">✕</button>
+                    </form>
+                  ))}
+                </div>
+              )}
+              <p className="text-xs text-slate-500">{t('profile.photoCount', { n: ph.length, max: MAX_VEHICLE_PHOTOS })}</p>
+              {ph.length < MAX_VEHICLE_PHOTOS && (
+                <form action={addVehiclePhotos} encType="multipart/form-data" className="flex items-center gap-2">
+                  <input type="hidden" name="vehicleId" value={v.id} />
+                  <input name="photo" type="file" accept="image/*" multiple className="min-w-0 flex-1 text-sm" />
+                  <button className="min-h-11 rounded border px-3 text-sm">{t('profile.addPhotos')}</button>
+                </form>
+              )}
+            </div>
+          );
+        })}
         <form action={addVehicle} encType="multipart/form-data" className="grid grid-cols-2 gap-2 border-t pt-3">
           <input name="brand" placeholder={t('profile.brand')} required className={input} />
           <input name="model" placeholder={t('profile.model')} required className={input} />
@@ -85,7 +112,8 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
           <input name="weightKg" type="number" placeholder={t('profile.weight')} className={input} />
           <input name="plate" placeholder={t('profile.plate')} className={`${input} col-span-2`} />
           <label className="col-span-2 text-sm">{t('profile.vehiclePhoto')}
-            <input name="photo" type="file" accept="image/*" className="mt-1 block w-full" />
+            <input name="photo" type="file" accept="image/*" multiple className="mt-1 block w-full" />
+            <span className="block text-xs text-slate-500">{t('profile.photosHint', { max: MAX_VEHICLE_PHOTOS })}</span>
           </label>
           <button className="col-span-2 rounded bg-slate-800 p-3 text-white">{t('profile.addVehicle')}</button>
         </form>

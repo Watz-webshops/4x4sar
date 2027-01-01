@@ -11,6 +11,7 @@ import { TEST_LOCATION } from '@/lib/geo';
 import { EQUIPMENT_LABELS } from '@/lib/labels';
 import { encryptPII } from '@/lib/crypto';
 import { computeRating } from '@/lib/rating';
+import { MAX_PHOTO_BYTES, photoRoom } from '@/lib/vehicle-photos';
 
 const { users, vehicles, heroProfiles, reviews, incidents } = schema;
 const num = (v: FormDataEntryValue | null) => (v === null || v === '' ? null : Number(v));
@@ -46,19 +47,57 @@ export async function addVehicle(formData: FormData) {
   const model = String(formData.get('model') || '').trim();
   if (!brand || !model) redirect('/app/profile');
   const db = await getDb();
-  let photoFile: string | null = null;
-  const photo = formData.get('photo');
-  if (photo instanceof File && photo.size > 0 && photo.size <= 6 * 1024 * 1024 && photo.type.startsWith('image/')) {
-    photoFile = `${randomUUID()}.jpg`;
-    await db.insert(schema.photoBlobs).values({ file: photoFile, data: Buffer.from(await photo.arrayBuffer()) });
-  }
+  const id = randomUUID();
   await db.insert(vehicles).values({
-    id: randomUUID(), userId: s.user.id, brand: brand.slice(0, 40), model: model.slice(0, 60),
+    id, userId: s.user.id, brand: brand.slice(0, 40), model: model.slice(0, 60),
     year: num(formData.get('year')), weightKg: num(formData.get('weightKg')),
     plate: encryptPII(String(formData.get('plate') || '').slice(0, 20)),
-    photoFile,
+    photoFile: null,
   });
-  redirect('/app/profile?saved=1');
+  const refused = await storeVehiclePhotos(id, formData.getAll('photo'));
+  redirect(refused ? '/app/profile?photos=max#vehicles' : '/app/profile?saved=1#vehicles');
+}
+
+/** Stores at most five photos per vehicle (existing ones count); returns how many were refused. */
+async function storeVehiclePhotos(vehicleId: string, files: FormDataEntryValue[]): Promise<number> {
+  const db = await getDb();
+  const valid = files.filter((f): f is File => f instanceof File && f.size > 0 && f.size <= MAX_PHOTO_BYTES && f.type.startsWith('image/'));
+  const existing = await db.select().from(schema.vehiclePhotos).where(eq(schema.vehiclePhotos.vehicleId, vehicleId));
+  const { accepted, refused } = photoRoom(existing.length, files.filter((f) => f instanceof File && f.size > 0).length);
+  const take = valid.slice(0, accepted);
+  for (const f of take) {
+    const file = `${randomUUID()}.jpg`;
+    await db.insert(schema.photoBlobs).values({ file, data: Buffer.from(await f.arrayBuffer()) });
+    await db.insert(schema.vehiclePhotos).values({ vehicleId, file });
+    if (existing.length === 0 && f === take[0]) await db.update(vehicles).set({ photoFile: file }).where(eq(vehicles.id, vehicleId));
+  }
+  return refused;
+}
+
+export async function addVehiclePhotos(formData: FormData) {
+  const s = await getSession();
+  if (!s) redirect('/');
+  const db = await getDb();
+  const id = String(formData.get('vehicleId'));
+  const [v] = await db.select().from(vehicles).where(and(eq(vehicles.id, id), eq(vehicles.userId, s.user.id)));
+  if (!v) redirect('/app/profile');
+  const refused = await storeVehiclePhotos(id, formData.getAll('photo'));
+  redirect(refused ? '/app/profile?photos=max#vehicles' : '/app/profile?saved=1#vehicles');
+}
+
+export async function deleteVehiclePhoto(formData: FormData) {
+  const s = await getSession();
+  if (!s) redirect('/');
+  const db = await getDb();
+  const id = String(formData.get('vehicleId')), file = String(formData.get('file'));
+  const [v] = await db.select().from(vehicles).where(and(eq(vehicles.id, id), eq(vehicles.userId, s.user.id)));
+  if (v) {
+    await db.delete(schema.vehiclePhotos).where(and(eq(schema.vehiclePhotos.vehicleId, id), eq(schema.vehiclePhotos.file, file)));
+    await db.delete(schema.photoBlobs).where(eq(schema.photoBlobs.file, file));
+    const [first] = await db.select().from(schema.vehiclePhotos).where(eq(schema.vehiclePhotos.vehicleId, id));
+    await db.update(vehicles).set({ photoFile: first?.file ?? null }).where(eq(vehicles.id, id));
+  }
+  redirect('/app/profile#vehicles');
 }
 
 export async function deleteVehicle(formData: FormData) {

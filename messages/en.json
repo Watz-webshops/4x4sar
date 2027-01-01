@@ -280,6 +280,11 @@
     "deleteActive": "You still have an active intervention. Finish it first.",
     "deleteButton": "Delete account permanently",
     "winchCapacity": "Winch pulling capacity (kg)",
+    "photosMax": "At most {max} photos per vehicle: the extra photos were refused.",
+    "photoCount": "{n} of {max} photos",
+    "addPhotos": "Add photos",
+    "removePhoto": "Remove photo",
+    "photosHint": "Up to {max} photos; pick several at once.",
     "vehiclePhoto": "Vehicle photo (optional)",
     "codeRate": "Too many codes requested. Try again later.",
     "codeFailed": "The SMS could not be sent. Check your number (with country code, e.g. +32...)."

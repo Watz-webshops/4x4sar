@@ -280,6 +280,11 @@
     "deleteActive": "Du hast noch einen laufenden Einsatz. Schließe ihn zuerst ab.",
     "deleteButton": "Konto endgültig löschen",
     "winchCapacity": "Zugkraft der Seilwinde (kg)",
+    "photosMax": "Höchstens {max} Fotos pro Fahrzeug: die überzähligen wurden abgelehnt.",
+    "photoCount": "{n} von {max} Fotos",
+    "addPhotos": "Fotos hinzufügen",
+    "removePhoto": "Foto entfernen",
+    "photosHint": "Bis zu {max} Fotos; wähle mehrere auf einmal.",
     "vehiclePhoto": "Fahrzeugfoto (optional)",
     "codeRate": "Zu viele Codes angefordert. Versuche es später erneut.",
     "codeFailed": "Die SMS konnte nicht gesendet werden. Prüfe deine Nummer (mit Ländervorwahl, z. B. +32...)."

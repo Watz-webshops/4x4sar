@@ -280,7 +280,12 @@
     "deleteActive": "Je hebt nog een lopende interventie. Rond die eerst af.",
     "deleteButton": "Account definitief verwijderen",
     "winchCapacity": "Lier-trekkracht (kg)",
-    "vehiclePhoto": "Foto van het voertuig (optioneel)",
+    "photosMax": "Maximaal {max} foto’s per wagen: de extra foto’s zijn geweigerd.",
+    "photoCount": "{n} van {max} foto’s",
+    "addPhotos": "Foto’s toevoegen",
+    "removePhoto": "Foto verwijderen",
+    "photosHint": "Tot {max} foto’s; kies er meerdere tegelijk.",
+    "vehiclePhoto": "Foto’s van het voertuig (optioneel)",
     "codeRate": "Te veel codes aangevraagd. Probeer het later opnieuw.",
     "codeFailed": "De sms kon niet verzonden worden. Controleer je nummer (met landcode, bv. +32...)."
   },
