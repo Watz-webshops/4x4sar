@@ -390,7 +390,9 @@
     "gpsFailed": "Location unavailable. Check the permission.",
     "ended": "The call has ended, sharing has stopped.",
     "navigate": "Navigate to the adventurer",
-    "mapTitle": "Map with positions"
+    "mapTitle": "Map with positions",
+    "benefitOwner": "Why share? The Hero sees you and finds you faster, even if you walk to a meeting point or your spot is not exact. Without sharing your call works just the same.",
+    "benefitHero": "Why share? Your status (on the way, arrived) then follows automatically and the adventurer sees you coming."
   },
   "game": {
     "level": "Level {n}",

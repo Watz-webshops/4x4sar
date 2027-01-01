@@ -145,6 +145,7 @@ export default function LiveTrack({ incidentId, role, target }: Props) {
         </div>
       )}
       <div className="space-y-1">
+        {!sharing && <p className="rounded-lg bg-moss-100 p-2 text-xs" data-testid="track-benefit">💡 {t(role === 'owner' ? 'benefitOwner' : 'benefitHero')}</p>}
         <button type="button" onClick={() => (sharing ? stop() : start())}
           className={`w-full rounded p-3 text-white ${sharing ? 'bg-slate-700' : 'bg-emerald-700'}`}>
           {sharing ? t('stop') : t('start')}

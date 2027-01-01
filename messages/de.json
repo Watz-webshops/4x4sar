@@ -390,7 +390,9 @@
     "gpsFailed": "Standort nicht verfügbar. Prüfe die Berechtigung.",
     "ended": "Der Hilferuf ist beendet, das Teilen wurde gestoppt.",
     "navigate": "Zum Abenteurer navigieren",
-    "mapTitle": "Karte mit Positionen"
+    "mapTitle": "Karte mit Positionen",
+    "benefitOwner": "Warum teilen? Der Hero sieht dich kommen und findet dich schneller, auch wenn du zu einem Treffpunkt gehst oder dein Standort nicht genau stimmt. Ohne Teilen läuft dein Hilferuf normal weiter.",
+    "benefitHero": "Warum teilen? Dein Status (unterwegs, vor Ort) folgt dann automatisch und der Abenteurer sieht dich kommen."
   },
   "game": {
     "level": "Stufe {n}",

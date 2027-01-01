@@ -390,7 +390,9 @@
     "gpsFailed": "Position indisponible. Vérifiez l’autorisation.",
     "ended": "L’appel est terminé, le partage est arrêté.",
     "navigate": "Naviguer vers l’aventurier",
-    "mapTitle": "Carte des positions"
+    "mapTitle": "Carte des positions",
+    "benefitOwner": "Pourquoi partager ? Le Hero te voit arriver et te trouve plus vite, même si tu marches vers un point de rencontre ou si ta position n’est pas exacte. Sans partage, ton appel continue normalement.",
+    "benefitHero": "Pourquoi partager ? Ton statut (en route, sur place) suit alors automatiquement et l’aventurier te voit arriver."
   },
   "game": {
     "level": "Niveau {n}",

@@ -390,7 +390,9 @@
     "gpsFailed": "Locatie niet beschikbaar. Controleer de toestemming.",
     "ended": "De oproep is afgerond, delen is gestopt.",
     "navigate": "Navigeer naar de avonturier",
-    "mapTitle": "Kaart met posities"
+    "mapTitle": "Kaart met posities",
+    "benefitOwner": "Waarom delen? De Hero ziet je naderen en vindt je sneller, ook als je naar een ontmoetingspunt stapt of je plek niet helemaal klopt. Zonder delen werkt je oproep gewoon verder.",
+    "benefitHero": "Waarom delen? Je status (onderweg, ter plaatse) volgt dan automatisch en de avonturier ziet je naderen."
   },
   "game": {
     "level": "Niveau {n}",

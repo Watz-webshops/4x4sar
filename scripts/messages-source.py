@@ -397,6 +397,10 @@ T = {
 'event.HERO_WITHDREW': ('Hero kan toch niet komen, we zoeken verder', 'Le Hero ne peut finalement pas venir, nous cherchons encore', 'The Hero cannot come after all, we keep searching', 'Der Hero kann doch nicht kommen, wir suchen weiter'),
 'notify.withdrewTitle': ('Je Hero kan toch niet komen', 'Ton Hero ne peut finalement pas venir', 'Your Hero cannot come after all', 'Dein Hero kann doch nicht kommen'),
 'notify.withdrewBody': ('We zoeken meteen verder naar een andere Hero.', 'Nous cherchons tout de suite un autre Hero.', 'We are looking for another Hero right away.', 'Wir suchen sofort einen anderen Hero.'),
+
+# ---- why share (optional, with the added value)
+'track.benefitOwner': ('Waarom delen? De Hero ziet je naderen en vindt je sneller, ook als je naar een ontmoetingspunt stapt of je plek niet helemaal klopt. Zonder delen werkt je oproep gewoon verder.', 'Pourquoi partager ? Le Hero te voit arriver et te trouve plus vite, même si tu marches vers un point de rencontre ou si ta position n’est pas exacte. Sans partage, ton appel continue normalement.', 'Why share? The Hero sees you and finds you faster, even if you walk to a meeting point or your spot is not exact. Without sharing your call works just the same.', 'Warum teilen? Der Hero sieht dich kommen und findet dich schneller, auch wenn du zu einem Treffpunkt gehst oder dein Standort nicht genau stimmt. Ohne Teilen läuft dein Hilferuf normal weiter.'),
+'track.benefitHero': ('Waarom delen? Je status (onderweg, ter plaatse) volgt dan automatisch en de avonturier ziet je naderen.', 'Pourquoi partager ? Ton statut (en route, sur place) suit alors automatiquement et l’aventurier te voit arriver.', 'Why share? Your status (on the way, arrived) then follows automatically and the adventurer sees you coming.', 'Warum teilen? Dein Status (unterwegs, vor Ort) folgt dann automatisch und der Abenteurer sieht dich kommen.'),
 }
 
 def nest(flat, idx):
