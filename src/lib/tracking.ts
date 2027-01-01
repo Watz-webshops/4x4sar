@@ -85,3 +85,19 @@ export function autoStatus(
   }
   return null;
 }
+
+/** The hero stays near the vehicle this long after arriving, and the status moves to "recovery in progress" by itself. */
+export const RECOVER_AFTER_MS = 60_000;
+export const RECOVER_RADIUS_KM = 0.3;
+
+export function autoRecovering(
+  status: string,
+  arrivedAt: Date | null,
+  now: Date,
+  pos: { lat: number; lng: number },
+  vehicle: { lat: number; lng: number },
+): boolean {
+  if (status !== 'ARRIVED' || !arrivedAt) return false;
+  if (now.getTime() - arrivedAt.getTime() < RECOVER_AFTER_MS) return false;
+  return haversineKm(pos.lat, pos.lng, vehicle.lat, vehicle.lng) <= RECOVER_RADIUS_KM;
+}

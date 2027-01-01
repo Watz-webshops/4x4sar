@@ -98,6 +98,13 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
               <button className="btn-primary">{t('hero.next.RECOVERING')}</button>
             </form>
           )}
+          {i.status === 'ARRIVED' && (
+            <form action={advanceIncident} className="text-sm">
+              <input type="hidden" name="incidentId" value={i.id} />
+              <input type="hidden" name="step" value="start" />
+              <button className="underline">{t('hero.next.ARRIVED')}</button>
+            </form>
+          )}
         </div>
         );
       }))}

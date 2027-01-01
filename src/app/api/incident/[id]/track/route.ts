@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { and, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import { consume } from '@/lib/ratelimit';
 import { audit } from '@/lib/audit';
-import { autoStatus, counterpartView, otherRole, parsePosition, trackRole } from '@/lib/tracking';
+import { autoRecovering, autoStatus, counterpartView, otherRole, parsePosition, trackRole } from '@/lib/tracking';
 import { moveTo } from '@/lib/incident-flow';
 
 export const dynamic = 'force-dynamic';
@@ -38,6 +38,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const next = autoStatus(c.inc.status, { lat: c.inc.vehicleLat, lng: c.inc.vehicleLng }, pos, prev ?? null);
     if (next === 'ARRIVED' && c.inc.status === 'ASSIGNED') await moveTo(id, ['ASSIGNED'], 'EN_ROUTE');
     if (next) await moveTo(id, ['ASSIGNED', 'EN_ROUTE'], next);
+    if (c.inc.status === 'ARRIVED') {
+      const [arr] = await c.db.select().from(schema.incidentEvents)
+        .where(and(eq(schema.incidentEvents.incidentId, id), eq(schema.incidentEvents.eventType, 'HERO_ARRIVED')))
+        .orderBy(desc(schema.incidentEvents.createdAt)).limit(1);
+      if (autoRecovering('ARRIVED', arr?.createdAt ?? null, new Date(), pos, { lat: c.inc.vehicleLat, lng: c.inc.vehicleLng })) await moveTo(id, ['ARRIVED'], 'RECOVERING');
+    }
   }
   await c.db.insert(incidentTracks).values({ incidentId: id, role: c.role, ...values })
     .onConflictDoUpdate({ target: [incidentTracks.incidentId, incidentTracks.role], set: values });

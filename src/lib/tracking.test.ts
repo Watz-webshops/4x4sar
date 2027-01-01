@@ -72,3 +72,18 @@ describe('autoStatus', () => {
     expect(autoStatus('OPEN', car, car)).toBeNull();
   });
 });
+
+import { autoRecovering } from './tracking';
+describe('autoRecovering', () => {
+  const car = { lat: 50.95, lng: 4.35 };
+  const t0 = new Date('2027-01-01T10:00:00Z');
+  it('moves to recovering once the hero has stayed near for a minute', () => {
+    expect(autoRecovering('ARRIVED', t0, new Date(t0.getTime() + 61_000), car, car)).toBe(true);
+    expect(autoRecovering('ARRIVED', t0, new Date(t0.getTime() + 30_000), car, car)).toBe(false);
+  });
+  it('not when the hero left again, or in other states', () => {
+    expect(autoRecovering('ARRIVED', t0, new Date(t0.getTime() + 120_000), { lat: 50.96, lng: 4.35 }, car)).toBe(false);
+    expect(autoRecovering('EN_ROUTE', t0, new Date(t0.getTime() + 120_000), car, car)).toBe(false);
+    expect(autoRecovering('ARRIVED', null, new Date(t0.getTime() + 120_000), car, car)).toBe(false);
+  });
+});

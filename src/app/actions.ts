@@ -146,7 +146,8 @@ export async function advanceIncident(formData: FormData) {
   if (!inc || inc.assignedHeroId !== s.user.id) redirect('/app');
   const step = NEXT[inc.status];
   // From ARRIVED the only thing left is "done": one tap, RECOVERING is implied.
-  if (inc.status === 'ARRIVED') await moveTo(incidentId, ['ARRIVED'], 'RESOLVED');
+  if (inc.status === 'ARRIVED' && formData.get('step') === 'start') await moveTo(incidentId, ['ARRIVED'], 'RECOVERING');
+  else if (inc.status === 'ARRIVED') await moveTo(incidentId, ['ARRIVED'], 'RESOLVED');
   else if (step) await moveTo(incidentId, [inc.status], step.to as 'EN_ROUTE' | 'ARRIVED' | 'RECOVERING' | 'RESOLVED');
   redirect('/app/hero');
 }
