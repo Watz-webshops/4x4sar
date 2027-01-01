@@ -40,4 +40,8 @@
     <string name="car_taken">Al toegewezen</string>
     <string name="car_failed">Mislukt</string>
     <string name="car_sharing">Positie wordt gedeeld</string>
+    <string name="car_accept_share">Accepteer + deel locatie</string>
+    <string name="car_withdraw">Kan toch niet</string>
+    <string name="car_withdrawn">Oproep teruggezet</string>
+    <string name="car_withdraw_blocked">Niet meer mogelijk</string>
 </resources>

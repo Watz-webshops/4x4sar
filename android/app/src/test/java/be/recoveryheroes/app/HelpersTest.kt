@@ -48,6 +48,24 @@ class HelpersTest {
     }
 }
 
+class RespondTest {
+    @Test fun withdrawOnlyBeforeArrival() {
+        assertTrue(Helpers.canWithdraw("ASSIGNED"))
+        assertTrue(Helpers.canWithdraw("EN_ROUTE"))
+        assertFalse(Helpers.canWithdraw("ARRIVED"))
+        assertFalse(Helpers.canWithdraw("RESOLVED"))
+    }
+
+    @Test fun buildsRespondBody() {
+        assertEquals("{\"incidentId\":\"abc-1\",\"action\":\"accept\",\"eta\":30}", Helpers.respondBody("abc-1", "accept"))
+        assertTrue(Helpers.respondBody("abc-1", "withdraw", reason = "TOO_FAR").contains("\"reason\":\"TOO_FAR\""))
+    }
+
+    @Test(expected = IllegalArgumentException::class) fun rejectsUnsafeIds() { Helpers.respondBody("a\"b", "accept") }
+
+    @Test(expected = IllegalArgumentException::class) fun rejectsUnknownActions() { Helpers.respondBody("abc-1", "delete") }
+}
+
 class CallModelTest {
     @Test fun parsesPendingResponse() {
         val p = CallModel.parse("""{"calls":[{"incidentId":"abc-1","distanceKm":12.34,"vehicle":"Toyota Hilux"},{"incidentId":"../x","distanceKm":1}],"active":[{"id":"def-2","status":"EN_ROUTE","lat":50.5,"lng":4.5}]}""")

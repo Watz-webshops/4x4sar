@@ -51,6 +51,21 @@ object Helpers {
         }
     }
 
+    /** Withdrawing is only allowed before arrival (same rule as the server). */
+    fun canWithdraw(status: String) = status == "ASSIGNED" || status == "EN_ROUTE"
+
+    /** Body for /api/hero/respond; ids are validated by the callers, the action is a fixed word. */
+    fun respondBody(incidentId: String, action: String, eta: Int = 30, reason: String? = null): String {
+        require(isSafeId(incidentId)) { "unsafe id" }
+        require(action == "accept" || action == "decline" || action == "withdraw") { "bad action" }
+        val sb = StringBuilder("{\"incidentId\":\"$incidentId\",\"action\":\"$action\",\"eta\":$eta")
+        if (reason != null) {
+            require(Regex("^[A-Z_]{1,20}$").matches(reason)) { "bad reason" }
+            sb.append(",\"reason\":\"$reason\"")
+        }
+        return sb.append("}").toString()
+    }
+
     fun postBody(lat: Double, lng: Double, accuracyM: Float?, speedKmh: Float?, bearing: Float?): String {
         val sb = StringBuilder("{\"lat\":$lat,\"lng\":$lng")
         if (accuracyM != null) sb.append(",\"accuracyM\":$accuracyM")

@@ -21,7 +21,7 @@ class ReplyReceiver : BroadcastReceiver() {
         val pending = goAsync()
         Thread {
             try {
-                val body = """{"incidentId":"$id","action":"${if (action == Helpers.Reply.ACCEPT) "accept" else "decline"}","eta":30}"""
+                val body = Helpers.respondBody(id, if (action == Helpers.Reply.ACCEPT) "accept" else "decline")
                 val res = Http.request(context, "POST", "/api/hero/respond", body)
                 val msg = when {
                     res.code == 200 && action == Helpers.Reply.ACCEPT && res.body.contains("ACCEPTED") -> R.string.accepted
