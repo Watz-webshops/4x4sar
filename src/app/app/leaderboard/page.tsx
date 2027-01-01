@@ -21,7 +21,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
   const unlucky = await db.execute<Row>(sql`
     SELECT u.id, COALESCE(u.nickname, split_part(u.name, ' ', 1)) AS name, count(*)::int AS cnt, u.rating
     FROM incidents i JOIN users u ON u.id = i.owner_id
-    WHERE u.show_in_leaderboard ${since}
+    WHERE i.status <> 'CANCELLED' AND u.show_in_leaderboard ${since}
     GROUP BY u.id ORDER BY cnt DESC LIMIT 10`);
 
   const medal = ['🥇', '🥈', '🥉'];

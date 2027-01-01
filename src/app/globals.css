@@ -9,7 +9,12 @@
 
 @layer components {
   .card { @apply rounded-lg border-2 bg-white p-4 shadow-card; }
-  .btn-primary { @apply block w-full rounded-xl bg-trail-500 p-3 text-center font-bold text-white shadow-card active:translate-y-px; }
+  .btn-primary { @apply block min-h-12 w-full rounded-xl bg-trail-500 p-3 text-center font-bold text-slate-900 shadow-card active:translate-y-px disabled:opacity-40; }
+  .btn-secondary { @apply block min-h-12 w-full rounded-xl border-2 bg-white p-3 text-center font-semibold active:translate-y-px; }
+  .btn-quiet { @apply block min-h-11 w-full p-2 text-center text-sm underline; }
+  /* Keeps the one thing to do in reach of the thumb, just above the tab bar. */
+  .dock { @apply sticky z-10; bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+  .fold > summary { @apply flex min-h-11 cursor-pointer items-center text-sm underline; }
 }
 
 @media (prefers-reduced-motion: reduce) {

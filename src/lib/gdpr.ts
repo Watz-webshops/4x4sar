@@ -2,6 +2,7 @@ import { and, eq, inArray, lt, not, sql } from 'drizzle-orm';
 import { anonymizeLocation } from './geo';
 import { decryptPII, encryptPII } from './crypto';
 import { getDb, schema } from './db';
+import { INACTIVE } from './status';
 
 const { users, vehicles, heroProfiles, incidents, incidentPhotos, photoBlobs, reviews, reports, notifications,
   pushSubscriptions, accounts, verificationTokens, auditLog, rateEvents, incidentTracks, incidentHelpers } = schema;
@@ -16,11 +17,9 @@ export async function exportUserData(userId: string) {
   const [u] = await db.select().from(users).where(eq(users.id, userId));
   if (!u) return null;
   const vs = await db.select().from(vehicles).where(eq(vehicles.userId, userId));
+  const vPhotos = vs.length ? await db.select().from(schema.vehiclePhotos).where(inArray(schema.vehiclePhotos.vehicleId, vs.map((v) => v.id))) : [];
   const [hp] = await db.select().from(heroProfiles).where(eq(heroProfiles.userId, userId));
   const owned = await db.select().from(incidents).where(eq(incidents.ownerId, userId));
-  for (const inc of owned) await db.delete(incidentTracks).where(eq(incidentTracks.incidentId, inc.id));
-  const served = await db.select({ id: incidents.id }).from(incidents).where(eq(incidents.assignedHeroId, userId));
-  for (const inc of served) await db.delete(incidentTracks).where(and(eq(incidentTracks.incidentId, inc.id), eq(incidentTracks.role, 'hero')));
   const assigned = await db.select().from(incidents).where(eq(incidents.assignedHeroId, userId));
   const written = await db.select().from(reviews).where(eq(reviews.reviewerId, userId));
   const received = await db.select().from(reviews).where(eq(reviews.targetId, userId));
@@ -34,7 +33,7 @@ export async function exportUserData(userId: string) {
   return {
     exportedAt: new Date().toISOString(),
     user: { ...user, phone: decryptPII(u.phone) },
-    vehicles: vs.map((v) => ({ ...v, plate: decryptPII(v.plate) })),
+    vehicles: vs.map((v) => ({ ...v, plate: decryptPII(v.plate), photos: vPhotos.filter((p) => p.vehicleId === v.id).map((p) => `/api/photo/${p.file}`) })),
     heroProfile: hp ?? null,
     incidentsAsAdventurer: owned,
     incidentsAsHero: assigned,
@@ -51,7 +50,7 @@ export async function exportUserData(userId: string) {
 export async function deletionBlocker(userId: string): Promise<'OPEN_INCIDENT' | 'ACTIVE_INTERVENTION' | null> {
   const db = await getDb();
   const open = await db.select({ id: incidents.id }).from(incidents)
-    .where(and(eq(incidents.ownerId, userId), not(inArray(incidents.status, ['RESOLVED', 'CLOSED'])))).limit(1);
+    .where(and(eq(incidents.ownerId, userId), not(inArray(incidents.status, [...INACTIVE])))).limit(1);
   if (open.length) return 'OPEN_INCIDENT';
   const active = await db.select({ id: incidents.id }).from(incidents)
     .where(and(eq(incidents.assignedHeroId, userId), inArray(incidents.status, ACTIVE_HERO))).limit(1);
@@ -90,8 +89,11 @@ export async function anonymizeUser(userId: string) {
   await db.delete(accounts).where(eq(accounts.userId, userId));
   await db.delete(notifications).where(eq(notifications.userId, userId));
   await db.update(reviews).set({ comment: null }).where(eq(reviews.reviewerId, userId));
+  const served = await db.select({ id: incidents.id }).from(incidents).where(eq(incidents.assignedHeroId, userId));
+  if (served.length) await db.delete(incidentTracks).where(and(inArray(incidentTracks.incidentId, served.map((i) => i.id)), eq(incidentTracks.role, 'hero')));
   const owned = await db.select().from(incidents).where(eq(incidents.ownerId, userId));
   for (const inc of owned) {
+    await db.delete(incidentTracks).where(eq(incidentTracks.incidentId, inc.id));
     const photos = await db.select().from(incidentPhotos).where(eq(incidentPhotos.incidentId, inc.id));
     if (photos.length) {
       await db.delete(photoBlobs).where(inArray(photoBlobs.file, photos.map((p) => p.file)));
@@ -125,7 +127,7 @@ export async function runRetention(now = new Date()) {
   const db = await getDb();
   const cutoff = new Date(now.getTime() - retentionDays() * 86_400_000);
   const old = await db.select({ id: incidents.id }).from(incidents)
-    .where(and(inArray(incidents.status, ['RESOLVED', 'CLOSED']), lt(incidents.createdAt, cutoff)));
+    .where(and(inArray(incidents.status, [...INACTIVE]), lt(incidents.createdAt, cutoff)));
   let photosRemoved = 0;
   for (const { id } of old) {
     const photos = await db.select().from(incidentPhotos).where(eq(incidentPhotos.incidentId, id));

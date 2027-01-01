@@ -28,6 +28,7 @@ async function init(): Promise<Db> {
 }
 
 export function getDb(): Promise<Db> {
-  return (g.__db ??= init());
+  // A failed start (database briefly away) must not be remembered forever.
+  return (g.__db ??= init().catch((e) => { g.__db = undefined; throw e; }));
 }
 export { schema };

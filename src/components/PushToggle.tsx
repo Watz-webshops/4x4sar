@@ -57,12 +57,12 @@ export default function PushToggle({ publicKey }: { publicKey: string }) {
 
   if (state === 'loading') return null;
   if (state === 'unsupported') {
-    return <span className="text-xs text-slate-500" title={t('iosHint')}>{t('unsupported')}</span>;
+    return <span className="text-xs text-slate-300" title={t('iosHint')}>{t('unsupported')}</span>;
   }
-  if (state === 'denied') return <span className="text-xs text-slate-500">{t('denied')}</span>;
+  if (state === 'denied') return <span className="text-xs text-slate-300">{t('denied')}</span>;
   return state === 'on' ? (
-    <button onClick={disable} className="rounded border bg-emerald-50 px-2 py-1" title={t('onTitle')}>🔔 {t('on')}</button>
+    <button onClick={disable} className="min-h-11 rounded-lg border bg-emerald-50 px-3 text-slate-900" title={t('onTitle')}>🔔 {t('on')}</button>
   ) : (
-    <button onClick={enable} disabled={state === 'busy'} className="rounded border px-2 py-1">{msg || `🔕 ${t('enable')}`}</button>
+    <button onClick={enable} disabled={state === 'busy'} className="min-h-11 rounded-lg border px-3">{msg || `🔕 ${t('enable')}`}</button>
   );
 }

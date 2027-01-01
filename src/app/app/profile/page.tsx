@@ -8,6 +8,7 @@ import { sendPhoneCode, verifyPhoneCode } from '@/app/auth-actions';
 import { deleteAccount } from '@/app/gdpr-actions';
 import { AVAILABILITY_LABELS, EQUIPMENT_LABELS, EXPERIENCE_LABELS, RADIUS_OPTIONS } from '@/lib/labels';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import PhotoInput from '@/components/PhotoInput';
 import HomeLocation from '@/components/HomeLocation';
 import LevelCard from '@/components/LevelCard';
 import { loadHeroStats } from '@/lib/gamification-data';
@@ -28,6 +29,8 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
     <div className="space-y-6">
       <LanguageSwitcher back="/app/profile" />
       {s.roles.includes('hero') && <LevelCard stats={await loadHeroStats(s.user.id)} name={s.user.name} />}
+      {photosMsg === 'type' && <p className="rounded bg-amber-50 p-2 text-sm">{t('profile.photosType')}</p>}
+      {photosMsg === 'rate' && <p className="rounded bg-amber-50 p-2 text-sm">{t('profile.photosRate')}</p>}
       {photosMsg === 'max' && <p className="rounded bg-amber-50 p-2 text-sm">{t('profile.photosMax', { max: MAX_VEHICLE_PHOTOS })}</p>}
       {saved && <p className="rounded bg-green-50 p-2 text-sm text-green-800">{t('profile.saved')}</p>}
 
@@ -98,7 +101,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
               {ph.length < MAX_VEHICLE_PHOTOS && (
                 <form action={addVehiclePhotos} encType="multipart/form-data" className="flex items-center gap-2">
                   <input type="hidden" name="vehicleId" value={v.id} />
-                  <input name="photo" type="file" accept="image/*" multiple className="min-w-0 flex-1 text-sm" />
+                  <PhotoInput name="photo" label={t('profile.addPhotos')} className="min-w-0 flex-1 text-sm" />
                   <button className="min-h-11 rounded border px-3 text-sm">{t('profile.addPhotos')}</button>
                 </form>
               )}
@@ -112,7 +115,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
           <input name="weightKg" type="number" placeholder={t('profile.weight')} className={input} />
           <input name="plate" placeholder={t('profile.plate')} className={`${input} col-span-2`} />
           <label className="col-span-2 text-sm">{t('profile.vehiclePhoto')}
-            <input name="photo" type="file" accept="image/*" multiple className="mt-1 block w-full" />
+            <PhotoInput name="photo" className="mt-1 block w-full" />
             <span className="block text-xs text-slate-500">{t('profile.photosHint', { max: MAX_VEHICLE_PHOTOS })}</span>
           </label>
           <button className="col-span-2 rounded bg-slate-800 p-3 text-white">{t('profile.addVehicle')}</button>
@@ -153,6 +156,8 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
           <button className="w-full rounded bg-emerald-700 p-3 text-white">{t('profile.saveHero')}</button>
         </form>
       )}
+
+      <a href="/api/switch?to=logout" className="btn-secondary">{t('header.logoutLong')}</a>
 
       <section className="space-y-3 rounded-lg border border-red-200 bg-white p-4">
         <h2 className="font-bold">{t('profile.privacyTitle')}</h2>

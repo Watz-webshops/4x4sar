@@ -1,5 +1,17 @@
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+const CACHE = 'rh-offline-1';
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then((c) => c.add('/offline.html')).catch(() => null));
+});
+self.addEventListener('activate', (e) => e.waitUntil(
+  caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
+));
+
+// Only page loads, and only when the network fails: personal pages are never stored on the device.
+self.addEventListener('fetch', (e) => {
+  if (e.request.mode !== 'navigate' || e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request).catch(async () => (await caches.match('/offline.html')) || Response.error()));
+});
 
 self.addEventListener('push', (event) => {
   let d = {};

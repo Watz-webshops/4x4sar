@@ -44,7 +44,7 @@ export default function LiveLocation() {
 
   return (
     <div className="space-y-1">
-      <button type="button" onClick={toggle} className={`rounded border px-3 py-2 text-sm ${on ? 'bg-emerald-50' : ''}`}>
+      <button type="button" onClick={toggle} className={`min-h-11 rounded-lg border bg-white px-3 text-sm ${on ? 'bg-emerald-50' : ''}`}>
         📍 {on ? t('shareLocationOn') : t('shareLocation')}
       </button>
       {err && <p className="text-xs text-red-700">{t('locationFailed')}</p>}

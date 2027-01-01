@@ -134,6 +134,16 @@ The share message holds text with vehicle and **region**, the link to the call a
 - **Facebook:** the button copies the message and opens Facebook's own share dialog, where the user picks their profile or a group (with search). Facebook ignores prefilled text, so the user pastes it.
 - **Limits:** social networks can only build the link card for a publicly reachable URL, not for `localhost`. The native share sheet needs a real phone.
 
+## Improvements after the full review (web, tested in a browser)
+- **Cancel a call** at any moment (got free, other help, not possible, mistake). The assigned Hero, extra Heroes and everybody still being asked get a message; a cancelled call gives no XP and does not count in the leaderboard.
+- **Heroes who come online later** get calls that are still waiting (`rematchOpenCalls` in `src/lib/escalate.ts`, at most every 20 s, calls up to 24 h old). One-tap **online/offline** on the Hero screen.
+- **Messages to the adventurer** when a Hero accepts, arrives or finishes, and to the Hero when the adventurer confirms.
+- **One intervention at a time** per Hero; a Hero who was just too late now sees why.
+- **Bad reception**: a call that cannot be sent keeps its photos and position, is sent again once there is a connection (never twice, through a request id) and offers a text message with the position. `public/offline.html` replaces the browser error.
+- **Privacy**: EXIF data (GPS) is removed from every uploaded photo on the server (`src/lib/photo.ts`). A changed phone number must be verified again.
+- **Vehicles**: up to five photos each, shrunk in the browser; "Mijn wagens" on the home screen.
+- **Layout**: bottom tab bar, main action within thumb reach, active intervention or call first. Logging out is on the profile page. The test location button only shows in demo mode.
+
 ## Status of the Android app
 
 The debug APK (0.3.0) has: accept, accept and share, withdraw in the app and on the Android Auto screens. It does not yet have: extra hero requests, the "recovery in progress" step in the car screens, or sharing through the Android share sheet. The plan is to update the whole Android app once in one go.

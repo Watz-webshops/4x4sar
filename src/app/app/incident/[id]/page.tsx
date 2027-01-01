@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { getDb, schema } from '@/lib/db';
 import { requireSession } from '@/lib/session';
 import AutoRefresh from '@/components/AutoRefresh';
-import { closeIncident, demoFastForward } from '@/app/actions';
+import { cancelIncident, closeIncident, demoFastForward } from '@/app/actions';
 import { processEscalations } from '@/lib/escalate';
 import { demoEnabled } from '@/lib/session';
 import { ESCALATION_STEPS } from '@/lib/escalation';
@@ -17,6 +17,7 @@ import { anonymizeLocation } from '@/lib/geo';
 import { regionName } from '@/lib/region';
 import { helperLines, helpersOf } from '@/lib/incident-flow';
 import Confetti from '@/components/Confetti';
+import { CANCEL_REASONS, isFinished } from '@/lib/status';
 import { trackRole } from '@/lib/tracking';
 
 export default async function IncidentPage({ params }: { params: Promise<{ id: string }> }) {
@@ -34,7 +35,8 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
   const responses = await db.select().from(schema.heroResponses).where(eq(schema.heroResponses.incidentId, id));
   let hero: typeof schema.users.$inferSelect | undefined;
   if (inc.assignedHeroId) [hero] = await db.select().from(schema.users).where(eq(schema.users.id, inc.assignedHeroId));
-  const open = inc.status !== 'CLOSED';
+  const cancelled = inc.status === 'CANCELLED';
+  const open = inc.status !== 'CLOSED' && !cancelled;
   const [myReview] = await db.select().from(schema.reviews).where(eq(schema.reviews.incidentId, id))
     .then((rs) => rs.filter((r) => r.reviewerId === s.user.id));
   const helpers = await helpersOf(id);
@@ -43,7 +45,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
   const helpersAsked = helpers.filter((h) => h.status === 'NOTIFIED').length;
   const anon = anonymizeLocation(inc.vehicleLat, inc.vehicleLng, inc.visibilityRadiusM);
   const shareRegion = regionName(anon.lat, anon.lng) ?? `${anon.lat.toFixed(2)}, ${anon.lng.toFixed(2)}`;
-  const done = ['RESOLVED', 'CLOSED'].includes(inc.status);
+  const done = isFinished(inc.status);
   const waiting = ['OPEN', 'MATCHING'].includes(inc.status);
   return (
     <div className="space-y-4">
@@ -58,11 +60,13 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
         </div>
       )}
       <div className="card">
-        <StepStrip status={inc.status} />
+        {!cancelled && <StepStrip status={inc.status} />}
         <p className="mt-3 text-sm text-slate-500">{t('incident.status')}</p>
         <p className="text-2xl font-bold">{t(`status.${inc.status}`)}</p>
-        <p className="text-sm">{t('incident.notified', { n: responses.length })}</p>
-        {hero && (
+        {cancelled && <p className="text-sm">{t('cancel.done')}</p>}
+        {waiting && <p className="text-sm">{t('incident.notified', { n: responses.filter((r) => r.status !== 'QUEUED').length })}</p>}
+        {waiting && responses.length === 0 && <p className="mt-2 rounded bg-amber-50 p-2 text-sm">{t('incident.nobodyYet')}</p>}
+        {hero && !cancelled && (
           <p className="mt-2 rounded bg-emerald-50 p-2">
             {t('incident.comes', { name: hero.name })}{inc.etaMinutes ? ` — ${t('incident.eta', { min: inc.etaMinutes })}` : ''}.{' '}
             <a className="text-xs underline" href={`/app/report?type=USER&id=${hero.id}`}>{t('incident.reportHero')}</a>
@@ -76,11 +80,14 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {photos.map((p) => <img key={p.id} src={`/api/photo/${p.file}`} alt={t('common.photoAlt')} className="h-32 rounded" />)}
       </div>
+      <details className="fold">
+        <summary>{t('incident.timeline')}</summary>
       <ol className="space-y-1 border-l-2 pl-3 text-sm">
         {events.map((e) => (
           <li key={e.id}>{f.dateTime(e.createdAt, { timeStyle: 'medium' })} — {t.has(`event.${e.eventType}`) ? t(`event.${e.eventType}`) : e.eventType}</li>
         ))}
       </ol>
+      </details>
       {waiting && (
         <section className="space-y-2 rounded-lg border bg-white p-4 text-sm">
           <p className="font-semibold">{t('incident.escalation')}</p>
@@ -104,7 +111,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
           {t('incident.sharePrompt')}
         </p>
       )}
-      {!done && (
+      {waiting && (
         <section className="space-y-2">
           <h2 className="font-semibold">{t('incident.shareTitle')}</h2>
           <a className="block text-sm underline" href={`/app/incident/${inc.id}/share`}>{t('sharePreview.link')}</a>
@@ -116,10 +123,23 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
         ? <p className="rounded bg-green-50 p-2 text-sm">{t('incident.rated', { name: hero.name, rating: myReview.rating })}</p>
         : <ReviewForm incidentId={inc.id} label={t('incident.reviewQuestion', { name: hero.name })} />)}
       {['ARRIVED', 'RECOVERING'].includes(inc.status) && (
-        <form action={confirmHelped}>
+        <form action={confirmHelped} className="dock">
           <input type="hidden" name="incidentId" value={inc.id} />
           <button className="btn-primary">{t('incident.helped')}</button>
         </form>
+      )}
+      {!done && !cancelled && (
+        <details className="fold">
+          <summary>{t('cancel.open')}</summary>
+          <form action={cancelIncident} className="card space-y-2">
+            <input type="hidden" name="incidentId" value={inc.id} />
+            <p className="text-sm">{t(hero ? 'cancel.infoHero' : 'cancel.info')}</p>
+            {CANCEL_REASONS.map((r, i) => (
+              <label key={r} className="flex min-h-11 items-center gap-3"><input type="radio" name="reason" value={r} defaultChecked={i === 0} className="h-5 w-5" /> {t(`cancel.${r}`)}</label>
+            ))}
+            <button className="btn-secondary">{t('cancel.confirm')}</button>
+          </form>
+        </details>
       )}
       {inc.status === 'RESOLVED' && (
         <form action={closeIncident}>

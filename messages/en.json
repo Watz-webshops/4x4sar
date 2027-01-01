@@ -17,7 +17,8 @@
     "ARRIVED": "Arrived",
     "RECOVERING": "Recovery in progress",
     "RESOLVED": "Resolved",
-    "CLOSED": "Closed"
+    "CLOSED": "Closed",
+    "CANCELLED": "Cancelled"
   },
   "event": {
     "INCIDENT_CREATED": "Call created",
@@ -37,7 +38,8 @@
     "HERO_WITHDREW": "The Hero cannot come after all, we keep searching",
     "SUPPORT_REQUESTED": "Extra Heroes requested",
     "HELPER_JOINED": "Extra Hero joined",
-    "HELPER_LEFT": "Extra Hero left"
+    "HELPER_LEFT": "Extra Hero left",
+    "INCIDENT_CANCELLED": "Call cancelled"
   },
   "equipment": {
     "winch": "Winch",
@@ -120,7 +122,10 @@
     "leaderboard": "Leaderboard",
     "moderation": "Moderation",
     "switchTo": "Switch to {role}",
-    "logout": "Log out"
+    "logout": "Log out",
+    "nav": "Main menu",
+    "home": "Home",
+    "logoutLong": "Log out"
   },
   "push": {
     "unsupported": "Notifications unavailable",
@@ -134,7 +139,8 @@
   "dashboard": {
     "needHelp": "I NEED HELP",
     "myCalls": "My calls",
-    "none": "No calls yet."
+    "none": "No calls yet.",
+    "openCall": "Open your current call"
   },
   "help": {
     "title": "Need help",
@@ -144,7 +150,7 @@
     "testLocation": "Use test location",
     "locating": "Finding location...",
     "gpsFound": "GPS location found",
-    "gpsFailed": "GPS not available. Use the test location.",
+    "gpsFailed": "No GPS. Allow location in your browser, move to open ground and tap again.",
     "testLocationUsed": "Test location (Brussels)",
     "step2": "2. Photo (at least 1)",
     "photoReady": "Photo ready ({kb} kB)",
@@ -163,7 +169,18 @@
     "meetingSet": "Meeting point: {lat}, {lng}",
     "meetingGps": "My current position",
     "meetingClear": "Clear",
-    "activeLimit": "You already have the maximum number of open calls. Close one first."
+    "activeLimit": "You already have the maximum number of open calls. Close one first.",
+    "emergency": "Anyone hurt or in danger?",
+    "call112": "Call 112",
+    "needLocation": "Still needed: your location",
+    "needPhoto": "Still needed: at least 1 photo",
+    "needDisclaimer": "Still needed: your agreement",
+    "errDisclaimer": "Please agree to the terms first.",
+    "errLocation": "Your location is missing. Tap GPS and try again.",
+    "errPhoto": "This photo cannot be read. Take a new one.",
+    "errOffline": "Sending failed: no or poor signal. Your details stay here and we try again once there is a connection. A text message often still works.",
+    "sms": "Text your position",
+    "smsText": "I am stuck with my 4x4 and need help. My position: {url}"
   },
   "incident": {
     "status": "Status",
@@ -185,7 +202,9 @@
     "rated": "You gave {name} {rating}★. Thanks!",
     "reviewQuestion": "How was the help from {name}?",
     "confirmClose": "Confirm resolved and close",
-    "helped": "I have been helped"
+    "helped": "I have been helped",
+    "nobodyYet": "No Hero is online near you right now. As soon as someone comes online, they get your call. Share it yourself in the meantime.",
+    "timeline": "Call history"
   },
   "hero": {
     "availability": "Availability",
@@ -228,7 +247,16 @@
     "withdrawReason": "Reason",
     "withdrawConfirm": "Confirm: I cannot come",
     "acceptShare": "Accept and share location",
-    "acceptShareInfo": "Sharing updates your status automatically and lets the adventurer see you coming. You can stop any time."
+    "acceptShareInfo": "Sharing updates your status automatically and lets the adventurer see you coming. You can stop any time.",
+    "result": {
+      "TAKEN": "Another Hero was just ahead of you, or the call has stopped.",
+      "BUSY": "You are already on a call. Finish that one first."
+    },
+    "goOnline": "Go online",
+    "goOffline": "Go offline",
+    "offlineHint": "You get no calls right now.",
+    "onlineHint": "You get calls near you.",
+    "waitedFor": "Waiting for {min} min"
   },
   "review": {
     "comment": "Feedback (optional)",
@@ -287,7 +315,10 @@
     "photosHint": "Up to {max} photos; pick several at once.",
     "vehiclePhoto": "Vehicle photo (optional)",
     "codeRate": "Too many codes requested. Try again later.",
-    "codeFailed": "The SMS could not be sent. Check your number (with country code, e.g. +32...)."
+    "codeFailed": "The SMS could not be sent. Check your number (with country code, e.g. +32...).",
+    "photosBusy": "Shrinking photos, one moment.",
+    "photosType": "One of the photos could not be read. Use JPG or PNG.",
+    "photosRate": "You reached today’s photo limit. Try again tomorrow."
   },
   "leaderboard": {
     "always": "All time",
@@ -346,7 +377,16 @@
     "withdrewBody": "We are looking for another Hero right away.",
     "supportTitle": "Extra help needed {km} km away",
     "helperJoinedTitle": "An extra Hero is coming to help",
-    "helperJoinedBody": "Extra help is on its way to the spot."
+    "helperJoinedBody": "Extra help is on its way to the spot.",
+    "acceptedTitle": "{name} is coming to help",
+    "acceptedBody": "Estimated arrival: {min} min.",
+    "arrivedTitle": "{name} has arrived",
+    "arrivedBody": "Agree together how to do it.",
+    "doneTitle": "Recovery finished",
+    "doneBody": "Rate your Hero.",
+    "confirmedTitle": "Recovery confirmed, well done!",
+    "confirmedBody": "The adventurer confirms the help.",
+    "cancelledTitle": "Call cancelled, no need to go"
   },
   "admin": {
     "nav": {
@@ -513,5 +553,24 @@
     "p2": "No name, phone number or plate.",
     "back": "Back to the call",
     "link": "See a preview of your message"
+  },
+  "cancel": {
+    "open": "Cancel the call",
+    "info": "No help needed any more? Heroes who got your call are told right away.",
+    "infoHero": "Your Hero is already working on your call and is told right away.",
+    "FREED": "I got free myself",
+    "OTHER_HELP": "I got other help",
+    "NOT_POSSIBLE": "It cannot be done, I am calling a tow truck",
+    "MISTAKE": "The call was a mistake",
+    "confirm": "Yes, cancel my call",
+    "done": "Your call has stopped. You can always place a new one."
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "Please try again. If it keeps failing, go to the home screen.",
+    "retry": "Try again",
+    "home": "Go to home",
+    "notFound": "This page does not exist",
+    "notFoundBody": "The link is wrong, or you have no access to it."
   }
 }

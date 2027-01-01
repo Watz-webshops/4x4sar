@@ -3,6 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import { processEscalations } from '@/lib/escalate';
+import { isWaiting } from '@/lib/status';
 import { TRACKABLE as ACTIVE } from '@/lib/tracking';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,7 @@ export async function GET() {
     .where(and(eq(R.heroId, s.user.id), eq(R.status, 'NOTIFIED')));
   const calls = [];
   for (const { inc, resp } of rows) {
-    if (inc.assignedHeroId) continue;
+    if (inc.assignedHeroId || !isWaiting(inc.status)) continue;
     const [v] = inc.vehicleId ? await db.select().from(V).where(eq(V.id, inc.vehicleId)) : [];
     calls.push({
       incidentId: inc.id, distanceKm: resp.distanceKm, urgency: inc.urgency,

@@ -1,4 +1,4 @@
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, ne } from 'drizzle-orm';
 import { getDb, schema } from './db';
 import { brusselsHour, FAST_MINUTES, isNightHour, type HeroStats } from './gamification';
 
@@ -39,5 +39,5 @@ export async function loadHeroStats(userId: string): Promise<HeroStats> {
 
 export async function countCalls(userId: string): Promise<number> {
   const db = await getDb();
-  return (await db.select({ id: incidents.id }).from(incidents).where(eq(incidents.ownerId, userId))).length;
+  return (await db.select({ id: incidents.id }).from(incidents).where(and(eq(incidents.ownerId, userId), ne(incidents.status, 'CANCELLED')))).length;
 }

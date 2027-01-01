@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import { asc, eq } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
 import { getDb, schema } from '@/lib/db';
+import { isInactive, isWaiting } from '@/lib/status';
 import { toPublicIncidentView } from '@/lib/views';
 import ShareButtons from '@/components/ShareButtons';
 import AutoRefresh from '@/components/AutoRefresh';
@@ -46,7 +47,7 @@ export default async function PublicIncident({ params }: { params: Promise<{ id:
   if (!v) notFound();
   const t = await getTranslations();
   const f = await getFormatter();
-  const active = !['RESOLVED', 'CLOSED'].includes(v.status);
+  const active = !isInactive(v.status);
   const pad = (v.map.radiusM * 3) / 111_320;
   const bbox = `${v.map.lng - pad * 1.5},${v.map.lat - pad},${v.map.lng + pad * 1.5},${v.map.lat + pad}`;
   return (
@@ -74,13 +75,13 @@ export default async function PublicIncident({ params }: { params: Promise<{ id:
           <li key={i}>{f.dateTime(new Date(e.at), { timeStyle: 'medium' })} — {t.has(`event.${e.type}`) ? t(`event.${e.type}`) : e.type}</li>
         ))}
       </ol>
-      {active && (
+      {isWaiting(v.status) && (
         <a href="/app/hero" className="block rounded-lg bg-emerald-700 p-4 text-center text-lg font-bold text-white">{t('public.cta')}</a>
       )}
       <p className="text-sm"><a className="underline" href={`/app/report?type=INCIDENT&id=${v.id}`}>{t('public.reportIncident')}</a>
         {v.photos.length > 0 && <> · <a className="underline" href={`/app/report?type=PHOTO&id=${v.photos[0].split('/').pop()}`}>{t('public.reportPhoto')}</a></>}</p>
-      <h2 className="font-semibold">{t('public.share')}</h2>
-      <ShareButtons incidentId={v.id} path={`/incident/${v.id}`} photo={v.photos[0]} text={t('public.shareText', { vehicle: v.vehicleType ? `: ${v.vehicleType}` : '', region: v.region ?? `${v.map.lat.toFixed(2)}, ${v.map.lng.toFixed(2)}` })} />
+      {active && <h2 className="font-semibold">{t('public.share')}</h2>}
+      {active && <ShareButtons incidentId={v.id} path={`/incident/${v.id}`} photo={v.photos[0]} text={t('public.shareText', { vehicle: v.vehicleType ? `: ${v.vehicleType}` : '', region: v.region ?? `${v.map.lat.toFixed(2)}, ${v.map.lng.toFixed(2)}` })} />}
     </main>
   );
 }

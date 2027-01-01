@@ -17,7 +17,8 @@
     "ARRIVED": "Vor Ort",
     "RECOVERING": "Bergung läuft",
     "RESOLVED": "Gelöst",
-    "CLOSED": "Geschlossen"
+    "CLOSED": "Geschlossen",
+    "CANCELLED": "Abgebrochen"
   },
   "event": {
     "INCIDENT_CREATED": "Hilferuf erstellt",
@@ -37,7 +38,8 @@
     "HERO_WITHDREW": "Der Hero kann doch nicht kommen, wir suchen weiter",
     "SUPPORT_REQUESTED": "Zusätzliche Heroes angefragt",
     "HELPER_JOINED": "Zusätzlicher Hero dabei",
-    "HELPER_LEFT": "Zusätzlicher Hero ist gegangen"
+    "HELPER_LEFT": "Zusätzlicher Hero ist gegangen",
+    "INCIDENT_CANCELLED": "Hilferuf abgebrochen"
   },
   "equipment": {
     "winch": "Seilwinde",
@@ -120,7 +122,10 @@
     "leaderboard": "Rangliste",
     "moderation": "Moderation",
     "switchTo": "Wechsle zu {role}",
-    "logout": "Abmelden"
+    "logout": "Abmelden",
+    "nav": "Hauptmenü",
+    "home": "Start",
+    "logoutLong": "Abmelden"
   },
   "push": {
     "unsupported": "Benachrichtigungen nicht verfügbar",
@@ -134,7 +139,8 @@
   "dashboard": {
     "needHelp": "ICH BRAUCHE HILFE",
     "myCalls": "Meine Hilferufe",
-    "none": "Noch keine Hilferufe."
+    "none": "Noch keine Hilferufe.",
+    "openCall": "Laufenden Hilferuf öffnen"
   },
   "help": {
     "title": "Hilfe benötigt",
@@ -144,7 +150,7 @@
     "testLocation": "Testposition verwenden",
     "locating": "Standort wird bestimmt...",
     "gpsFound": "GPS-Standort gefunden",
-    "gpsFailed": "GPS nicht verfügbar. Verwende die Testposition.",
+    "gpsFailed": "Kein GPS. Erlaube den Standort im Browser, geh ins Freie und tippe erneut.",
     "testLocationUsed": "Testposition (Brüssel)",
     "step2": "2. Foto (mindestens 1)",
     "photoReady": "Foto bereit ({kb} kB)",
@@ -163,7 +169,18 @@
     "meetingSet": "Treffpunkt: {lat}, {lng}",
     "meetingGps": "Meine aktuelle Position",
     "meetingClear": "Löschen",
-    "activeLimit": "Du hast bereits die maximale Anzahl offener Hilferufe. Schließe zuerst einen ab."
+    "activeLimit": "Du hast bereits die maximale Anzahl offener Hilferufe. Schließe zuerst einen ab.",
+    "emergency": "Verletzte oder Gefahr?",
+    "call112": "112 anrufen",
+    "needLocation": "Fehlt noch: dein Standort",
+    "needPhoto": "Fehlt noch: mindestens 1 Foto",
+    "needDisclaimer": "Fehlt noch: deine Zustimmung",
+    "errDisclaimer": "Bitte stimme zuerst den Bedingungen zu.",
+    "errLocation": "Dein Standort fehlt. Tippe auf GPS und versuche es erneut.",
+    "errPhoto": "Dieses Foto ist nicht lesbar. Mach ein neues.",
+    "errOffline": "Senden fehlgeschlagen: kein oder schlechter Empfang. Deine Angaben bleiben erhalten und wir versuchen es erneut, sobald es geht. Eine SMS klappt oft noch.",
+    "sms": "Standort per SMS senden",
+    "smsText": "Ich stecke mit meinem 4x4 fest und brauche Hilfe. Mein Standort: {url}"
   },
   "incident": {
     "status": "Status",
@@ -185,7 +202,9 @@
     "rated": "Du hast {name} {rating}★ gegeben. Danke!",
     "reviewQuestion": "Wie war die Hilfe von {name}?",
     "confirmClose": "Als gelöst bestätigen und schließen",
-    "helped": "Mir ist geholfen worden"
+    "helped": "Mir ist geholfen worden",
+    "nobodyYet": "Gerade ist kein Hero in deiner Nähe online. Sobald jemand online kommt, erhält er deinen Hilferuf. Teile ihn inzwischen selbst.",
+    "timeline": "Verlauf des Hilferufs"
   },
   "hero": {
     "availability": "Verfügbarkeit",
@@ -228,7 +247,16 @@
     "withdrawReason": "Grund",
     "withdrawConfirm": "Bestätigen: Ich kann nicht kommen",
     "acceptShare": "Annehmen und Standort teilen",
-    "acceptShareInfo": "Mit Teilen folgt dein Status automatisch und der Abenteurer sieht dich kommen. Du kannst jederzeit stoppen."
+    "acceptShareInfo": "Mit Teilen folgt dein Status automatisch und der Abenteurer sieht dich kommen. Du kannst jederzeit stoppen.",
+    "result": {
+      "TAKEN": "Ein anderer Hero war schneller, oder der Hilferuf ist beendet.",
+      "BUSY": "Du bist bereits im Einsatz. Schließe ihn zuerst ab."
+    },
+    "goOnline": "Online gehen",
+    "goOffline": "Offline gehen",
+    "offlineHint": "Du bekommst gerade keine Hilferufe.",
+    "onlineHint": "Du bekommst Hilferufe in deiner Nähe.",
+    "waitedFor": "Wartet seit {min} Min."
   },
   "review": {
     "comment": "Feedback (optional)",
@@ -287,7 +315,10 @@
     "photosHint": "Bis zu {max} Fotos; wähle mehrere auf einmal.",
     "vehiclePhoto": "Fahrzeugfoto (optional)",
     "codeRate": "Zu viele Codes angefordert. Versuche es später erneut.",
-    "codeFailed": "Die SMS konnte nicht gesendet werden. Prüfe deine Nummer (mit Ländervorwahl, z. B. +32...)."
+    "codeFailed": "Die SMS konnte nicht gesendet werden. Prüfe deine Nummer (mit Ländervorwahl, z. B. +32...).",
+    "photosBusy": "Fotos werden verkleinert, einen Moment.",
+    "photosType": "Eines der Fotos war nicht lesbar. Nutze JPG oder PNG.",
+    "photosRate": "Du hast das heutige Fotolimit erreicht. Versuche es morgen erneut."
   },
   "leaderboard": {
     "always": "Immer",
@@ -346,7 +377,16 @@
     "withdrewBody": "Wir suchen sofort einen anderen Hero.",
     "supportTitle": "Zusätzliche Hilfe gesucht, {km} km entfernt",
     "helperJoinedTitle": "Ein zusätzlicher Hero kommt helfen",
-    "helperJoinedBody": "Zusätzliche Hilfe ist auf dem Weg."
+    "helperJoinedBody": "Zusätzliche Hilfe ist auf dem Weg.",
+    "acceptedTitle": "{name} kommt dir helfen",
+    "acceptedBody": "Geschätzte Ankunft: {min} Min.",
+    "arrivedTitle": "{name} ist vor Ort",
+    "arrivedBody": "Sprecht ab, wie ihr vorgeht.",
+    "doneTitle": "Bergung abgeschlossen",
+    "doneBody": "Bewerte deinen Hero.",
+    "confirmedTitle": "Bergung bestätigt, gut gemacht!",
+    "confirmedBody": "Der Abenteurer bestätigt die Hilfe.",
+    "cancelledTitle": "Hilferuf abgebrochen, du musst nicht losfahren"
   },
   "admin": {
     "nav": {
@@ -513,5 +553,24 @@
     "p2": "Kein Name, keine Telefonnummer, kein Kennzeichen.",
     "back": "Zurück zum Hilferuf",
     "link": "Vorschau deiner Nachricht ansehen"
+  },
+  "cancel": {
+    "open": "Hilferuf abbrechen",
+    "info": "Keine Hilfe mehr nötig? Benachrichtigte Heroes erfahren es sofort.",
+    "infoHero": "Dein Hero kümmert sich bereits um deinen Hilferuf und wird sofort informiert.",
+    "FREED": "Ich bin selbst freigekommen",
+    "OTHER_HELP": "Ich habe andere Hilfe bekommen",
+    "NOT_POSSIBLE": "Es klappt nicht, ich rufe den Abschleppdienst",
+    "MISTAKE": "Der Hilferuf war ein Versehen",
+    "confirm": "Ja, Hilferuf abbrechen",
+    "done": "Dein Hilferuf ist beendet. Du kannst jederzeit einen neuen senden."
+  },
+  "error": {
+    "title": "Etwas ist schiefgelaufen",
+    "body": "Versuche es erneut. Klappt es weiterhin nicht, geh zum Startbildschirm.",
+    "retry": "Erneut versuchen",
+    "home": "Zum Startbildschirm",
+    "notFound": "Diese Seite gibt es nicht",
+    "notFoundBody": "Der Link stimmt nicht, oder du hast keinen Zugriff."
   }
 }

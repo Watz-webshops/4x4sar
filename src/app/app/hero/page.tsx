@@ -1,27 +1,27 @@
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { and, eq, inArray, ne } from 'drizzle-orm';
+import { and, eq, inArray, notInArray } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { requireSession } from '@/lib/session';
 import AutoRefresh from '@/components/AutoRefresh';
-import { acceptIncident, acceptSupport, advanceIncident, declineIncident, declineSupport, leaveSupport, requestSupport, withdrawIncident } from '@/app/actions';
+import { setAvailability, acceptIncident, acceptSupport, advanceIncident, declineIncident, declineSupport, leaveSupport, requestSupport, withdrawIncident } from '@/app/actions';
 import { navLinks } from '@/lib/nav';
 import { helperLines, helpersOf } from '@/lib/incident-flow';
 import { MAX_HELPERS, SUPPORT_NEEDS } from '@/lib/support';
 import ReviewForm from '@/components/ReviewForm';
 import LiveLocation from '@/components/LiveLocation';
 import LiveTrack from '@/components/LiveTrack';
+import StepStrip from '@/components/StepStrip';
 import LevelCard from '@/components/LevelCard';
 import { loadHeroStats } from '@/lib/gamification-data';
 import EtaField from '@/components/EtaField';
 import { suggestEta, trackRole } from '@/lib/tracking';
 import { toHeroIncidentView } from '@/lib/views';
+import { FINISHED, INACTIVE, isInactive, isWaiting } from '@/lib/status';
 import { processEscalations } from '@/lib/escalate';
 import { desc } from 'drizzle-orm';
 
-const NEXT_STATES = ['ASSIGNED', 'EN_ROUTE', 'ARRIVED', 'RECOVERING'];
-
-export default async function HeroPage({ searchParams }: { searchParams: Promise<{ share?: string; support?: string; helpShare?: string }> }) {
-  const { share, support, helpShare } = await searchParams;
+export default async function HeroPage({ searchParams }: { searchParams: Promise<{ share?: string; result?: string; support?: string; helpShare?: string }> }) {
+  const { share, result, support, helpShare } = await searchParams;
   const s = await requireSession();
   const t = await getTranslations();
   const f = await getFormatter();
@@ -33,7 +33,11 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
   const calls = await db.select({ inc: I, resp: R }).from(R).innerJoin(I, eq(R.incidentId, I.id))
     .where(and(eq(R.heroId, s.user.id), eq(R.status, 'NOTIFIED')));
   const mineActive = await db.select().from(I)
-    .where(and(eq(I.assignedHeroId, s.user.id), ne(I.status, 'RESOLVED'), ne(I.status, 'CLOSED')));
+    .where(and(eq(I.assignedHeroId, s.user.id), notInArray(I.status, [...INACTIVE])));
+  // Calls somebody else took stay visible briefly, so a hero who was still deciding sees why; after that they are noise.
+  const shown = calls.filter(({ inc }) => isWaiting(inc.status)
+    || (!isInactive(inc.status) && !!inc.assignedAt && Date.now() - inc.assignedAt.getTime() < 10 * 60_000))
+    .sort((a, b) => Number(isWaiting(b.inc.status)) - Number(isWaiting(a.inc.status)) || a.resp.distanceKm - b.resp.distanceKm);
 
   // Extra-hero requests addressed to me, and calls where I already joined as an extra hero.
   const H2 = schema.incidentHelpers;
@@ -45,14 +49,16 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
     if (taken < MAX_HELPERS) supportOpen.push(c);
   }
   const helping = await db.select({ inc: I, h: H2 }).from(H2).innerJoin(I, eq(H2.incidentId, I.id))
-    .where(and(eq(H2.heroId, s.user.id), eq(H2.status, 'ACCEPTED'), ne(I.status, 'RESOLVED'), ne(I.status, 'CLOSED')));
+    .where(and(eq(H2.heroId, s.user.id), eq(H2.status, 'ACCEPTED'), notInArray(I.status, [...INACTIVE])));
 
   const history = (await db.select().from(I)
-    .where(and(eq(I.assignedHeroId, s.user.id), inArray(I.status, ['RESOLVED', 'CLOSED'])))).slice(0, 5);
+    .where(and(eq(I.assignedHeroId, s.user.id), inArray(I.status, [...FINISHED]))).orderBy(desc(I.createdAt)).limit(5));
   const myReviews = await db.select().from(schema.reviews).where(eq(schema.reviews.reviewerId, s.user.id));
 
   const log = await db.select().from(schema.notifications)
     .where(eq(schema.notifications.userId, s.user.id)).orderBy(desc(schema.notifications.createdAt)).limit(6);
+
+  const busy = mineActive.length > 0 || helping.length > 0;
 
   async function photosOf(id: string) {
     return db.select().from(P).where(eq(P.incidentId, id));
@@ -60,26 +66,30 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
   async function vehicleOf(vid: string | null) {
     if (!vid) return null;
     const [v] = await db.select().from(V).where(eq(V.id, vid));
-    return v ? `${v.brand} ${v.model}` : null;
+    return v ? `${v.brand} ${v.model}${v.weightKg ? ` · ${v.weightKg} kg` : ''}` : null;
   }
 
   return (
     <div className="space-y-5">
       <AutoRefresh seconds={3} />
-      <LevelCard stats={await loadHeroStats(s.user.id)} name={s.user.name} />
-      <p className="text-sm">{t('hero.availability')}: <b>{profile ? t(`availability.${profile.availability}`) : t('hero.notAvailable')}</b></p>
-
-      <LiveLocation />
-
-      <h2 className="font-semibold">{t('hero.myInterventions')}</h2>
-      {mineActive.length === 0 && <p className="text-slate-500">{t('hero.noneActive')}</p>}
+      {(result === 'TAKEN' || result === 'NOT_NOTIFIED' || result === 'BUSY') && (
+        <p role="status" className="rounded-lg border-2 border-trail-500 bg-white p-3 text-sm">{t(`hero.result.${result === 'BUSY' ? 'BUSY' : 'TAKEN'}`)}</p>
+      )}
+      {mineActive.length > 0 && <h1 className="text-xl font-bold">{t('hero.myInterventions')}</h1>}
       {await Promise.all(mineActive.map(async (i) => {
         const view = toHeroIncidentView(i, null, s.user.id);
         const loc = view.exactLocation;
         const meet = view.meetingLocation;
         return (
-        <div key={i.id} className="space-y-2 rounded-lg border bg-white p-4">
-          <p><b>{t(`status.${view.status}`)}</b></p>
+        <div key={i.id} className="card space-y-3 border-trail-500">
+          <StepStrip status={i.status} />
+          <p className="text-2xl font-bold">{t(`status.${view.status}`)}</p>
+          <p className="text-sm">🚙 {await vehicleOf(i.vehicleId) ?? t('common.unknownVehicle')}</p>
+          {view.description && <p className="text-sm">{view.description}</p>}
+          <div className="flex gap-2 overflow-x-auto">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {(await photosOf(i.id)).map((p) => <img key={p.id} src={`/api/photo/${p.file}`} alt={t('common.photoAlt')} className="h-28 rounded" />)}
+          </div>
           {loc && <p className="text-sm">{t('hero.exactLocation')}: {loc.lat.toFixed(5)}, {loc.lng.toFixed(5)}{' '}
             (<a className="underline" target="_blank" href={`https://www.openstreetmap.org/?mlat=${loc.lat}&mlon=${loc.lng}#map=16/${loc.lat}/${loc.lng}`}>{t('hero.map')}</a>)</p>}
           {meet && <p className="text-sm">{t('hero.meeting')}: {meet.lat.toFixed(5)}, {meet.lng.toFixed(5)}{' '}
@@ -88,15 +98,15 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
           {['ASSIGNED', 'EN_ROUTE'].includes(i.status) && (
             <>
               <p className="rounded-lg bg-slate-100 p-3 text-sm">{t('hero.autoHint')}</p>
-              <details className="text-sm">
-                <summary className="cursor-pointer underline">{t('hero.manual')}</summary>
+              <details className="fold text-sm">
+                <summary>{t('hero.manual')}</summary>
                 <form action={advanceIncident} className="mt-2">
                   <input type="hidden" name="incidentId" value={i.id} />
-                  <button className="w-full rounded-xl border-2 p-3">{t(`hero.next.${i.status}`)}</button>
+                  <button className="btn-secondary">{t(`hero.next.${i.status}`)}</button>
                 </form>
               </details>
-              <details className="text-sm">
-                <summary className="cursor-pointer underline">{t('hero.withdraw')}</summary>
+              <details className="fold text-sm">
+                <summary>{t('hero.withdraw')}</summary>
                 <form action={withdrawIncident} className="mt-2 space-y-2 rounded-lg border-2 p-3">
                   <input type="hidden" name="incidentId" value={i.id} />
                   <p className="text-slate-600">{t('hero.withdrawInfo')}</p>
@@ -109,7 +119,7 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
             </>
           )}
           {['ARRIVED', 'RECOVERING'].includes(i.status) && (
-            <form action={advanceIncident}>
+            <form action={advanceIncident} className="dock">
               <input type="hidden" name="incidentId" value={i.id} />
               <button className="btn-primary">{t('hero.next.RECOVERING')}</button>
             </form>
@@ -125,7 +135,7 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
                 {(joined > 0 || asked > 0) && <p className="rounded-lg bg-moss-100 p-2">🤝 {t('support.status', { joined, asked })}{lines.filter((l) => l.eta).map((l) => <span key={l.name} className="block">{t('support.helperLine', { name: l.name, min: l.eta! })}</span>)}</p>}
                 {joined < MAX_HELPERS && asked === 0 && (
                   <details>
-                    <summary className="cursor-pointer underline">🤝 {t('support.ask')}</summary>
+                    <summary className="btn-secondary cursor-pointer list-none">🤝 {t('support.ask')}</summary>
                     <form action={requestSupport} className="mt-2 space-y-2 rounded-lg border-2 p-3">
                       <input type="hidden" name="incidentId" value={i.id} />
                       <p className="text-slate-600">{t('support.info', { max: MAX_HELPERS })}</p>
@@ -144,58 +154,10 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
             <form action={advanceIncident} className="text-sm">
               <input type="hidden" name="incidentId" value={i.id} />
               <input type="hidden" name="step" value="start" />
-              <button className="underline">{t('hero.next.ARRIVED')}</button>
+              <button className="btn-quiet">{t('hero.next.ARRIVED')}</button>
             </form>
           )}
         </div>
-        );
-      }))}
-
-      <h2 className="font-semibold">{t('hero.history')}</h2>
-      {history.length === 0 && <p className="text-slate-500">{t('hero.noHistory')}</p>}
-      {history.map((i) => {
-        const mine = myReviews.find((r) => r.incidentId === i.id);
-        return mine ? (
-          <p key={i.id} className="rounded bg-green-50 p-2 text-sm">{t('hero.finished', { rating: mine.rating })}</p>
-        ) : (
-          <ReviewForm key={i.id} incidentId={i.id} label={t('hero.reviewAdventurer')} />
-        );
-      })}
-
-      <h2 className="font-semibold">{t('hero.newCalls')}</h2>
-      {calls.length === 0 && <p className="text-slate-500">{t('hero.noCalls')}</p>}
-      {await Promise.all(calls.map(async ({ inc, resp }) => {
-        const photos = await photosOf(inc.id);
-        const veh = await vehicleOf(inc.vehicleId);
-        const taken = !!inc.assignedHeroId;
-        return (
-          <div key={inc.id} className="space-y-2 rounded-lg border bg-white p-4">
-            <p className="font-bold">{t('hero.callTitle', { km: resp.distanceKm })}</p>
-            <p className="text-sm text-slate-600">{veh ?? t('common.unknownVehicle')} · {t('hero.score', { score: resp.score })}{inc.urgency ? ` · ${t(`urgency.${inc.urgency}`)}` : ''}</p>
-            {inc.description && <p className="text-sm">{inc.description}</p>}
-            <div className="flex gap-2 overflow-x-auto">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {photos.map((p) => <img key={p.id} src={`/api/photo/${p.file}`} alt={t('common.photoAlt')} className="h-28 rounded" />)}
-            </div>
-            {taken ? (
-              <p className="rounded bg-amber-50 p-2 text-sm">{t('hero.alreadyAssigned')}</p>
-            ) : (
-              <div className="space-y-2">
-                <form action={acceptIncident} className="space-y-2">
-                  <input type="hidden" name="incidentId" value={inc.id} />
-                  <EtaField base={suggestEta(resp.distanceKm)} />
-                  {/* Two explicit choices: sharing the position is never implied by a plain accept. */}
-                  <button name="share" value="1" className="btn-primary">📡 {t('hero.acceptShare')}</button>
-                  <button name="share" value="0" className="w-full rounded-xl border-2 bg-white p-3 font-semibold">{t('hero.accept')}</button>
-                  <p className="text-xs text-slate-500">{t('hero.acceptShareInfo')}</p>
-                </form>
-                <form action={declineIncident}>
-                  <input type="hidden" name="incidentId" value={inc.id} />
-                  <button className="w-full rounded-xl p-2 text-sm underline">{t('hero.decline')}</button>
-                </form>
-              </div>
-            )}
-          </div>
         );
       }))}
 
@@ -223,7 +185,7 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
         );
       })}
 
-      {supportOpen.map(({ inc, h }) => (
+      {!busy && supportOpen.map(({ inc, h }) => (
         <div key={inc.id} className="card space-y-2 border-trail-500">
           <p className="font-bold">🤝 {t('notify.supportTitle', { km: h.distanceKm })}</p>
           <p className="text-sm">{t(`support.need.${h.need}`)}</p>
@@ -231,22 +193,90 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
             <input type="hidden" name="incidentId" value={inc.id} />
             <EtaField base={suggestEta(h.distanceKm)} />
             <button name="share" value="1" className="btn-primary">📡 {t('support.acceptShare')}</button>
-            <button name="share" value="0" className="w-full rounded-xl border-2 bg-white p-3 font-semibold">{t('support.accept')}</button>
+            <button name="share" value="0" className="btn-secondary">{t('support.accept')}</button>
           </form>
           <form action={declineSupport}>
             <input type="hidden" name="incidentId" value={inc.id} />
-            <button className="w-full p-2 text-sm underline">{t('hero.decline')}</button>
+            <button className="btn-quiet">{t('hero.decline')}</button>
           </form>
         </div>
       ))}
 
-      <h2 className="font-semibold">{t('hero.notifLog')}</h2>
+      {!busy && <h1 className="text-xl font-bold">{t('hero.newCalls')}</h1>}
+      {!busy && shown.length === 0 && supportOpen.length === 0 && <p className="text-slate-500">{t('hero.noCalls')}</p>}
+      {!busy && await Promise.all(shown.map(async ({ inc, resp }) => {
+        const photos = await photosOf(inc.id);
+        const veh = await vehicleOf(inc.vehicleId);
+        const taken = !!inc.assignedHeroId;
+        return (
+          <div key={inc.id} className="space-y-2 rounded-lg border bg-white p-4">
+            <p className="text-xl font-bold">{t('hero.callTitle', { km: resp.distanceKm })}</p>
+            <p className="text-sm text-slate-600">{veh ?? t('common.unknownVehicle')}{inc.urgency ? ` · ${t(`urgency.${inc.urgency}`)}` : ''}</p>
+            {!taken && <p className="text-sm text-slate-600">{t('hero.waitedFor', { min: Math.max(0, Math.floor((Date.now() - inc.createdAt.getTime()) / 60_000)) })}</p>}
+            {inc.description && <p className="text-sm">{inc.description}</p>}
+            <div className="flex gap-2 overflow-x-auto">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {photos.map((p) => <img key={p.id} src={`/api/photo/${p.file}`} alt={t('common.photoAlt')} className="h-28 rounded" />)}
+            </div>
+            {taken ? (
+              <p className="rounded bg-amber-50 p-2 text-sm">{t('hero.alreadyAssigned')}</p>
+            ) : (
+              <div className="space-y-2">
+                <form action={acceptIncident} className="space-y-2">
+                  <input type="hidden" name="incidentId" value={inc.id} />
+                  <EtaField base={suggestEta(resp.distanceKm)} />
+                  {/* Two explicit choices: sharing the position is never implied by a plain accept. */}
+                  <button name="share" value="1" className="btn-primary">📡 {t('hero.acceptShare')}</button>
+                  <button name="share" value="0" className="btn-secondary">{t('hero.accept')}</button>
+                  <p className="text-xs text-slate-500">{t('hero.acceptShareInfo')}</p>
+                </form>
+                <form action={declineIncident}>
+                  <input type="hidden" name="incidentId" value={inc.id} />
+                  <button className="btn-quiet">{t('hero.decline')}</button>
+                </form>
+              </div>
+            )}
+          </div>
+        );
+      }))}
+
+      <section className="card flex items-center justify-between gap-3" data-testid="availability">
+        <div>
+          <p className="font-bold"><span aria-hidden>{profile?.availability === 'ONLINE' ? '🟢' : profile?.availability === 'BUSY' ? '🟠' : '⚪'}</span> {profile ? t(`availability.${profile.availability}`) : t('hero.notAvailable')}</p>
+          {profile?.availability !== 'BUSY' && <p className="text-sm text-slate-600">{t(profile?.availability === 'ONLINE' ? 'hero.onlineHint' : 'hero.offlineHint')}</p>}
+        </div>
+        {profile && !(busy && profile.availability === 'BUSY') && (
+          <form action={setAvailability}>
+            <input type="hidden" name="to" value={profile.availability === 'OFFLINE' || profile.availability === 'BUSY' ? 'ONLINE' : 'OFFLINE'} />
+            <button className={profile.availability === 'ONLINE' ? 'btn-secondary px-4' : 'btn-primary px-4'}>{t(profile.availability === 'ONLINE' ? 'hero.goOffline' : 'hero.goOnline')}</button>
+          </form>
+        )}
+      </section>
+
+      <LiveLocation />
+
+      <LevelCard stats={await loadHeroStats(s.user.id)} name={s.user.name} />
+
+      <h2 className="font-semibold">{t('hero.history')}</h2>
+      {history.length === 0 && <p className="text-slate-500">{t('hero.noHistory')}</p>}
+      {history.map((i) => {
+        const mine = myReviews.find((r) => r.incidentId === i.id);
+        return mine ? (
+          <p key={i.id} className="rounded bg-green-50 p-2 text-sm">{t('hero.finished', { rating: mine.rating })}</p>
+        ) : (
+          <ReviewForm key={i.id} incidentId={i.id} label={t('hero.reviewAdventurer')} />
+        );
+      })}
+
+      <details className="fold">
+      <summary>{t('hero.notifLog')}</summary>
       {log.length === 0 && <p className="text-sm text-slate-500">{t('hero.noNotif')}</p>}
       <ul className="space-y-1 text-xs text-slate-600">
         {log.map((n) => (
           <li key={n.id}>{f.dateTime(n.createdAt, { timeStyle: 'medium' })} · <b>{n.channel}</b> {n.status}{n.detail ? ` (${n.detail})` : ''} — {n.title}</li>
         ))}
       </ul>
+      </details>
     </div>
   );
 }

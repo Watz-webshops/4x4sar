@@ -17,7 +17,8 @@
     "ARRIVED": "Ter plaatse",
     "RECOVERING": "Recovery bezig",
     "RESOLVED": "Opgelost",
-    "CLOSED": "Gesloten"
+    "CLOSED": "Gesloten",
+    "CANCELLED": "Geannuleerd"
   },
   "event": {
     "INCIDENT_CREATED": "Oproep aangemaakt",
@@ -37,7 +38,8 @@
     "HERO_WITHDREW": "Hero kan toch niet komen, we zoeken verder",
     "SUPPORT_REQUESTED": "Extra Heroes gevraagd",
     "HELPER_JOINED": "Extra Hero komt helpen",
-    "HELPER_LEFT": "Extra Hero is vertrokken"
+    "HELPER_LEFT": "Extra Hero is vertrokken",
+    "INCIDENT_CANCELLED": "Oproep geannuleerd"
   },
   "equipment": {
     "winch": "Lier",
@@ -120,7 +122,10 @@
     "leaderboard": "Ranglijst",
     "moderation": "Moderatie",
     "switchTo": "Wissel naar {role}",
-    "logout": "Uit"
+    "logout": "Uit",
+    "nav": "Hoofdmenu",
+    "home": "Start",
+    "logoutLong": "Uitloggen"
   },
   "push": {
     "unsupported": "Meldingen niet beschikbaar",
@@ -134,7 +139,8 @@
   "dashboard": {
     "needHelp": "IK HEB HULP NODIG",
     "myCalls": "Mijn oproepen",
-    "none": "Nog geen oproepen."
+    "none": "Nog geen oproepen.",
+    "openCall": "Lopende oproep openen"
   },
   "help": {
     "title": "Hulp nodig",
@@ -144,7 +150,7 @@
     "testLocation": "Gebruik testlocatie",
     "locating": "Locatie bepalen...",
     "gpsFound": "GPS-locatie gevonden",
-    "gpsFailed": "GPS niet beschikbaar. Gebruik de testlocatie.",
+    "gpsFailed": "Geen GPS. Sta locatie toe in je browser, ga in open veld staan en tik opnieuw.",
     "testLocationUsed": "Testlocatie (Brussel)",
     "step2": "2. Foto (minstens 1)",
     "photoReady": "Foto klaar ({kb} kB)",
@@ -163,7 +169,18 @@
     "meetingSet": "Ontmoetingspunt: {lat}, {lng}",
     "meetingGps": "Mijn huidige positie",
     "meetingClear": "Wissen",
-    "activeLimit": "Je hebt al het maximum aantal lopende oproepen. Sluit er eerst een af."
+    "activeLimit": "Je hebt al het maximum aantal lopende oproepen. Sluit er eerst een af.",
+    "emergency": "Gewonden of gevaar?",
+    "call112": "Bel 112",
+    "needLocation": "Nog nodig: je locatie",
+    "needPhoto": "Nog nodig: minstens 1 foto",
+    "needDisclaimer": "Nog nodig: akkoord met de voorwaarden",
+    "errDisclaimer": "Ga eerst akkoord met de voorwaarden.",
+    "errLocation": "Je locatie ontbreekt. Tik op GPS en probeer opnieuw.",
+    "errPhoto": "Deze foto kan niet gelezen worden. Neem een nieuwe foto.",
+    "errOffline": "Versturen lukte niet: geen of slecht bereik. Je gegevens blijven staan en we proberen opnieuw zodra er verbinding is. Een sms lukt vaak nog wel.",
+    "sms": "Stuur je positie per sms",
+    "smsText": "Ik sta vast met mijn 4x4 en heb hulp nodig. Mijn positie: {url}"
   },
   "incident": {
     "status": "Status",
@@ -185,7 +202,9 @@
     "rated": "Je gaf {name} {rating}★. Bedankt!",
     "reviewQuestion": "Hoe was de hulp van {name}?",
     "confirmClose": "Bevestig opgelost en sluit",
-    "helped": "Ik ben geholpen"
+    "helped": "Ik ben geholpen",
+    "nobodyYet": "Er is nu geen Hero online in je buurt. Zodra er iemand online komt, krijgt die je oproep. Deel je oproep intussen zelf.",
+    "timeline": "Verloop van de oproep"
   },
   "hero": {
     "availability": "Beschikbaarheid",
@@ -228,7 +247,16 @@
     "withdrawReason": "Reden",
     "withdrawConfirm": "Bevestig: ik kan niet komen",
     "acceptShare": "Accepteren en deel locatie",
-    "acceptShareInfo": "Met delen volgt je status automatisch en ziet de avonturier je naderen. Je kan het altijd stoppen."
+    "acceptShareInfo": "Met delen volgt je status automatisch en ziet de avonturier je naderen. Je kan het altijd stoppen.",
+    "result": {
+      "TAKEN": "Een andere Hero was je net voor, of de oproep is gestopt.",
+      "BUSY": "Je bent al met een oproep bezig. Rond die eerst af."
+    },
+    "goOnline": "Ga online",
+    "goOffline": "Ga offline",
+    "offlineHint": "Je krijgt nu geen oproepen.",
+    "onlineHint": "Je krijgt oproepen in je buurt.",
+    "waitedFor": "Wacht al {min} min"
   },
   "review": {
     "comment": "Feedback (optioneel)",
@@ -287,7 +315,10 @@
     "photosHint": "Tot {max} foto’s; kies er meerdere tegelijk.",
     "vehiclePhoto": "Foto’s van het voertuig (optioneel)",
     "codeRate": "Te veel codes aangevraagd. Probeer het later opnieuw.",
-    "codeFailed": "De sms kon niet verzonden worden. Controleer je nummer (met landcode, bv. +32...)."
+    "codeFailed": "De sms kon niet verzonden worden. Controleer je nummer (met landcode, bv. +32...).",
+    "photosBusy": "Foto’s worden verkleind, even geduld.",
+    "photosType": "Een van de foto’s kon niet gelezen worden. Gebruik JPG of PNG.",
+    "photosRate": "Je hebt vandaag het maximum aantal foto’s bereikt. Probeer het morgen opnieuw."
   },
   "leaderboard": {
     "always": "Altijd",
@@ -346,7 +377,16 @@
     "withdrewBody": "We zoeken meteen verder naar een andere Hero.",
     "supportTitle": "Extra hulp gevraagd op {km} km",
     "helperJoinedTitle": "Extra Hero komt helpen",
-    "helperJoinedBody": "Er komt extra hulp naar de plek."
+    "helperJoinedBody": "Er komt extra hulp naar de plek.",
+    "acceptedTitle": "{name} komt je helpen",
+    "acceptedBody": "Geschatte aankomst: {min} min.",
+    "arrivedTitle": "{name} is ter plaatse",
+    "arrivedBody": "Spreek samen af hoe jullie het aanpakken.",
+    "doneTitle": "Recovery afgerond",
+    "doneBody": "Geef je Hero een beoordeling.",
+    "confirmedTitle": "Recovery bevestigd, goed gedaan!",
+    "confirmedBody": "De avonturier bevestigt dat de hulp gelukt is.",
+    "cancelledTitle": "Oproep geannuleerd, je hoeft niet te vertrekken"
   },
   "admin": {
     "nav": {
@@ -513,5 +553,24 @@
     "p2": "Geen naam, telefoonnummer of nummerplaat.",
     "back": "Terug naar de oproep",
     "link": "Voorbeeld van je bericht bekijken"
+  },
+  "cancel": {
+    "open": "Oproep annuleren",
+    "info": "Geen hulp meer nodig? Heroes die je oproep kregen, krijgen meteen bericht.",
+    "infoHero": "Je Hero is al met je oproep bezig en krijgt meteen bericht dat het niet meer hoeft.",
+    "FREED": "Ik ben zelf los geraakt",
+    "OTHER_HELP": "Ik kreeg andere hulp",
+    "NOT_POSSIBLE": "Het lukt niet, ik bel een takeldienst",
+    "MISTAKE": "Oproep was een vergissing",
+    "confirm": "Ja, annuleer mijn oproep",
+    "done": "Je oproep is gestopt. Je kunt altijd een nieuwe plaatsen."
+  },
+  "error": {
+    "title": "Er ging iets mis",
+    "body": "Probeer het opnieuw. Blijft het misgaan, ga dan naar het startscherm.",
+    "retry": "Opnieuw proberen",
+    "home": "Naar het startscherm",
+    "notFound": "Deze pagina bestaat niet",
+    "notFoundBody": "De link klopt niet, of je hebt er geen toegang toe."
   }
 }

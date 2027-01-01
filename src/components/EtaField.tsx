@@ -14,14 +14,14 @@ export default function EtaField({ base }: { base: number }) {
       <label className="flex items-center gap-2 text-sm">
         {t('etaAria')}
         <input name="eta" type="number" min={1} max={600} value={eta} onChange={(e) => setDelay((Number(e.target.value) || base) - base)}
-          className="w-20 rounded border p-2" />
+          inputMode="numeric" className="min-h-11 w-20 rounded border p-2 text-base" />
       </label>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-slate-600">{t('etaLater')}</span>
         {DELAYS.map((d) => (
-          <button key={d} type="button" onClick={() => setDelay((x) => x + d)} className="rounded-full border bg-white px-3 py-1 font-semibold">+{d}</button>
+          <button key={d} type="button" onClick={() => setDelay((x) => x + d)} className="min-h-11 min-w-12 rounded-full border bg-white px-3 font-semibold">+{d}</button>
         ))}
-        {delay !== 0 && <button type="button" onClick={() => setDelay(0)} className="text-xs underline">{t('etaReset', { min: base })}</button>}
+        {delay !== 0 && <button type="button" onClick={() => setDelay(0)} className="min-h-11 px-2 underline">{t('etaReset', { min: base })}</button>}
       </div>
     </div>
   );

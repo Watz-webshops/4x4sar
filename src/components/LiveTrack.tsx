@@ -144,7 +144,7 @@ export default function LiveTrack({ incidentId, role, target, autoStart }: Props
         <div className="flex flex-wrap gap-2" data-testid="nav-links">
           <span className="w-full text-sm font-semibold">{t('navigate')}</span>
           {navLinks(dest.lat, dest.lng).map(([name, href]) => (
-            <a key={name} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="rounded border bg-white px-3 py-2 text-sm">{name}</a>
+            <a key={name} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="flex min-h-11 items-center rounded-lg border bg-white px-3 text-sm">{name}</a>
           ))}
         </div>
       )}

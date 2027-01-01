@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recovery Heroes</title>
+<style>body{font-family:system-ui,sans-serif;background:#f7f2e8;color:#161b12;margin:0;padding:48px 20px;text-align:center}main{max-width:420px;margin:auto}h1{font-size:22px}p{line-height:1.5}a,button{display:block;box-sizing:border-box;width:100%;min-height:48px;margin-top:12px;padding:12px;border-radius:20px;font:700 16px system-ui,sans-serif;text-decoration:none}button{background:#e8700e;color:#161b12;border:0}a{border:2px solid #ded3ba;background:#fff;color:#8f1414}</style></head>
+<body><main><div style="font-size:40px">📵</div><h1 id="h"></h1><p id="p"></p><button onclick="location.reload()" id="r"></button><a href="tel:112" id="e"></a></main>
+<script>
+var T={nl:['Geen verbinding','Zoek een hoger of open punt voor beter bereik. Bij gewonden of gevaar: bel 112. Dat werkt vaak ook via het netwerk van een andere provider.','Opnieuw proberen','Bel 112'],
+fr:['Pas de connexion','Cherche un endroit plus haut ou dégagé. En cas de blessés ou de danger : appelle le 112. Cela marche souvent aussi via le réseau d’un autre opérateur.','Réessayer','Appeler le 112'],
+en:['No connection','Look for higher or open ground. If anyone is hurt or in danger: call 112. That often works on another provider’s network too.','Try again','Call 112'],
+de:['Keine Verbindung','Suche einen höheren oder offenen Ort. Bei Verletzten oder Gefahr: 112 anrufen. Das geht oft auch über das Netz eines anderen Anbieters.','Erneut versuchen','112 anrufen']};
+var l=(document.cookie.match(/(?:^|; )lang=(\w+)/)||[])[1]||navigator.language.slice(0,2);var t=T[l]||T.nl;
+document.documentElement.lang=T[l]?l:'nl';['h','p','r','e'].forEach(function(k,i){document.getElementById(k).textContent=t[i]});
+addEventListener('online',function(){location.reload()});
+</script></body></html>

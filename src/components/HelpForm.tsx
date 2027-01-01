@@ -1,27 +1,21 @@
 'use client';
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { unstable_rethrow } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { createIncident } from '@/app/actions';
+import { createIncident, type CreateError } from '@/app/actions';
+import { compress } from '@/lib/compress';
 
 const TEST = { lat: 50.8503, lng: 4.3517 };
 const MAX_PHOTOS = 5;
 
-async function compress(file: File, max = 1600): Promise<File> {
-  try {
-    const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
-    const c = document.createElement('canvas');
-    c.width = Math.round(bmp.width * scale);
-    c.height = Math.round(bmp.height * scale);
-    c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
-    const blob: Blob | null = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.8));
-    return blob ? new File([blob], 'photo.jpg', { type: 'image/jpeg' }) : file;
-  } catch {
-    return file;
-  }
-}
+/** randomUUID only exists on https/localhost; on plain http (testing over wifi) the server makes the id. */
+const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : '');
 
-export default function HelpForm({ vehicles, needsDisclaimer }: { vehicles: { id: string; label: string }[]; needsDisclaimer: boolean }) {
+const ERROR_TEXT: Record<CreateError | 'offline', string> = {
+  disclaimer: 'errDisclaimer', location: 'errLocation', photo: 'errPhoto', active: 'activeLimit', rate: 'rateLimit', offline: 'errOffline',
+};
+
+export default function HelpForm({ vehicles, needsDisclaimer, allowTest }: { vehicles: { id: string; label: string }[]; needsDisclaimer: boolean; allowTest: boolean }) {
   const t = useTranslations();
   const [accepted, setAccepted] = useState(!needsDisclaimer);
   const [loc, setLoc] = useState<{ lat: number; lng: number } | null>(null);
@@ -30,15 +24,29 @@ export default function HelpForm({ vehicles, needsDisclaimer }: { vehicles: { id
   const [meet, setMeet] = useState<{ lat: number; lng: number } | null>(null);
   const [inputKey, setInputKey] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<CreateError | 'offline' | null>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const requestId = useRef('');
 
-  function gps() {
+  const gps = useCallback(() => {
     setLocMsg(t('help.locating'));
     navigator.geolocation?.getCurrentPosition(
       (p) => { setLoc({ lat: p.coords.latitude, lng: p.coords.longitude }); setLocMsg(t('help.gpsFound')); },
       () => setLocMsg(t('help.gpsFailed')),
-      { enableHighAccuracy: true, timeout: 8000 },
+      { enableHighAccuracy: true, timeout: 15_000 },
     );
-  }
+  }, [t]);
+
+  // Opening this page means "I need help": look for the position right away instead of waiting for a tap.
+  useEffect(() => { requestId.current = newId(); gps(); }, [gps]);
+
+  // Sending failed without connection: try again by itself as soon as there is one.
+  useEffect(() => {
+    if (error !== 'offline') return;
+    const again = () => form.current?.requestSubmit();
+    window.addEventListener('online', again);
+    return () => window.removeEventListener('online', again);
+  }, [error]);
 
   async function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []);
@@ -49,26 +57,34 @@ export default function HelpForm({ vehicles, needsDisclaimer }: { vehicles: { id
 
   async function action(fd: FormData) {
     if (!loc || photos.length === 0) return;
-    setBusy(true);
+    setBusy(true); setError(null);
+    fd.set('requestId', requestId.current);
     fd.set('lat', String(loc.lat));
     fd.set('lng', String(loc.lng));
     fd.delete('photo');
     for (const p of photos) fd.append('photo', p);
     if (meet) { fd.set('meetLat', String(meet.lat)); fd.set('meetLng', String(meet.lng)); }
-    await createIncident(fd);
+    try {
+      const r = await createIncident(fd);
+      if (r?.error) setError(r.error);
+    } catch (e) {
+      unstable_rethrow(e); // the redirect to the new call
+      setError('offline');
+    }
+    setBusy(false);
   }
 
   const ready = !!loc && photos.length > 0 && !busy && accepted;
   return (
-    <form action={action} className="space-y-5">
+    <form ref={form} onSubmit={(e) => { e.preventDefault(); if (!busy) void action(new FormData(e.currentTarget)); }} className="space-y-4">
       <section className="rounded-lg border p-4 space-y-2">
         <h2 className="font-semibold">{t('help.step1')}</h2>
         <div className="flex gap-2">
           <button type="button" onClick={gps} className="flex-1 rounded bg-slate-800 px-3 py-3 text-white">{t('help.gps')}</button>
-          <button type="button" onClick={() => { setLoc(TEST); setLocMsg(t('help.testLocationUsed')); }}
-            className="flex-1 rounded border px-3 py-3">{t('help.testLocation')}</button>
+          {allowTest && <button type="button" onClick={() => { setLoc(TEST); setLocMsg(t('help.testLocationUsed')); }}
+            className="flex-1 rounded border px-3 py-3">{t('help.testLocation')}</button>}
         </div>
-        <p className="text-sm text-slate-600">{loc ? `${locMsg}: ${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}` : locMsg}</p>
+        <p className="text-sm text-slate-600" role="status">{loc ? `${locMsg}: ${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}` : locMsg}</p>
       </section>
       <section className="rounded-lg border p-4 space-y-2">
         <h2 className="font-semibold">{t('help.step2')}</h2>
@@ -84,16 +100,6 @@ export default function HelpForm({ vehicles, needsDisclaimer }: { vehicles: { id
           ))}
         </ul>
         {photos.length > 0 && <p className="text-xs text-slate-500">{t('help.photosCount', { n: photos.length })}</p>}
-      </section>
-      <section className="space-y-2 rounded-lg border p-4">
-        <h2 className="font-semibold">{t('help.meeting')}</h2>
-        <p className="text-xs text-slate-600">{t('help.meetingHint')}</p>
-        <div className="flex gap-2">
-          <button type="button" className="flex-1 rounded border px-3 py-2 text-sm"
-            onClick={() => navigator.geolocation?.getCurrentPosition((p) => setMeet({ lat: p.coords.latitude, lng: p.coords.longitude }))}>{t('help.meetingGps')}</button>
-          <button type="button" className="rounded border px-3 py-2 text-sm" onClick={() => setMeet(null)}>{t('help.meetingClear')}</button>
-        </div>
-        {meet && <p className="text-sm text-slate-600">{t('help.meetingSet', { lat: meet.lat.toFixed(4), lng: meet.lng.toFixed(4) })}</p>}
       </section>
       {vehicles.length > 0 ? (
         <label className="block text-sm">{t('help.vehicle')}
@@ -112,6 +118,16 @@ export default function HelpForm({ vehicles, needsDisclaimer }: { vehicles: { id
             {['LAAG', 'NORMAAL', 'HOOG'].map((u) => <option key={u} value={u}>{t(`urgency.${u}`)}</option>)}
           </select>
           <textarea name="description" placeholder={t('help.description')} className="w-full rounded border p-2" rows={3} />
+      <div className="space-y-2 border-t pt-3">
+        <p className="font-semibold">{t('help.meeting')}</p>
+        <p className="text-xs text-slate-600">{t('help.meetingHint')}</p>
+        <div className="flex gap-2">
+          <button type="button" className="flex-1 rounded border min-h-11 px-3 text-sm"
+            onClick={() => navigator.geolocation?.getCurrentPosition((p) => setMeet({ lat: p.coords.latitude, lng: p.coords.longitude }))}>{t('help.meetingGps')}</button>
+          <button type="button" className="rounded border min-h-11 px-3 text-sm" onClick={() => setMeet(null)}>{t('help.meetingClear')}</button>
+        </div>
+        {meet && <p className="text-sm text-slate-600">{t('help.meetingSet', { lat: meet.lat.toFixed(4), lng: meet.lng.toFixed(4) })}</p>}
+      </div>
         </div>
       </details>
       {needsDisclaimer && (
@@ -120,9 +136,20 @@ export default function HelpForm({ vehicles, needsDisclaimer }: { vehicles: { id
           <span>{t('disclaimer.text')}</span>
         </label>
       )}
-      <button disabled={!ready} className="w-full rounded-lg bg-red-600 px-4 py-5 text-xl font-bold text-white disabled:opacity-40">
-        {busy ? t('help.sending') : t('help.send')}
-      </button>
+      {error && (
+        <div role="alert" className="space-y-2 rounded-lg border-2 border-sos-600 bg-white p-3 text-sm">
+          <p>{t(`help.${ERROR_TEXT[error]}`)}</p>
+          {error === 'offline' && loc && (
+            <a className="btn-secondary" href={`sms:?&body=${encodeURIComponent(t('help.smsText', { url: `https://www.google.com/maps?q=${loc.lat.toFixed(5)},${loc.lng.toFixed(5)}` }))}`}>{t('help.sms')}</a>
+          )}
+        </div>
+      )}
+      <div className="dock space-y-1">
+        {!ready && !busy && <p className="rounded-lg bg-slate-100 px-3 py-1 text-center text-sm">{t(!loc ? 'help.needLocation' : photos.length === 0 ? 'help.needPhoto' : 'help.needDisclaimer')}</p>}
+        <button disabled={!ready} className="w-full rounded-xl bg-red-600 px-4 py-4 text-xl font-bold text-white shadow-card disabled:bg-slate-300 disabled:text-slate-600">
+          {busy ? t('help.sending') : t('help.send')}
+        </button>
+      </div>
     </form>
   );
 }

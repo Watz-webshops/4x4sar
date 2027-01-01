@@ -24,3 +24,10 @@ export function anonymizeLocation(lat: number, lng: number, radiusM: number) {
     lng: (Math.floor(lng / lngStep) + 0.5) * lngStep,
   };
 }
+
+/** Coordinates from a form; null when one is missing or impossible (an empty field must never become 0,0). */
+export function parseLatLng(lat: unknown, lng: unknown): { lat: number; lng: number } | null {
+  if (typeof lat !== 'string' || typeof lng !== 'string' || !lat.trim() || !lng.trim()) return null;
+  const a = Number(lat), b = Number(lng);
+  return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180 ? { lat: a, lng: b } : null;
+}

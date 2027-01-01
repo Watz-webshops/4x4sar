@@ -17,7 +17,8 @@
     "ARRIVED": "Sur place",
     "RECOVERING": "Dépannage en cours",
     "RESOLVED": "Résolu",
-    "CLOSED": "Clôturé"
+    "CLOSED": "Clôturé",
+    "CANCELLED": "Annulé"
   },
   "event": {
     "INCIDENT_CREATED": "Appel créé",
@@ -37,7 +38,8 @@
     "HERO_WITHDREW": "Le Hero ne peut finalement pas venir, nous cherchons encore",
     "SUPPORT_REQUESTED": "Renfort demandé",
     "HELPER_JOINED": "Un Hero en renfort arrive",
-    "HELPER_LEFT": "Le Hero en renfort est parti"
+    "HELPER_LEFT": "Le Hero en renfort est parti",
+    "INCIDENT_CANCELLED": "Appel annulé"
   },
   "equipment": {
     "winch": "Treuil",
@@ -120,7 +122,10 @@
     "leaderboard": "Classement",
     "moderation": "Modération",
     "switchTo": "Passer en {role}",
-    "logout": "Quitter"
+    "logout": "Quitter",
+    "nav": "Menu principal",
+    "home": "Accueil",
+    "logoutLong": "Se déconnecter"
   },
   "push": {
     "unsupported": "Notifications indisponibles",
@@ -134,7 +139,8 @@
   "dashboard": {
     "needHelp": "J’AI BESOIN D’AIDE",
     "myCalls": "Mes appels",
-    "none": "Aucun appel pour l’instant."
+    "none": "Aucun appel pour l’instant.",
+    "openCall": "Ouvrir l’appel en cours"
   },
   "help": {
     "title": "Besoin d’aide",
@@ -144,7 +150,7 @@
     "testLocation": "Utiliser la position de test",
     "locating": "Localisation en cours...",
     "gpsFound": "Position GPS trouvée",
-    "gpsFailed": "GPS indisponible. Utilisez la position de test.",
+    "gpsFailed": "Pas de GPS. Autorise la localisation, va en terrain dégagé et réessaie.",
     "testLocationUsed": "Position de test (Bruxelles)",
     "step2": "2. Photo (au moins 1)",
     "photoReady": "Photo prête ({kb} ko)",
@@ -163,7 +169,18 @@
     "meetingSet": "Point de rendez-vous : {lat}, {lng}",
     "meetingGps": "Ma position actuelle",
     "meetingClear": "Effacer",
-    "activeLimit": "Vous avez déjà le nombre maximum d’appels en cours. Clôturez-en un d’abord."
+    "activeLimit": "Vous avez déjà le nombre maximum d’appels en cours. Clôturez-en un d’abord.",
+    "emergency": "Blessés ou danger ?",
+    "call112": "Appelle le 112",
+    "needLocation": "Il manque : ta position",
+    "needPhoto": "Il manque : au moins 1 photo",
+    "needDisclaimer": "Il manque : ton accord",
+    "errDisclaimer": "Accepte d’abord les conditions.",
+    "errLocation": "Ta position manque. Appuie sur GPS et réessaie.",
+    "errPhoto": "Cette photo est illisible. Prends-en une nouvelle.",
+    "errOffline": "Envoi impossible : réseau absent ou faible. Tes données sont conservées et nous réessayons dès que la connexion revient. Un SMS passe souvent encore.",
+    "sms": "Envoyer ta position par SMS",
+    "smsText": "Je suis bloqué avec mon 4x4 et j’ai besoin d’aide. Ma position : {url}"
   },
   "incident": {
     "status": "Statut",
@@ -185,7 +202,9 @@
     "rated": "Vous avez donné {rating}★ à {name}. Merci !",
     "reviewQuestion": "Comment était l’aide de {name} ?",
     "confirmClose": "Confirmer la résolution et clôturer",
-    "helped": "Je suis dépanné"
+    "helped": "Je suis dépanné",
+    "nobodyYet": "Aucun Hero en ligne près de toi pour l’instant. Dès que quelqu’un se connecte, il reçoit ton appel. Partage-le en attendant.",
+    "timeline": "Déroulement de l’appel"
   },
   "hero": {
     "availability": "Disponibilité",
@@ -228,7 +247,16 @@
     "withdrawReason": "Raison",
     "withdrawConfirm": "Confirmer : je ne peux pas venir",
     "acceptShare": "Accepter et partager la position",
-    "acceptShareInfo": "En partageant, ton statut suit automatiquement et l’aventurier te voit arriver. Tu peux toujours arrêter."
+    "acceptShareInfo": "En partageant, ton statut suit automatiquement et l’aventurier te voit arriver. Tu peux toujours arrêter.",
+    "result": {
+      "TAKEN": "Un autre Hero a été plus rapide, ou l’appel est arrêté.",
+      "BUSY": "Tu es déjà sur un appel. Termine-le d’abord."
+    },
+    "goOnline": "Passer en ligne",
+    "goOffline": "Passer hors ligne",
+    "offlineHint": "Tu ne reçois pas d’appels pour l’instant.",
+    "onlineHint": "Tu reçois les appels près de chez toi.",
+    "waitedFor": "Attend depuis {min} min"
   },
   "review": {
     "comment": "Commentaire (facultatif)",
@@ -287,7 +315,10 @@
     "photosHint": "Jusqu’à {max} photos ; choisis-en plusieurs à la fois.",
     "vehiclePhoto": "Photo du véhicule (facultatif)",
     "codeRate": "Trop de codes demandés. Réessayez plus tard.",
-    "codeFailed": "Le SMS n’a pas pu être envoyé. Vérifiez votre numéro (avec indicatif, p. ex. +32...)."
+    "codeFailed": "Le SMS n’a pas pu être envoyé. Vérifiez votre numéro (avec indicatif, p. ex. +32...).",
+    "photosBusy": "Réduction des photos, un instant.",
+    "photosType": "Une des photos est illisible. Utilise JPG ou PNG.",
+    "photosRate": "Tu as atteint le nombre maximal de photos pour aujourd’hui. Réessaie demain."
   },
   "leaderboard": {
     "always": "Toujours",
@@ -346,7 +377,16 @@
     "withdrewBody": "Nous cherchons tout de suite un autre Hero.",
     "supportTitle": "Renfort demandé à {km} km",
     "helperJoinedTitle": "Un Hero en renfort arrive",
-    "helperJoinedBody": "Un renfort arrive sur place."
+    "helperJoinedBody": "Un renfort arrive sur place.",
+    "acceptedTitle": "{name} vient t’aider",
+    "acceptedBody": "Arrivée estimée : {min} min.",
+    "arrivedTitle": "{name} est sur place",
+    "arrivedBody": "Mettez-vous d’accord sur la manière de faire.",
+    "doneTitle": "Dépannage terminé",
+    "doneBody": "Évalue ton Hero.",
+    "confirmedTitle": "Dépannage confirmé, bravo !",
+    "confirmedBody": "L’aventurier confirme avoir été aidé.",
+    "cancelledTitle": "Appel annulé, plus besoin d’y aller"
   },
   "admin": {
     "nav": {
@@ -513,5 +553,24 @@
     "p2": "Ni nom, ni numéro de téléphone, ni plaque.",
     "back": "Retour à l’appel",
     "link": "Voir l’aperçu de ton message"
+  },
+  "cancel": {
+    "open": "Annuler l’appel",
+    "info": "Plus besoin d’aide ? Les Heroes prévenus sont avertis tout de suite.",
+    "infoHero": "Ton Hero s’occupe déjà de ton appel et sera averti tout de suite.",
+    "FREED": "Je me suis dégagé moi-même",
+    "OTHER_HELP": "J’ai reçu une autre aide",
+    "NOT_POSSIBLE": "Ça ne marche pas, j’appelle une dépanneuse",
+    "MISTAKE": "L’appel était une erreur",
+    "confirm": "Oui, annuler mon appel",
+    "done": "Ton appel est arrêté. Tu peux toujours en lancer un nouveau."
+  },
+  "error": {
+    "title": "Une erreur est survenue",
+    "body": "Réessaie. Si le problème persiste, retourne à l’accueil.",
+    "retry": "Réessayer",
+    "home": "Vers l’accueil",
+    "notFound": "Cette page n’existe pas",
+    "notFoundBody": "Le lien est incorrect ou tu n’y as pas accès."
   }
 }

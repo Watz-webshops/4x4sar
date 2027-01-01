@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, lt, ne } from 'drizzle-orm';
+import { and, eq, inArray, isNull, lt, ne, notInArray } from 'drizzle-orm';
 import { getDb, schema } from './db';
 import { logEvent } from './events';
 import { audit } from './audit';
@@ -7,11 +7,46 @@ import { matchHeroes } from './matching';
 import { ASK_AT_ONCE, fitsNeed, MAX_HELPERS, parseNeed, SUPPORT_STATUSES } from './support';
 import { suggestEta } from './tracking';
 import { recordInApp, sendPush } from './notify';
+import { INACTIVE, parseCancelReason, WAITING } from './status';
 import { translatorFor } from '@/i18n/server';
 
 const { incidents, heroResponses, heroProfiles, incidentTracks, incidentHelpers } = schema;
 
-export type AcceptResult = 'ACCEPTED' | 'TAKEN' | 'NOT_NOTIFIED';
+export type AcceptResult = 'ACCEPTED' | 'TAKEN' | 'NOT_NOTIFIED' | 'BUSY';
+
+/** In-app entry plus push, in the recipient's own language. */
+async function tell(userId: string, incidentId: string, url: string, title: string, body: string, values: Record<string, string | number> = {}) {
+  const t = await langOf(userId);
+  const [a, b] = [t(title, values), t(body, values)];
+  await recordInApp(userId, incidentId, a, b);
+  await sendPush(userId, incidentId, { title: a, body: b, url, tag: incidentId });
+}
+const ownerUrl = (id: string) => `/app/incident/${id}`;
+
+async function nicknameOf(userId: string) {
+  const db = await getDb();
+  const [u] = await db.select({ nickname: schema.users.nickname, name: schema.users.name }).from(schema.users).where(eq(schema.users.id, userId));
+  return u?.nickname ?? u?.name.split(' ')[0] ?? 'Hero';
+}
+
+/** Already on a call, as lead or as extra hero: one intervention at a time. */
+export async function isEngaged(heroId: string): Promise<boolean> {
+  const db = await getDb();
+  const lead = await db.select({ id: incidents.id }).from(incidents)
+    .where(and(eq(incidents.assignedHeroId, heroId), notInArray(incidents.status, [...INACTIVE]))).limit(1);
+  if (lead.length) return true;
+  const extra = await db.select({ id: incidents.id }).from(incidentHelpers).innerJoin(incidents, eq(incidents.id, incidentHelpers.incidentId))
+    .where(and(eq(incidentHelpers.heroId, heroId), eq(incidentHelpers.status, 'ACCEPTED'), notInArray(incidents.status, [...INACTIVE]))).limit(1);
+  return extra.length > 0;
+}
+
+/** BUSY heroes become ONLINE again; someone who went OFFLINE on purpose stays offline. */
+async function release(heroIds: string[]) {
+  if (!heroIds.length) return;
+  const db = await getDb();
+  await db.update(heroProfiles).set({ availability: 'ONLINE' })
+    .where(and(inArray(heroProfiles.userId, heroIds), eq(heroProfiles.availability, 'BUSY')));
+}
 
 /** First notified hero to accept wins; atomic via the `assigned_hero_id IS NULL` guard. Shared by the web action and the app API. */
 export async function acceptFor(heroId: string, incidentId: string, etaInput?: number | null): Promise<AcceptResult> {
@@ -19,13 +54,14 @@ export async function acceptFor(heroId: string, incidentId: string, etaInput?: n
   const [mine] = await db.select().from(heroResponses)
     .where(and(eq(heroResponses.incidentId, incidentId), eq(heroResponses.heroId, heroId), eq(heroResponses.status, 'NOTIFIED')));
   if (!mine) return 'NOT_NOTIFIED';
+  if (await isEngaged(heroId)) return 'BUSY';
   // No ETA given (or nonsense): suggest one from the distance instead of a fixed guess.
   const given = Math.round(Number(etaInput));
   const eta = Number.isFinite(given) && given >= 1 ? Math.min(600, given) : suggestEta(mine.distanceKm);
   const won = await db.update(incidents)
     .set({ status: 'ASSIGNED', assignedHeroId: heroId, assignedAt: new Date(), etaMinutes: eta })
-    .where(and(eq(incidents.id, incidentId), isNull(incidents.assignedHeroId)))
-    .returning({ id: incidents.id });
+    .where(and(eq(incidents.id, incidentId), isNull(incidents.assignedHeroId), inArray(incidents.status, [...WAITING])))
+    .returning({ ownerId: incidents.ownerId });
   if (!won.length) return 'TAKEN';
   await db.update(heroResponses).set({ status: 'ACCEPTED', eta })
     .where(and(eq(heroResponses.incidentId, incidentId), eq(heroResponses.heroId, heroId)));
@@ -33,13 +69,15 @@ export async function acceptFor(heroId: string, incidentId: string, etaInput?: n
   await logEvent(incidentId, 'HERO_ACCEPTED');
   await audit('HERO_ACCEPTED', { actorId: heroId, targetType: 'INCIDENT', targetId: incidentId });
   await logEvent(incidentId, 'HERO_ASSIGNED');
+  await tell(won[0].ownerId, incidentId, ownerUrl(incidentId), 'notify.acceptedTitle', 'notify.acceptedBody', { name: await nicknameOf(heroId), min: eta });
   return 'ACCEPTED';
 }
 
 export async function declineFor(heroId: string, incidentId: string) {
   const db = await getDb();
+  // Only an open question can be declined; after accepting, a hero withdraws instead.
   await db.update(heroResponses).set({ status: 'DECLINED' })
-    .where(and(eq(heroResponses.incidentId, incidentId), eq(heroResponses.heroId, heroId)));
+    .where(and(eq(heroResponses.incidentId, incidentId), eq(heroResponses.heroId, heroId), eq(heroResponses.status, 'NOTIFIED')));
 }
 
 const EVENT: Record<string, string> = {
@@ -47,20 +85,24 @@ const EVENT: Record<string, string> = {
 };
 
 /** One place for every status change of an intervention (manual tap, GPS, adventurer confirmation). */
-export async function moveTo(incidentId: string, from: string[], to: 'EN_ROUTE' | 'ARRIVED' | 'RECOVERING' | 'RESOLVED'): Promise<boolean> {
+export async function moveTo(incidentId: string, from: string[], to: 'EN_ROUTE' | 'ARRIVED' | 'RECOVERING' | 'RESOLVED', byOwner = false): Promise<boolean> {
   const db = await getDb();
   const changed = await db.update(incidents).set({ status: to })
     .where(and(eq(incidents.id, incidentId), inArray(incidents.status, from)))
-    .returning({ id: incidents.id, hero: incidents.assignedHeroId });
+    .returning({ ownerId: incidents.ownerId, hero: incidents.assignedHeroId });
   if (!changed.length) return false;
   await logEvent(incidentId, EVENT[to]);
+  const { ownerId, hero } = changed[0];
+  if (to === 'ARRIVED' && hero) await tell(ownerId, incidentId, ownerUrl(incidentId), 'notify.arrivedTitle', 'notify.arrivedBody', { name: await nicknameOf(hero) });
   if (to === 'RESOLVED') {
     await clearTracks(incidentId);
-    if (changed[0].hero) await db.update(heroProfiles).set({ availability: 'ONLINE' }).where(eq(heroProfiles.userId, changed[0].hero));
     // Extra heroes are free again too; their accepted rows stay (they earn XP for a finished call).
     const helpers = await db.select({ id: incidentHelpers.heroId }).from(incidentHelpers)
       .where(and(eq(incidentHelpers.incidentId, incidentId), eq(incidentHelpers.status, 'ACCEPTED')));
-    if (helpers.length) await db.update(heroProfiles).set({ availability: 'ONLINE' }).where(inArray(heroProfiles.userId, helpers.map((h) => h.id)));
+    await release([...(hero ? [hero] : []), ...helpers.map((h) => h.id)]);
+    // Tell the side that did not tap.
+    if (byOwner && hero) await tell(hero, incidentId, '/app/hero', 'notify.confirmedTitle', 'notify.confirmedBody');
+    else if (!byOwner) await tell(ownerId, incidentId, ownerUrl(incidentId), 'notify.doneTitle', 'notify.doneBody');
   }
   return true;
 }
@@ -82,7 +124,7 @@ export async function withdrawFor(heroId: string, incidentId: string, reason: st
   if (!back.length) return 'NOT_ALLOWED';
   await db.update(heroResponses).set({ status: 'WITHDRAWN' })
     .where(and(eq(heroResponses.incidentId, incidentId), eq(heroResponses.heroId, heroId)));
-  await db.update(heroProfiles).set({ availability: 'ONLINE' }).where(eq(heroProfiles.userId, heroId));
+  await release([heroId]);
   await clearTracks(incidentId);
   await logEvent(incidentId, 'HERO_WITHDREW');
   await audit('HERO_WITHDREW', { actorId: heroId, targetType: 'INCIDENT', targetId: incidentId, detail: why });
@@ -95,6 +137,30 @@ export async function withdrawFor(heroId: string, incidentId: string, reason: st
   const { renotify } = await import('./escalate');
   await renotify(inc);
   return 'WITHDRAWN';
+}
+
+/**
+ * The adventurer stops the call: got free, found other help, or it cannot be done. Possible at any moment before it is
+ * finished, and everybody who was called or is on the way hears it, so nobody drives for nothing.
+ */
+export async function cancelFor(ownerId: string, incidentId: string, reasonInput: unknown): Promise<boolean> {
+  const reason = parseCancelReason(reasonInput);
+  const db = await getDb();
+  const [inc] = await db.update(incidents).set({ status: 'CANCELLED' })
+    .where(and(eq(incidents.id, incidentId), eq(incidents.ownerId, ownerId), notInArray(incidents.status, [...INACTIVE])))
+    .returning({ hero: incidents.assignedHeroId });
+  if (!inc) return false;
+  await clearTracks(incidentId);
+  await logEvent(incidentId, 'INCIDENT_CANCELLED');
+  await audit('INCIDENT_CANCELLED', { actorId: ownerId, targetType: 'INCIDENT', targetId: incidentId, detail: reason });
+  const extra = await db.select({ id: incidentHelpers.heroId, status: incidentHelpers.status }).from(incidentHelpers)
+    .where(and(eq(incidentHelpers.incidentId, incidentId), inArray(incidentHelpers.status, ['ACCEPTED', 'NOTIFIED'])));
+  const called = inc.hero ? [] : await db.select({ id: heroResponses.heroId }).from(heroResponses)
+    .where(and(eq(heroResponses.incidentId, incidentId), eq(heroResponses.status, 'NOTIFIED')));
+  await release([...(inc.hero ? [inc.hero] : []), ...extra.filter((e) => e.status === 'ACCEPTED').map((e) => e.id)]);
+  const everyone = new Set([...(inc.hero ? [inc.hero] : []), ...extra.map((e) => e.id), ...called.map((c) => c.id)]);
+  for (const id of everyone) await tell(id, incidentId, '/app/hero', 'notify.cancelledTitle', `cancel.${reason}`);
+  return true;
 }
 
 /** Shared positions only live while the intervention runs. */
@@ -153,12 +219,13 @@ export async function requestSupportFor(heroId: string, incidentId: string, need
   return { result: 'REQUESTED', notified: matches.length };
 }
 
-export async function acceptSupportFor(heroId: string, incidentId: string, etaInput?: number | null): Promise<'ACCEPTED' | 'FULL' | 'NOT_ALLOWED'> {
+export async function acceptSupportFor(heroId: string, incidentId: string, etaInput?: number | null): Promise<'ACCEPTED' | 'FULL' | 'NOT_ALLOWED' | 'BUSY'> {
   const db = await getDb();
   const [inc] = await db.select().from(incidents).where(eq(incidents.id, incidentId));
   const [mine] = await db.select().from(incidentHelpers)
     .where(and(eq(incidentHelpers.incidentId, incidentId), eq(incidentHelpers.heroId, heroId), eq(incidentHelpers.status, 'NOTIFIED')));
   if (!inc || !mine || !(SUPPORT_STATUSES as readonly string[]).includes(inc.status)) return 'NOT_ALLOWED';
+  if (await isEngaged(heroId)) return 'BUSY';
   const taken = await db.select().from(incidentHelpers).where(and(eq(incidentHelpers.incidentId, incidentId), eq(incidentHelpers.status, 'ACCEPTED')));
   if (taken.length >= MAX_HELPERS) return 'FULL';
   const given = Math.round(Number(etaInput));
@@ -197,7 +264,7 @@ export async function leaveSupportFor(heroId: string, incidentId: string) {
     .where(and(eq(incidentHelpers.incidentId, incidentId), eq(incidentHelpers.heroId, heroId), eq(incidentHelpers.status, 'ACCEPTED')))
     .returning({ id: incidentHelpers.heroId });
   if (done.length) {
-    await db.update(heroProfiles).set({ availability: 'ONLINE' }).where(eq(heroProfiles.userId, heroId));
+    await release([heroId]);
     await db.delete(incidentTracks).where(and(eq(incidentTracks.incidentId, incidentId), eq(incidentTracks.role, `helper:${heroId}`)));
     await logEvent(incidentId, 'HELPER_LEFT');
   }

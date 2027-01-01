@@ -1,14 +1,21 @@
-import { and, eq, inArray, lt } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, lt } from 'drizzle-orm';
 import { getDb, schema } from './db';
 import { dueSteps, escalationScale, type EscalationAction } from './escalation';
 import { logEvent } from './events';
 import { translatorFor } from '@/i18n/server';
+import { loadHeroCandidates } from './candidates';
+import { matchHeroes } from './matching';
 import { recordInApp, sendEmail, sendPush, sendWhatsApp } from './notify';
 
 const { incidents, heroResponses, vehicles } = schema;
 const ACTIVE = ['OPEN', 'MATCHING'];
 
 type Incident = typeof incidents.$inferSelect;
+
+/** Heroes that came online (or moved into range) after the call was placed. */
+const LATE_ROUND = 3;
+const REMATCH_EVERY_MS = 20_000;
+const REMATCH_MAX_AGE_MS = 24 * 3600_000;
 
 /** Messages go out in the recipient's own language, not the language of whoever triggered the step. */
 async function tFor(userId: string) {
@@ -31,7 +38,9 @@ async function notifyRound(inc: Incident, round: number) {
   for (const r of queued) {
     const t = await tFor(r.heroId);
     const label = await vehicleLabel(inc.vehicleId, t('common.unknownVehicle'));
-    await db.update(heroResponses).set({ status: 'NOTIFIED', notifiedAt: new Date() }).where(eq(heroResponses.id, r.id));
+    const claimed = await db.update(heroResponses).set({ status: 'NOTIFIED', notifiedAt: new Date() })
+      .where(and(eq(heroResponses.id, r.id), eq(heroResponses.status, 'QUEUED'))).returning({ id: heroResponses.id });
+    if (!claimed.length) continue; // another request was first: one push per hero
     await logEvent(inc.id, 'HERO_NOTIFIED');
     const title = t('notify.callTitle', { km: r.distanceKm });
     await recordInApp(r.heroId, inc.id, title, label);
@@ -47,6 +56,7 @@ async function notifyRound(inc: Incident, round: number) {
 export async function renotify(inc: Incident) {
   await notifyRound(inc, 1);
   await notifyRound(inc, 2);
+  await notifyRound(inc, LATE_ROUND);
   const t = await tFor(inc.ownerId);
   const title = t('notify.withdrewTitle');
   await recordInApp(inc.ownerId, inc.id, title, t('notify.withdrewBody'));
@@ -109,5 +119,41 @@ export async function processEscalations(now = new Date()) {
     .where(and(inArray(incidents.status, ACTIVE), lt(incidents.escalationStep, 4)));
   let steps = 0;
   for (const inc of open) steps += await processIncident(inc, now);
+  await rematchOpenCalls(now);
   return { incidents: open.length, steps };
 }
+
+const g = globalThis as unknown as { __lastRematch?: number };
+
+/**
+ * Matching runs once when a call is placed, so a hero who comes online a minute later would never hear about it.
+ * This looks again for calls that still wait. Throttled, because dashboards poll every few seconds.
+ */
+export async function rematchOpenCalls(now = new Date(), force = false) {
+  if (!force && g.__lastRematch && now.getTime() - g.__lastRematch < REMATCH_EVERY_MS) return 0;
+  g.__lastRematch = now.getTime();
+  const db = await getDb();
+  const open = await db.select().from(incidents).where(and(
+    inArray(incidents.status, ACTIVE), gt(incidents.escalationStep, 0), gte(incidents.createdAt, new Date(now.getTime() - REMATCH_MAX_AGE_MS))));
+  if (!open.length) return 0;
+  const candidates = await loadHeroCandidates();
+  let added = 0;
+  for (const inc of open) {
+    const known = new Set((await db.select({ h: heroResponses.heroId }).from(heroResponses).where(eq(heroResponses.incidentId, inc.id))).map((r) => r.h));
+    const fresh = candidates.filter((c) => c.heroId !== inc.ownerId && !known.has(c.heroId));
+    if (!fresh.length) continue;
+    const [v] = inc.vehicleId ? await db.select({ w: vehicles.weightKg }).from(vehicles).where(eq(vehicles.id, inc.vehicleId)) : [];
+    const matches = matchHeroes(fresh, { lat: inc.vehicleLat, lng: inc.vehicleLng, vehicleWeightKg: v?.w ?? null });
+    if (!matches.length) continue;
+    await db.insert(heroResponses).values(matches.map((m) => ({
+      id: responseId(inc.id, m.heroId), incidentId: inc.id, heroId: m.heroId, status: 'QUEUED', round: LATE_ROUND, score: m.score, distanceKm: m.distanceKm,
+    }))).onConflictDoNothing();
+    await db.update(incidents).set({ status: 'MATCHING' }).where(and(eq(incidents.id, inc.id), eq(incidents.status, 'OPEN')));
+    await notifyRound(inc, LATE_ROUND);
+    added += matches.length;
+  }
+  return added;
+}
+
+/** Fixed id per call and hero, so parallel matching can never ask the same hero twice. */
+export const responseId = (incidentId: string, heroId: string) => `${incidentId}:${heroId}`;

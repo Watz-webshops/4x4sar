@@ -1,7 +1,7 @@
 'use server';
 import { randomUUID } from 'node:crypto';
 import { redirect } from 'next/navigation';
-import { and, eq, notInArray, sql } from 'drizzle-orm';
+import { and, eq, isNull, notInArray, sql } from 'drizzle-orm';
 import { canCreateIncident } from '@/lib/active-limit';
 import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
@@ -9,64 +9,82 @@ import { matchHeroes } from '@/lib/matching';
 import { loadHeroCandidates } from '@/lib/candidates';
 import { needsIncidentDisclaimer } from '@/lib/consent';
 import { logEvent } from '@/lib/events';
-import { processIncident } from '@/lib/escalate';
+import { processIncident, rematchOpenCalls, responseId } from '@/lib/escalate';
+import { parseLatLng } from '@/lib/geo';
+import { stripPhotoMetadata } from '@/lib/photo';
+import { INACTIVE } from '@/lib/status';
+import { MAX_PHOTO_BYTES } from '@/lib/vehicle-photos';
 import { splitRounds } from '@/lib/escalation';
 import { demoEnabled } from '@/lib/session';
 import { consume, clientIp } from '@/lib/ratelimit';
 import { audit } from '@/lib/audit';
-import { acceptFor, acceptSupportFor, clearTracks, declineFor, declineSupportFor, leaveSupportFor, moveTo, requestSupportFor, withdrawFor } from '@/lib/incident-flow';
+import { acceptFor, acceptSupportFor, cancelFor, clearTracks, declineFor, declineSupportFor, isEngaged, leaveSupportFor, moveTo, requestSupportFor, withdrawFor } from '@/lib/incident-flow';
 
 const { incidents, incidentPhotos, photoBlobs, heroResponses, heroProfiles, users, vehicles } = schema;
 
-export async function createIncident(formData: FormData) {
+export type CreateError = 'disclaimer' | 'location' | 'photo' | 'active' | 'rate';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** Returns an error code instead of throwing, so the form keeps the photos and the position. */
+export async function createIncident(formData: FormData): Promise<{ error: CreateError }> {
   const s = await getSession();
   if (!s) redirect('/');
+  // The form sends its own id: when the answer got lost on a bad connection, sending again finds the same call.
+  const requested = String(formData.get('requestId') ?? '');
+  const id = UUID.test(requested) ? requested : randomUUID();
+  {
+    const [earlier] = await (await getDb()).select({ ownerId: incidents.ownerId }).from(incidents).where(eq(incidents.id, id));
+    if (earlier) redirect(earlier.ownerId === s.user.id ? `/app/incident/${id}` : '/app');
+  }
   if (needsIncidentDisclaimer(s.user)) {
-    if (formData.get('disclaimer') !== 'on') throw new Error('Je moet de disclaimer accepteren');
+    if (formData.get('disclaimer') !== 'on') return { error: 'disclaimer' };
     const dbc = await getDb();
     await dbc.update(users).set({ incidentDisclaimerAcceptedAt: new Date() }).where(eq(users.id, s.user.id));
   }
-  const lat = Number(formData.get('lat'));
-  const lng = Number(formData.get('lng'));
-  const photos = formData.getAll('photo').filter((f): f is File => f instanceof File && f.size > 0).slice(0, 5);
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) throw new Error('Locatie ontbreekt');
-  if (photos.length < 1) throw new Error('Minstens 1 foto is verplicht');
-  const meetLat = formData.get('meetLat') ? Number(formData.get('meetLat')) : null;
-  const meetLng = formData.get('meetLng') ? Number(formData.get('meetLng')) : null;
-  const hasMeeting = meetLat !== null && meetLng !== null && Number.isFinite(meetLat) && Number.isFinite(meetLng);
+  const at = parseLatLng(formData.get('lat'), formData.get('lng'));
+  if (!at) return { error: 'location' };
+  const { lat, lng } = at;
+  const meeting = parseLatLng(formData.get('meetLat'), formData.get('meetLng'));
+  const files = formData.getAll('photo').filter((f): f is File => f instanceof File && f.size > 0 && f.size <= MAX_PHOTO_BYTES).slice(0, 5);
+  const photos = (await Promise.all(files.map(async (f) => stripPhotoMetadata(Buffer.from(await f.arrayBuffer()))))).filter((b): b is Buffer => !!b);
+  if (photos.length < 1) return { error: 'photo' };
   {
     const dbx = await getDb();
     const [{ n }] = await dbx.select({ n: sql<number>`count(*)::int` }).from(incidents)
-      .where(and(eq(incidents.ownerId, s.user.id), notInArray(incidents.status, ['RESOLVED', 'CLOSED'])));
-    if (!canCreateIncident(n)) redirect('/app/help?error=active');
+      .where(and(eq(incidents.ownerId, s.user.id), notInArray(incidents.status, [...INACTIVE])));
+    if (!canCreateIncident(n)) return { error: 'active' };
   }
   // Rate limits: 10 incidents and 50 photos per day per user.
   const rlIncident = await consume('incident', s.user.id);
   const rlPhoto = rlIncident.ok ? await consume('photo', s.user.id, photos.length) : rlIncident;
   if (!rlIncident.ok || !rlPhoto.ok) {
     await audit('RATE_LIMITED', { actorId: s.user.id, detail: !rlIncident.ok ? 'incident' : 'photo', ip: await clientIp() });
-    redirect(`/app/help?error=rate`);
+    return { error: 'rate' };
   }
 
   const db = await getDb();
-  const id = randomUUID();
-  await db.insert(incidents).values({
+  // Only the adventurer's own vehicle can be attached.
+  const [vehicle] = await db.select().from(vehicles)
+    .where(and(eq(vehicles.id, String(formData.get('vehicleId') ?? '')), eq(vehicles.userId, s.user.id), isNull(vehicles.deletedAt)));
+  const urgency = String(formData.get('urgency') ?? '');
+  const inserted = await db.insert(incidents).values({
     id,
     ownerId: s.user.id,
-    vehicleId: (formData.get('vehicleId') as string) || null,
+    vehicleId: vehicle?.id ?? null,
     vehicleLat: lat,
     vehicleLng: lng,
-    meetingLat: hasMeeting ? meetLat : null,
-    meetingLng: hasMeeting ? meetLng : null,
+    meetingLat: meeting?.lat ?? null,
+    meetingLng: meeting?.lng ?? null,
     description: ((formData.get('description') as string) || '').slice(0, 500) || null,
-    urgency: (formData.get('urgency') as string) || null,
-  });
+    urgency: ['LAAG', 'NORMAAL', 'HOOG'].includes(urgency) ? urgency : null,
+  }).onConflictDoNothing().returning({ id: incidents.id });
+  if (!inserted.length) redirect(`/app/incident/${id}`); // the same form was sent twice at once
   await logEvent(id, 'INCIDENT_CREATED');
   await audit('INCIDENT_CREATED', { actorId: s.user.id, targetType: 'INCIDENT', targetId: id, ip: await clientIp() });
 
-  for (const f of photos.slice(0, 5)) {
+  for (const data of photos) {
     const file = `${randomUUID()}.jpg`;
-    await db.insert(photoBlobs).values({ file, data: Buffer.from(await f.arrayBuffer()) });
+    await db.insert(photoBlobs).values({ file, data });
     await db.insert(incidentPhotos).values({ id: randomUUID(), incidentId: id, file });
     await logEvent(id, 'PHOTO_ADDED');
   }
@@ -74,20 +92,14 @@ export async function createIncident(formData: FormData) {
   // Matching
   await logEvent(id, 'MATCHING_STARTED');
   const heroes = await loadHeroCandidates([s.user.id]);
-  let vehicleWeightKg: number | null = null;
-  const vid = (formData.get('vehicleId') as string) || null;
-  if (vid) {
-    const [v] = await db.select().from(vehicles).where(eq(vehicles.id, vid));
-    vehicleWeightKg = v?.weightKg ?? null;
-  }
-  const matches = matchHeroes(heroes, { lat, lng, vehicleWeightKg });
+  const matches = matchHeroes(heroes, { lat, lng, vehicleWeightKg: vehicle?.weightKg ?? null });
   // Queue every match; the escalation steps decide when each hero is actually notified.
   const [round1, round2] = splitRounds(matches);
   for (const [round, group] of [[1, round1], [2, round2]] as const) {
     for (const m of group) {
       await db.insert(heroResponses).values({
-        id: randomUUID(), incidentId: id, heroId: m.heroId, status: 'QUEUED', round, score: m.score, distanceKm: m.distanceKm,
-      });
+        id: responseId(id, m.heroId), incidentId: id, heroId: m.heroId, status: 'QUEUED', round, score: m.score, distanceKm: m.distanceKm,
+      }).onConflictDoNothing();
     }
   }
   await db.update(incidents).set({ status: matches.length ? 'MATCHING' : 'OPEN' }).where(eq(incidents.id, id));
@@ -101,7 +113,8 @@ export async function acceptIncident(formData: FormData) {
   if (!s || !s.roles.includes('hero')) redirect('/');
   const result = await acceptFor(s.user.id, String(formData.get('incidentId')), Number(formData.get('eta')) || null);
   // "Accept and share" carries the consent to the next page, which starts sharing; a plain accept never does.
-  redirect(result === 'ACCEPTED' && formData.get('share') === '1' ? '/app/hero?share=1' : '/app/hero');
+  if (result !== 'ACCEPTED') redirect(`/app/hero?result=${result}`);
+  redirect(formData.get('share') === '1' ? '/app/hero?share=1' : '/app/hero');
 }
 
 export async function declineIncident(formData: FormData) {
@@ -153,7 +166,8 @@ export async function acceptSupport(formData: FormData) {
   const incidentId = String(formData.get('incidentId'));
   const r = await acceptSupportFor(s.user.id, incidentId, Number(formData.get('eta')) || null);
   // Same choice as for a normal call: only "accept and share" starts sharing the position.
-  redirect(r === 'ACCEPTED' && formData.get('share') === '1' ? `/app/hero?helpShare=${encodeURIComponent(incidentId)}` : '/app/hero');
+  if (r !== 'ACCEPTED') redirect(`/app/hero?result=${r === 'BUSY' ? 'BUSY' : 'TAKEN'}`);
+  redirect(formData.get('share') === '1' ? `/app/hero?helpShare=${encodeURIComponent(incidentId)}` : '/app/hero');
 }
 
 export async function declineSupport(formData: FormData) {
@@ -177,8 +191,28 @@ export async function confirmHelped(formData: FormData) {
   const incidentId = String(formData.get('incidentId'));
   const db = await getDb();
   const [inc] = await db.select().from(incidents).where(and(eq(incidents.id, incidentId), eq(incidents.ownerId, s.user.id)));
-  if (inc) await moveTo(incidentId, ['ARRIVED', 'RECOVERING'], 'RESOLVED');
+  if (inc) await moveTo(incidentId, ['ARRIVED', 'RECOVERING'], 'RESOLVED', true);
   redirect(`/app/incident/${incidentId}`);
+}
+
+export async function cancelIncident(formData: FormData) {
+  const s = await getSession();
+  if (!s) redirect('/');
+  const incidentId = String(formData.get('incidentId'));
+  await cancelFor(s.user.id, incidentId, formData.get('reason'));
+  redirect(`/app/incident/${incidentId}`);
+}
+
+/** One tap on the dashboard instead of a trip to the profile form. */
+export async function setAvailability(formData: FormData) {
+  const s = await getSession();
+  if (!s || !s.roles.includes('hero')) redirect('/');
+  const online = formData.get('to') === 'ONLINE';
+  const db = await getDb();
+  await db.update(heroProfiles).set({ availability: online ? ((await isEngaged(s.user.id)) ? 'BUSY' : 'ONLINE') : 'OFFLINE' })
+    .where(eq(heroProfiles.userId, s.user.id));
+  if (online) await rematchOpenCalls(new Date(), true); // calls that are already waiting show up right away
+  redirect('/app/hero');
 }
 
 export async function closeIncident(formData: FormData) {
