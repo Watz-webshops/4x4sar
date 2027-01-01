@@ -206,6 +206,8 @@
     "callTitle": "Recovery needed {km} km away",
     "score": "score {score}",
     "alreadyAssigned": "This request for help has already been assigned.",
+    "etaLater": "Cannot leave right away? Add:",
+    "etaReset": "Back to {min} min",
     "etaAria": "ETA in minutes",
     "accept": "Accept",
     "decline": "Decline",

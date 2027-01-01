@@ -206,6 +206,8 @@
     "callTitle": "Dépannage nécessaire à {km} km",
     "score": "score {score}",
     "alreadyAssigned": "Cette demande d’aide a déjà été attribuée.",
+    "etaLater": "Tu ne peux pas partir tout de suite ? Ajoute :",
+    "etaReset": "Retour à {min} min",
     "etaAria": "ETA en minutes",
     "accept": "Accepter",
     "decline": "Refuser",

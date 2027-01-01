@@ -169,6 +169,8 @@ T = {
 'hero.callTitle': ('Recovery nodig op {km} km', 'Dépannage nécessaire à {km} km', 'Recovery needed {km} km away', 'Bergung nötig in {km} km'),
 'hero.score': ('score {score}', 'score {score}', 'score {score}', 'Punktzahl {score}'),
 'hero.alreadyAssigned': ('Deze hulpvraag werd reeds toegewezen.', 'Cette demande d’aide a déjà été attribuée.', 'This request for help has already been assigned.', 'Diese Hilfeanfrage wurde bereits zugewiesen.'),
+'hero.etaLater': ('Kan je niet meteen vertrekken? Tel erbij:', 'Tu ne peux pas partir tout de suite ? Ajoute :', 'Cannot leave right away? Add:', 'Kannst du nicht sofort los? Addiere:'),
+'hero.etaReset': ('Terug naar {min} min', 'Retour à {min} min', 'Back to {min} min', 'Zurück zu {min} Min.'),
 'hero.etaAria': ('ETA in minuten', 'ETA en minutes', 'ETA in minutes', 'ETA in Minuten'),
 'hero.accept': ('Accepteren', 'Accepter', 'Accept', 'Annehmen'),
 'hero.decline': ('Weigeren', 'Refuser', 'Decline', 'Ablehnen'),

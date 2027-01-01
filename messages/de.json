@@ -206,6 +206,8 @@
     "callTitle": "Bergung nötig in {km} km",
     "score": "Punktzahl {score}",
     "alreadyAssigned": "Diese Hilfeanfrage wurde bereits zugewiesen.",
+    "etaLater": "Kannst du nicht sofort los? Addiere:",
+    "etaReset": "Zurück zu {min} Min.",
     "etaAria": "ETA in Minuten",
     "accept": "Annehmen",
     "decline": "Ablehnen",

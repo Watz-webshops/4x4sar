@@ -206,6 +206,8 @@
     "callTitle": "Recovery nodig op {km} km",
     "score": "score {score}",
     "alreadyAssigned": "Deze hulpvraag werd reeds toegewezen.",
+    "etaLater": "Kan je niet meteen vertrekken? Tel erbij:",
+    "etaReset": "Terug naar {min} min",
     "etaAria": "ETA in minuten",
     "accept": "Accepteren",
     "decline": "Weigeren",

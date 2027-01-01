@@ -12,6 +12,7 @@ import LiveLocation from '@/components/LiveLocation';
 import LiveTrack from '@/components/LiveTrack';
 import LevelCard from '@/components/LevelCard';
 import { loadHeroStats } from '@/lib/gamification-data';
+import EtaField from '@/components/EtaField';
 import { suggestEta, trackRole } from '@/lib/tracking';
 import { toHeroIncidentView } from '@/lib/views';
 import { processEscalations } from '@/lib/escalate';
@@ -181,10 +182,7 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
               <div className="space-y-2">
                 <form action={acceptIncident} className="space-y-2">
                   <input type="hidden" name="incidentId" value={inc.id} />
-                  <label className="flex items-center gap-2 text-sm">
-                    {t('hero.etaAria')}
-                    <input name="eta" type="number" min={1} defaultValue={suggestEta(resp.distanceKm)} className="w-20 rounded border p-2" />
-                  </label>
+                  <EtaField base={suggestEta(resp.distanceKm)} />
                   {/* Two explicit choices: sharing the position is never implied by a plain accept. */}
                   <button name="share" value="1" className="btn-primary">📡 {t('hero.acceptShare')}</button>
                   <button name="share" value="0" className="w-full rounded-xl border-2 bg-white p-3 font-semibold">{t('hero.accept')}</button>
