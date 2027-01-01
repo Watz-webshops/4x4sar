@@ -384,6 +384,7 @@
     }
   },
   "track": {
+    "helpersTitle": "Zusätzliche Heroes unterwegs (nur wer seine Position teilt)",
     "title": "Live-Verfolgung",
     "otherHero": "Hero",
     "otherOwner": "Abenteurer",

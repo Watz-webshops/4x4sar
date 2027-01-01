@@ -3,11 +3,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { navLinks } from '@/lib/nav';
 
+interface Helper extends Other { name: string }
 interface Other { lat: number; lng: number; distanceKm: number; etaMin: number; updatedAt: string; stale: boolean }
 interface Props {
   incidentId: string;
   /** Which side the viewer is on; decides the labels and whether navigation buttons show. */
-  role: 'owner' | 'hero';
+  role: 'owner' | 'hero' | 'helper';
   /** Fallback destination for navigation (hero: the exact vehicle location). */
   target?: { lat: number; lng: number } | null;
   /** Start sharing on load: only set right after the user pressed "accept and share". */
@@ -27,6 +28,7 @@ export default function LiveTrack({ incidentId, role, target, autoStart }: Props
   const storageKey = `track:${incidentId}`;
   const [sharing, setSharing] = useState(false);
   const [other, setOther] = useState<Other | null>(null);
+  const [helpers, setHelpers] = useState<Helper[]>([]);
   const [mine, setMine] = useState<{ lat: number; lng: number } | null>(null);
   const [error, setError] = useState('');
   const [ended, setEnded] = useState(false);
@@ -57,7 +59,7 @@ export default function LiveTrack({ incidentId, role, target, autoStart }: Props
       }),
     }).catch(() => null);
     if (res?.status === 403) { setEnded(true); stop(false); return; }
-    if (res?.ok) { const j = await res.json(); if (j.other) setOther(j.other); setError(''); }
+    if (res?.ok) { const j = await res.json(); if (j.other) setOther(j.other); if (j.helpers) setHelpers(j.helpers); setError(''); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [incidentId]);
 
@@ -94,7 +96,7 @@ export default function LiveTrack({ incidentId, role, target, autoStart }: Props
       const res = await fetch(`/api/incident/${incidentId}/track${q}`).catch(() => null);
       if (!alive || !res) return;
       if (res.status === 403) { setEnded(true); if (sharing) stop(false); return; }
-      if (res.ok) { const j = await res.json(); setOther(j.other); }
+      if (res.ok) { const j = await res.json(); setOther(j.other); setHelpers(j.helpers ?? []); }
     };
     tick();
     const a = setInterval(tick, POLL_EVERY_MS);
@@ -105,7 +107,7 @@ export default function LiveTrack({ incidentId, role, target, autoStart }: Props
 
   if (ended) return <p className="rounded bg-slate-100 p-3 text-sm">{t('ended')}</p>;
 
-  const otherLabel = role === 'owner' ? t('otherHero') : t('otherOwner');
+  const otherLabel = role === 'hero' ? t('otherOwner') : t('otherHero');
   const secs = other ? Math.max(0, Math.round((now - new Date(other.updatedAt).getTime()) / 1000)) : 0;
   const ago = secs < 90 ? t('agoSeconds', { n: secs }) : t('agoMinutes', { n: Math.round(secs / 60) });
   const dest = other && !other.stale ? { lat: other.lat, lng: other.lng } : target ?? null;
@@ -129,8 +131,16 @@ export default function LiveTrack({ incidentId, role, target, autoStart }: Props
       ) : (
         <p className="text-sm text-slate-600">{t('waiting', { who: otherLabel })}</p>
       )}
+      {helpers.length > 0 && (
+        <ul className="space-y-1 rounded-lg bg-moss-100 p-2 text-sm" data-testid="track-helpers">
+          <li className="font-semibold">🤝 {t('helpersTitle')}</li>
+          {helpers.map((h) => (
+            <li key={h.name + h.updatedAt}>{h.name}: {t('distance', { km: h.distanceKm })} · {t('eta', { min: h.etaMin })}{h.stale ? ` · ${t('stale')}` : ''}</li>
+          ))}
+        </ul>
+      )}
       {map && <iframe title={t('mapTitle')} className="h-48 w-full rounded-lg border" src={map} />}
-      {role === 'hero' && dest && (
+      {role !== 'owner' && dest && (
         <div className="flex flex-wrap gap-2" data-testid="nav-links">
           <span className="w-full text-sm font-semibold">{t('navigate')}</span>
           {navLinks(dest.lat, dest.lng).map(([name, href]) => (

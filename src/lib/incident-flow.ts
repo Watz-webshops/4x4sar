@@ -193,6 +193,7 @@ export async function leaveSupportFor(heroId: string, incidentId: string) {
     .returning({ id: incidentHelpers.heroId });
   if (done.length) {
     await db.update(heroProfiles).set({ availability: 'ONLINE' }).where(eq(heroProfiles.userId, heroId));
+    await db.delete(incidentTracks).where(and(eq(incidentTracks.incidentId, incidentId), eq(incidentTracks.role, `helper:${heroId}`)));
     await logEvent(incidentId, 'HELPER_LEFT');
   }
 }

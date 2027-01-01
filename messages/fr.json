@@ -384,6 +384,7 @@
     }
   },
   "track": {
+    "helpersTitle": "Heroes en renfort (seulement ceux qui partagent leur position)",
     "title": "Suivi en direct",
     "otherHero": "Hero",
     "otherOwner": "Aventurier",

@@ -322,6 +322,7 @@ T = {
 'profile.codeFailed': ('De sms kon niet verzonden worden. Controleer je nummer (met landcode, bv. +32...).', 'Le SMS n\u2019a pas pu être envoyé. Vérifiez votre numéro (avec indicatif, p. ex. +32...).', 'The SMS could not be sent. Check your number (with country code, e.g. +32...).', 'Die SMS konnte nicht gesendet werden. Prüfe deine Nummer (mit Ländervorwahl, z. B. +32...).'),
 
 # ---- live tracking (two-way) and navigation
+'track.helpersTitle': ('Extra Heroes op weg (enkel wie zelf zijn positie deelt)', 'Heroes en renfort (seulement ceux qui partagent leur position)', 'Extra Heroes on the way (only those who share their position)', 'Zusätzliche Heroes unterwegs (nur wer seine Position teilt)'),
 'track.title': ('Live volgen', 'Suivi en direct', 'Live tracking', 'Live-Verfolgung'),
 'track.otherHero': ('Hero', 'Hero', 'Hero', 'Hero'),
 'track.otherOwner': ('Avonturier', 'Aventurier', 'Adventurer', 'Abenteurer'),

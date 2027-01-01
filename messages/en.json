@@ -384,6 +384,7 @@
     }
   },
   "track": {
+    "helpersTitle": "Extra Heroes on the way (only those who share their position)",
     "title": "Live tracking",
     "otherHero": "Hero",
     "otherOwner": "Adventurer",

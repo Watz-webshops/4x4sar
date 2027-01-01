@@ -214,6 +214,7 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
                 ))}
               </div>
             )}
+            <LiveTrack incidentId={inc.id} role="helper" target={loc} />
             <form action={leaveSupport}>
               <input type="hidden" name="incidentId" value={inc.id} />
               <button className="w-full rounded-xl border-2 p-3 text-sm">{t('support.leave')}</button>

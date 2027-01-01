@@ -87,3 +87,17 @@ describe('autoRecovering', () => {
     expect(autoRecovering('ARRIVED', null, new Date(t0.getTime() + 120_000), car, car)).toBe(false);
   });
 });
+
+describe('helper roles', () => {
+  const inc = { ownerId: 'o', assignedHeroId: 'h', status: 'ARRIVED' };
+  it('accepted extra heroes get their own role, strangers none', () => {
+    expect(trackRole('x', inc, ['x'])).toBe('helper:x');
+    expect(trackRole('x', inc, [])).toBeNull();
+    expect(trackRole('x', { ...inc, status: 'RESOLVED' }, ['x'])).toBeNull();
+  });
+  it('an extra hero sees the lead hero, never the adventurer', () => {
+    expect(otherRole('helper:x')).toBe('hero');
+    expect(otherRole('owner')).toBe('hero');
+    expect(otherRole('hero')).toBe('owner');
+  });
+});

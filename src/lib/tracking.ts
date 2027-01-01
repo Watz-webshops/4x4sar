@@ -7,17 +7,20 @@ export const STALE_AFTER_MS = 3 * 60_000;
 export const FALLBACK_SPEED_KMH = 40;
 export const MIN_SPEED_KMH = 5;
 
-export type TrackRole = 'owner' | 'hero';
+export type TrackRole = 'owner' | 'hero' | `helper:${string}`;
+export const isHelperRole = (r: string): r is `helper:${string}` => r.startsWith('helper:');
 
 /** Which side of the incident a user is on; null = not a participant (no access at all). */
-export function trackRole(userId: string, inc: { ownerId: string; assignedHeroId: string | null; status: string }): TrackRole | null {
+export function trackRole(userId: string, inc: { ownerId: string; assignedHeroId: string | null; status: string }, helperIds: string[] = []): TrackRole | null {
   if (!(TRACKABLE as readonly string[]).includes(inc.status)) return null;
   if (userId === inc.ownerId) return 'owner';
   if (inc.assignedHeroId && userId === inc.assignedHeroId) return 'hero';
+  if (helperIds.includes(userId)) return `helper:${userId}`;
   return null;
 }
 
-export const otherRole = (r: TrackRole): TrackRole => (r === 'owner' ? 'hero' : 'owner');
+/** Whose position a party sees: owner <-> lead hero; extra heroes see the lead hero only (never the adventurer's live position). */
+export const otherRole = (r: TrackRole): TrackRole => (r === 'owner' ? 'hero' : r === 'hero' ? 'owner' : 'hero');
 
 export const isStale = (updatedAt: Date, now = new Date()) => now.getTime() - updatedAt.getTime() > STALE_AFTER_MS;
 
