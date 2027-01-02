@@ -29,6 +29,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
     <div className="space-y-6">
       <LanguageSwitcher back="/app/profile" />
       {s.roles.includes('hero') && <LevelCard stats={await loadHeroStats(s.user.id)} name={s.user.name} />}
+      <a href={`/app/user/${u.id}`} className="card flex min-h-12 items-center justify-between py-3 text-sm" data-testid="my-reviews"><b>⭐ {t('review.my')}</b><span aria-hidden>›</span></a>
       {photosMsg === 'type' && <p className="rounded bg-amber-50 p-2 text-sm">{t('profile.photosType')}</p>}
       {photosMsg === 'rate' && <p className="rounded bg-amber-50 p-2 text-sm">{t('profile.photosRate')}</p>}
       {photosMsg === 'max' && <p className="rounded bg-amber-50 p-2 text-sm">{t('profile.photosMax', { max: MAX_VEHICLE_PHOTOS })}</p>}

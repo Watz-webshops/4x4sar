@@ -41,7 +41,7 @@ export async function exportUserData(userId: string) {
     incidentsAsAdventurer: owned,
     incidentsAsHero: assigned,
     reviewsWritten: written,
-    reviewsReceived: received,
+    reviewsReceived: received.filter((r) => r.publishedAt && !r.removedAt),
     reportsFiled: filed,
     chatMessagesSent: sent.map((m) => ({ incidentId: m.incidentId, at: m.createdAt, text: decryptPII(m.body) })),
     notifications: notes,

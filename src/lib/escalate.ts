@@ -1,4 +1,5 @@
 import { and, eq, gt, gte, inArray, lt } from 'drizzle-orm';
+import { publishDueReviews } from './reviews';
 import { getDb, schema } from './db';
 import { dueSteps, escalationScale, type EscalationAction } from './escalation';
 import { logEvent } from './events';
@@ -120,6 +121,7 @@ export async function processEscalations(now = new Date()) {
   let steps = 0;
   for (const inc of open) steps += await processIncident(inc, now);
   await rematchOpenCalls(now);
+  await publishDueReviews(now);
   return { incidents: open.length, steps };
 }
 

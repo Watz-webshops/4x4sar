@@ -90,6 +90,9 @@ ALTER TABLE incident_helpers ADD COLUMN IF NOT EXISTS eta_minutes integer;
 CREATE TABLE IF NOT EXISTS vehicle_photos (
   vehicle_id text NOT NULL, file text NOT NULL, created_at timestamp NOT NULL DEFAULT now(), PRIMARY KEY (vehicle_id, file));
 INSERT INTO vehicle_photos (vehicle_id, file) SELECT id, photo_file FROM vehicles WHERE photo_file IS NOT NULL ON CONFLICT DO NOTHING;
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS published_at timestamp DEFAULT now();
+ALTER TABLE reviews ALTER COLUMN published_at DROP DEFAULT;
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS removed_at timestamp;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_file text;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS share_phone boolean NOT NULL DEFAULT false;
 CREATE TABLE IF NOT EXISTS incident_messages (

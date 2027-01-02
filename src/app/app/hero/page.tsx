@@ -7,7 +7,7 @@ import { setAvailability, acceptIncident, acceptSupport, advanceIncident, declin
 import { navLinks } from '@/lib/nav';
 import { helperLines, helpersOf } from '@/lib/incident-flow';
 import { MAX_HELPERS, SUPPORT_NEEDS } from '@/lib/support';
-import ReviewForm from '@/components/ReviewForm';
+import { reviewable } from '@/lib/reviews';
 import LiveLocation from '@/components/LiveLocation';
 import LiveTrack from '@/components/LiveTrack';
 import Chat from '@/components/Chat';
@@ -56,7 +56,7 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
 
   const history = (await db.select().from(I)
     .where(and(eq(I.assignedHeroId, s.user.id), inArray(I.status, [...FINISHED]))).orderBy(desc(I.createdAt)).limit(5));
-  const myReviews = await db.select().from(schema.reviews).where(eq(schema.reviews.reviewerId, s.user.id));
+  const toReview = await reviewable(s.user.id, history);
 
   const log = await db.select().from(schema.notifications)
     .where(eq(schema.notifications.userId, s.user.id)).orderBy(desc(schema.notifications.createdAt)).limit(6);
@@ -270,14 +270,12 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
 
       <h2 className="font-semibold">{t('hero.history')}</h2>
       {history.length === 0 && <p className="text-slate-500">{t('hero.noHistory')}</p>}
-      {history.map((i) => {
-        const mine = myReviews.find((r) => r.incidentId === i.id);
-        return mine ? (
-          <p key={i.id} className="rounded bg-green-50 p-2 text-sm">{t('hero.finished', { rating: mine.rating })}</p>
-        ) : (
-          <ReviewForm key={i.id} incidentId={i.id} label={t('hero.reviewAdventurer')} />
-        );
-      })}
+      {history.map((i) => (
+        <a key={i.id} href={`/app/review/${i.id}`} className="card flex min-h-12 items-center justify-between py-3 text-sm">
+          <span>{f.dateTime(i.createdAt, { dateStyle: 'short' })}</span>
+          {toReview.has(i.id) ? <b>⭐ {t('review.write')} ›</b> : <span>{t('review.view')} ›</span>}
+        </a>
+      ))}
 
       <details className="fold">
       <summary>{t('hero.notifLog')}</summary>

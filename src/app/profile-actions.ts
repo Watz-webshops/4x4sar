@@ -10,13 +10,13 @@ import { getSession } from '@/lib/session';
 import { parseLatLng, TEST_LOCATION } from '@/lib/geo';
 import { EQUIPMENT_LABELS } from '@/lib/labels';
 import { encryptPII } from '@/lib/crypto';
-import { computeRating } from '@/lib/rating';
+import { writeReview } from '@/lib/reviews';
 import { MAX_PHOTO_BYTES, photoRoom } from '@/lib/vehicle-photos';
 import { setAvatar } from '@/lib/avatar';
 import { stripPhotoMetadata } from '@/lib/photo';
 import { consume } from '@/lib/ratelimit';
 
-const { users, vehicles, heroProfiles, reviews, incidents } = schema;
+const { users, vehicles, heroProfiles } = schema;
 const num = (v: FormDataEntryValue | null) => (v === null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
 /** Whole positive number for an integer column; anything else is stored as unknown. */
 const count = (v: FormDataEntryValue | null) => { const n = Math.round(num(v) ?? 0); return n > 0 && n < 1_000_000 ? n : null; };
@@ -200,18 +200,6 @@ export async function submitReview(formData: FormData) {
   const s = await getSession();
   if (!s) redirect('/');
   const incidentId = String(formData.get('incidentId'));
-  const rating = Math.round(Number(formData.get('rating')));
-  if (!(rating >= 1 && rating <= 5)) redirect(`/app/incident/${incidentId}`);
-  const db = await getDb();
-  const [inc] = await db.select().from(incidents).where(eq(incidents.id, incidentId));
-  if (!inc || !['RESOLVED', 'CLOSED'].includes(inc.status) || !inc.assignedHeroId) redirect('/app');
-  const target = s.user.id === inc.ownerId ? inc.assignedHeroId : s.user.id === inc.assignedHeroId ? inc.ownerId : null;
-  if (!target) redirect('/app');
-  await db.insert(reviews).values({
-    id: randomUUID(), incidentId, reviewerId: s.user.id, targetId: target, rating,
-    comment: String(formData.get('comment') || '').slice(0, 500) || null,
-  }).onConflictDoNothing();
-  const all = await db.select({ r: reviews.rating }).from(reviews).where(eq(reviews.targetId, target));
-  await db.update(users).set({ rating: computeRating(all.map((x) => x.r)) }).where(eq(users.id, target));
-  redirect(s.user.id === inc.ownerId ? `/app/incident/${incidentId}` : '/app/hero');
+  await writeReview(s.user.id, incidentId, Number(formData.get('rating')), String(formData.get('comment') || '').trim().slice(0, 500) || null);
+  redirect(`/app/review/${incidentId}`);
 }

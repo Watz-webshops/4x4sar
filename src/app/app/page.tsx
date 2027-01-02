@@ -5,6 +5,7 @@ import { getDb, schema } from '@/lib/db';
 import { requireSession } from '@/lib/session';
 import AutoRefresh from '@/components/AutoRefresh';
 import { processEscalations } from '@/lib/escalate';
+import { reviewable } from '@/lib/reviews';
 import { unreadCount } from '@/lib/chat';
 import { isInactive } from '@/lib/status';
 import { adventurerTitle } from '@/lib/gamification';
@@ -21,6 +22,7 @@ export default async function Dashboard() {
   const real = mine.filter((i) => i.status !== 'CANCELLED').length;
   const active = mine.filter((i) => !isInactive(i.status));
   const unread = new Map(await Promise.all(active.map(async (i) => [i.id, await unreadCount(s.user.id, i.id)] as const)));
+  const toReview = await reviewable(s.user.id, mine);
   const title = adventurerTitle(real);
   const cars = await db.select().from(schema.vehicles).where(and(eq(schema.vehicles.userId, s.user.id), isNull(schema.vehicles.deletedAt)));
   return (
@@ -49,7 +51,7 @@ export default async function Dashboard() {
         {mine.filter((i) => isInactive(i.status)).map((i) => (
           <li key={i.id}>
             <a href={`/app/incident/${i.id}`} className="card flex justify-between py-3">
-              <span>{f.dateTime(i.createdAt, { dateStyle: 'short', timeStyle: 'short' })}</span><b>{t(`status.${i.status}`)}</b>
+              <span>{f.dateTime(i.createdAt, { dateStyle: 'short', timeStyle: 'short' })}</span><b>{toReview.has(i.id) ? `⭐ ${t('review.write')}` : t(`status.${i.status}`)}</b>
             </a>
           </li>
         ))}

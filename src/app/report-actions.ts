@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import { REPORT_STATUSES, validateReport } from '@/lib/reports';
+import { removeReviewById } from '@/lib/reviews';
 import { audit } from '@/lib/audit';
 
 export async function submitReport(formData: FormData) {
@@ -55,6 +56,14 @@ export async function setUserBlocked(formData: FormData) {
   await db.update(schema.users).set({ blockedAt: block ? new Date() : null }).where(eq(schema.users.id, userId));
   if (block) await db.update(schema.heroProfiles).set({ availability: 'OFFLINE' }).where(eq(schema.heroProfiles.userId, userId));
   await audit(block ? 'USER_BLOCKED' : 'USER_UNBLOCKED', { actorId: s.user.id, targetType: 'USER', targetId: userId });
+  redirect('/admin/reports');
+}
+
+export async function removeReview(formData: FormData) {
+  const s = await requireAdmin();
+  const id = String(formData.get('reviewId'));
+  await removeReviewById(id);
+  await audit('REVIEW_REMOVED', { actorId: s.user.id, targetType: 'REVIEW', targetId: id });
   redirect('/admin/reports');
 }
 

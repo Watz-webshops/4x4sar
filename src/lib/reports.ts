@@ -1,4 +1,4 @@
-export const TARGET_TYPES = ['USER', 'INCIDENT', 'PHOTO'] as const;
+export const TARGET_TYPES = ['USER', 'INCIDENT', 'PHOTO', 'REVIEW'] as const;
 export const REPORT_STATUSES = ['OPEN', 'IN_REVIEW', 'RESOLVED', 'DISMISSED'] as const;
 export type TargetType = (typeof TARGET_TYPES)[number];
 

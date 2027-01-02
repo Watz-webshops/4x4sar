@@ -2,7 +2,7 @@ import { desc, eq } from 'drizzle-orm';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { getDb, schema } from '@/lib/db';
 import { REPORT_STATUSES } from '@/lib/reports';
-import { removePhoto, setUserBlocked, updateReportStatus } from '@/app/report-actions';
+import { removePhoto, removeReview, setUserBlocked, updateReportStatus } from '@/app/report-actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,13 +14,14 @@ export default async function AdminReports() {
   const items = await Promise.all(rows.map(async (r) => {
     const [target] = r.targetType === 'USER' ? await db.select().from(schema.users).where(eq(schema.users.id, r.targetId)) : [];
     const [photo] = r.targetType === 'PHOTO' ? await db.select().from(schema.incidentPhotos).where(eq(schema.incidentPhotos.file, r.targetId)) : [];
-    return { r, target, photo };
+    const [review] = r.targetType === 'REVIEW' ? await db.select().from(schema.reviews).where(eq(schema.reviews.id, r.targetId)) : [];
+    return { r, target, photo, review };
   }));
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-4">
       <h1 className="text-xl font-bold">{t('title')}</h1>
       {rows.length === 0 && <p className="text-slate-500">{t('none')}</p>}
-      {items.map(({ r, target, photo }) => (
+      {items.map(({ r, target, photo, review }) => (
         <div key={r.id} className="space-y-2 rounded-lg border bg-white p-3">
           <form action={updateReportStatus} className="space-y-2">
             <input type="hidden" name="reportId" value={r.id} />
@@ -40,6 +41,13 @@ export default async function AdminReports() {
               <input type="hidden" name="block" value={target.blockedAt ? '0' : '1'} />
               <span className="text-sm">{target.name}{target.blockedAt ? ` · ${t('blocked')}` : ''}</span>
               <button className="rounded border px-3 py-1 text-sm">{target.blockedAt ? t('unblockUser') : t('blockUser')}</button>
+            </form>
+          )}
+          {review && !review.removedAt && (
+            <form action={removeReview} className="space-y-2 rounded bg-slate-50 p-2">
+              <input type="hidden" name="reviewId" value={review.id} />
+              <p className="text-sm">{review.rating}★ {review.comment}</p>
+              <button className="min-h-11 rounded border px-3 text-sm">{t('removeReview')}</button>
             </form>
           )}
           {r.targetType === 'PHOTO' && (photo ? (

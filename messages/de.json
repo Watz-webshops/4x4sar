@@ -199,8 +199,6 @@
     "shareTitle": "Teile deinen Hilferuf für zusätzliche Hilfe",
     "shareText": "Bergung benötigt. Details ansehen:",
     "publicPage": "Öffentliche Seite ansehen",
-    "rated": "Du hast {name} {rating}★ gegeben. Danke!",
-    "reviewQuestion": "Wie war die Hilfe von {name}?",
     "confirmClose": "Als gelöst bestätigen und schließen",
     "helped": "Mir ist geholfen worden",
     "nobodyYet": "Gerade ist kein Hero in deiner Nähe online. Sobald jemand online kommt, erhält er deinen Hilferuf. Teile ihn inzwischen selbst.",
@@ -221,8 +219,6 @@
     },
     "history": "Abgeschlossene Einsätze",
     "noHistory": "Noch keine abgeschlossenen Einsätze.",
-    "finished": "Einsatz abgeschlossen. Deine Bewertung: {rating}★",
-    "reviewAdventurer": "Wie war der Abenteurer? Gib eine Bewertung ab.",
     "newCalls": "Neue Hilferufe",
     "noCalls": "Keine Hilferufe in deinem Gebiet.",
     "callTitle": "Bergung nötig in {km} km",
@@ -259,8 +255,31 @@
     "waitedFor": "Wartet seit {min} Min."
   },
   "review": {
-    "comment": "Feedback (optional)",
-    "submit": "Bewertung senden"
+    "submit": "Bewertung senden",
+    "comment": "Deine Bewertung (optional)",
+    "stars": "Anzahl Sterne",
+    "placeholderOwner": "Wie lief die Hilfe? Zügig, sicher, freundlich?",
+    "placeholderHero": "Stimmten die Infos? War der Abenteurer freundlich und vorbereitet?",
+    "askOwner": "Wie war die Hilfe von {name}?",
+    "askHero": "Wie war die Bergung mit {name}?",
+    "title": "Bewertungen von dir und {name}",
+    "blind": "Ihr lest die Bewertung des anderen erst, wenn beide geschrieben haben, oder nach dem {date}.",
+    "otherWrote": "{name} hat schon eine Bewertung geschrieben. Schreib deine, um sie zu lesen, bis zum {date}.",
+    "waiting": "✓ Gesendet. Sichtbar, sobald {name} auch schreibt, oder nach dem {date}.",
+    "theirs": "{name} über dich",
+    "mine": "Deine Bewertung",
+    "closed": "Die 14 Tage für eine Bewertung sind vorbei.",
+    "write": "Bewertung schreiben",
+    "view": "Bewertungen ansehen",
+    "my": "Meine Bewertungen",
+    "link": "Bewertungen",
+    "profileOf": "Bewertungen von {name}",
+    "count": "{n, plural, one {1 Bewertung} other {# Bewertungen}}",
+    "none": "Noch keine Bewertungen",
+    "helped": "{n, plural, one {1 Bergung durchgeführt} other {# Bergungen durchgeführt}}",
+    "asHero": "als Hero",
+    "asAdventurer": "als Abenteurer",
+    "report": "Bewertung melden"
   },
   "profile": {
     "saved": "Gespeichert.",
@@ -352,7 +371,8 @@
       "type": "Ungültiger Typ",
       "target": "Ungültiges Ziel",
       "reason": "Gib einen Grund an (mindestens 3 Zeichen)"
-    }
+    },
+    "titleREVIEW": "Bewertung melden"
   },
   "public": {
     "title": "Bergung benötigt",
@@ -397,7 +417,11 @@
     "doneBody": "Bewerte deinen Hero.",
     "confirmedTitle": "Bergung bestätigt, gut gemacht!",
     "confirmedBody": "Der Abenteurer bestätigt die Hilfe.",
-    "cancelledTitle": "Hilferuf abgebrochen, du musst nicht losfahren"
+    "cancelledTitle": "Hilferuf abgebrochen, du musst nicht losfahren",
+    "reviewTitle": "⭐ {name} hat dich bewertet",
+    "reviewBody": "Schreib auch deine, um sie zu lesen.",
+    "reviewReadTitle": "⭐ Deine neue Bewertung ist da",
+    "reviewReadBody": "Lies, was der andere über dich geschrieben hat."
   },
   "admin": {
     "nav": {
@@ -421,7 +445,8 @@
         "IN_REVIEW": "In Prüfung",
         "RESOLVED": "Gelöst",
         "DISMISSED": "Abgelehnt"
-      }
+      },
+      "removeReview": "Bewertung entfernen"
     },
     "audit": {
       "title": "Audit-Protokoll (letzte 200)",

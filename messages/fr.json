@@ -199,8 +199,6 @@
     "shareTitle": "Partagez votre appel pour plus d’aide",
     "shareText": "Dépannage nécessaire. Voir les détails :",
     "publicPage": "Voir la page publique",
-    "rated": "Vous avez donné {rating}★ à {name}. Merci !",
-    "reviewQuestion": "Comment était l’aide de {name} ?",
     "confirmClose": "Confirmer la résolution et clôturer",
     "helped": "Je suis dépanné",
     "nobodyYet": "Aucun Hero en ligne près de toi pour l’instant. Dès que quelqu’un se connecte, il reçoit ton appel. Partage-le en attendant.",
@@ -221,8 +219,6 @@
     },
     "history": "Interventions terminées",
     "noHistory": "Aucune intervention terminée.",
-    "finished": "Intervention terminée. Votre évaluation : {rating}★",
-    "reviewAdventurer": "Comment était l’aventurier ? Donnez une évaluation.",
     "newCalls": "Nouveaux appels",
     "noCalls": "Aucun appel dans votre zone.",
     "callTitle": "Dépannage nécessaire à {km} km",
@@ -259,8 +255,31 @@
     "waitedFor": "Attend depuis {min} min"
   },
   "review": {
-    "comment": "Commentaire (facultatif)",
-    "submit": "Envoyer l’évaluation"
+    "submit": "Envoyer l’évaluation",
+    "comment": "Ton avis (facultatif)",
+    "stars": "Nombre d’étoiles",
+    "placeholderOwner": "Comment s’est passée l’aide ? Rapide, sûre, sympathique ?",
+    "placeholderHero": "Les infos étaient-elles exactes ? L’aventurier était-il sympathique et préparé ?",
+    "askOwner": "Comment était l’aide de {name} ?",
+    "askHero": "Comment s’est passé le dépannage avec {name} ?",
+    "title": "Avis de toi et {name}",
+    "blind": "Vous lirez l’avis de l’autre quand vous aurez écrit tous les deux, ou après le {date}.",
+    "otherWrote": "{name} a déjà écrit un avis. Écris le tien pour le lire, jusqu’au {date}.",
+    "waiting": "✓ Envoyé. Visible dès que {name} écrit aussi, ou après le {date}.",
+    "theirs": "{name} à propos de toi",
+    "mine": "Ton avis",
+    "closed": "Les 14 jours pour écrire un avis sont passés.",
+    "write": "Écris ton avis",
+    "view": "Voir les avis",
+    "my": "Mes avis",
+    "link": "Avis",
+    "profileOf": "Avis sur {name}",
+    "count": "{n, plural, one {1 avis} other {# avis}}",
+    "none": "Pas encore d’avis",
+    "helped": "{n, plural, one {1 dépannage effectué} other {# dépannages effectués}}",
+    "asHero": "comme Hero",
+    "asAdventurer": "comme aventurier",
+    "report": "Signaler cet avis"
   },
   "profile": {
     "saved": "Enregistré.",
@@ -352,7 +371,8 @@
       "type": "Type invalide",
       "target": "Cible invalide",
       "reason": "Indiquez un motif (au moins 3 caractères)"
-    }
+    },
+    "titleREVIEW": "Signaler un avis"
   },
   "public": {
     "title": "Dépannage nécessaire",
@@ -397,7 +417,11 @@
     "doneBody": "Évalue ton Hero.",
     "confirmedTitle": "Dépannage confirmé, bravo !",
     "confirmedBody": "L’aventurier confirme avoir été aidé.",
-    "cancelledTitle": "Appel annulé, plus besoin d’y aller"
+    "cancelledTitle": "Appel annulé, plus besoin d’y aller",
+    "reviewTitle": "⭐ {name} a écrit un avis sur toi",
+    "reviewBody": "Écris aussi le tien pour le lire.",
+    "reviewReadTitle": "⭐ Ton nouvel avis est disponible",
+    "reviewReadBody": "Lis ce que l’autre a écrit sur toi."
   },
   "admin": {
     "nav": {
@@ -421,7 +445,8 @@
         "IN_REVIEW": "En cours",
         "RESOLVED": "Résolu",
         "DISMISSED": "Rejeté"
-      }
+      },
+      "removeReview": "Supprimer l’avis"
     },
     "audit": {
       "title": "Journal d’audit (200 derniers)",

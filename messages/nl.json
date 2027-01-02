@@ -199,8 +199,6 @@
     "shareTitle": "Deel je oproep voor extra hulp",
     "shareText": "Recovery nodig. Bekijk details:",
     "publicPage": "Bekijk de publieke pagina",
-    "rated": "Je gaf {name} {rating}★. Bedankt!",
-    "reviewQuestion": "Hoe was de hulp van {name}?",
     "confirmClose": "Bevestig opgelost en sluit",
     "helped": "Ik ben geholpen",
     "nobodyYet": "Er is nu geen Hero online in je buurt. Zodra er iemand online komt, krijgt die je oproep. Deel je oproep intussen zelf.",
@@ -221,8 +219,6 @@
     },
     "history": "Afgeronde interventies",
     "noHistory": "Nog geen afgeronde interventies.",
-    "finished": "Interventie afgerond. Jouw beoordeling: {rating}★",
-    "reviewAdventurer": "Hoe was de avonturier? Geef een beoordeling.",
     "newCalls": "Nieuwe oproepen",
     "noCalls": "Geen oproepen in jouw gebied.",
     "callTitle": "Recovery nodig op {km} km",
@@ -259,8 +255,31 @@
     "waitedFor": "Wacht al {min} min"
   },
   "review": {
-    "comment": "Feedback (optioneel)",
-    "submit": "Beoordeling versturen"
+    "submit": "Beoordeling versturen",
+    "comment": "Je review (optioneel)",
+    "stars": "Aantal sterren",
+    "placeholderOwner": "Hoe verliep de hulp? Vlot, veilig, vriendelijk?",
+    "placeholderHero": "Klopte de info? Was de avonturier vriendelijk en voorbereid?",
+    "askOwner": "Hoe was de hulp van {name}?",
+    "askHero": "Hoe was de recovery met {name}?",
+    "title": "Reviews van jou en {name}",
+    "blind": "Jullie lezen elkaars review pas als jullie allebei geschreven hebben, of na {date}.",
+    "otherWrote": "{name} heeft al een review geschreven. Schrijf de jouwe om hem te lezen. Dat kan tot {date}.",
+    "waiting": "✓ Verstuurd. Zichtbaar zodra {name} ook schrijft, of na {date}.",
+    "theirs": "{name} over jou",
+    "mine": "Jouw review",
+    "closed": "De 14 dagen om een review te schrijven zijn voorbij.",
+    "write": "Schrijf je review",
+    "view": "Reviews bekijken",
+    "my": "Mijn reviews",
+    "link": "Reviews",
+    "profileOf": "Reviews van {name}",
+    "count": "{n, plural, one {1 review} other {# reviews}}",
+    "none": "Nog geen reviews",
+    "helped": "{n, plural, one {1 recovery gedaan} other {# recoveries gedaan}}",
+    "asHero": "als Hero",
+    "asAdventurer": "als avonturier",
+    "report": "Review melden"
   },
   "profile": {
     "saved": "Opgeslagen.",
@@ -352,7 +371,8 @@
       "type": "Ongeldig type",
       "target": "Ongeldig doel",
       "reason": "Geef een reden (minstens 3 tekens)"
-    }
+    },
+    "titleREVIEW": "Meld een review"
   },
   "public": {
     "title": "Recovery nodig",
@@ -397,7 +417,11 @@
     "doneBody": "Geef je Hero een beoordeling.",
     "confirmedTitle": "Recovery bevestigd, goed gedaan!",
     "confirmedBody": "De avonturier bevestigt dat de hulp gelukt is.",
-    "cancelledTitle": "Oproep geannuleerd, je hoeft niet te vertrekken"
+    "cancelledTitle": "Oproep geannuleerd, je hoeft niet te vertrekken",
+    "reviewTitle": "⭐ {name} schreef een review over jou",
+    "reviewBody": "Schrijf ook de jouwe om hem te lezen.",
+    "reviewReadTitle": "⭐ Je nieuwe review staat klaar",
+    "reviewReadBody": "Lees wat de ander over jou schreef."
   },
   "admin": {
     "nav": {
@@ -421,7 +445,8 @@
         "IN_REVIEW": "In behandeling",
         "RESOLVED": "Opgelost",
         "DISMISSED": "Afgewezen"
-      }
+      },
+      "removeReview": "Verwijder review"
     },
     "audit": {
       "title": "Auditlog (laatste 200)",

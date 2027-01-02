@@ -1,4 +1,4 @@
-import { and, eq, inArray, ne } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, ne } from 'drizzle-orm';
 import { getDb, schema } from './db';
 import { brusselsHour, FAST_MINUTES, isNightHour, type HeroStats } from './gamification';
 
@@ -24,7 +24,7 @@ export async function loadHeroStats(userId: string): Promise<HeroStats> {
   const helped = await db.select({ id: incidentHelpers.incidentId }).from(incidentHelpers)
     .innerJoin(incidents, eq(incidents.id, incidentHelpers.incidentId))
     .where(and(eq(incidentHelpers.heroId, userId), eq(incidentHelpers.status, 'ACCEPTED'), inArray(incidents.status, ['RESOLVED', 'CLOSED'])));
-  const rs = await db.select({ rating: reviews.rating }).from(reviews).where(eq(reviews.targetId, userId));
+  const rs = await db.select({ rating: reviews.rating }).from(reviews).where(and(eq(reviews.targetId, userId), isNotNull(reviews.publishedAt), isNull(reviews.removedAt)));
   const [hp] = await db.select({ equipment: heroProfiles.equipment }).from(heroProfiles).where(eq(heroProfiles.userId, userId));
   return {
     resolved: done.length + helped.length,

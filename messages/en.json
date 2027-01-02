@@ -199,8 +199,6 @@
     "shareTitle": "Share your call for extra help",
     "shareText": "Recovery needed. See details:",
     "publicPage": "View the public page",
-    "rated": "You gave {name} {rating}★. Thanks!",
-    "reviewQuestion": "How was the help from {name}?",
     "confirmClose": "Confirm resolved and close",
     "helped": "I have been helped",
     "nobodyYet": "No Hero is online near you right now. As soon as someone comes online, they get your call. Share it yourself in the meantime.",
@@ -221,8 +219,6 @@
     },
     "history": "Completed interventions",
     "noHistory": "No completed interventions yet.",
-    "finished": "Intervention finished. Your rating: {rating}★",
-    "reviewAdventurer": "How was the adventurer? Leave a rating.",
     "newCalls": "New calls",
     "noCalls": "No calls in your area.",
     "callTitle": "Recovery needed {km} km away",
@@ -259,8 +255,31 @@
     "waitedFor": "Waiting for {min} min"
   },
   "review": {
-    "comment": "Feedback (optional)",
-    "submit": "Submit rating"
+    "submit": "Submit rating",
+    "comment": "Your review (optional)",
+    "stars": "Number of stars",
+    "placeholderOwner": "How did the help go? Quick, safe, friendly?",
+    "placeholderHero": "Was the info right? Was the adventurer friendly and prepared?",
+    "askOwner": "How was the help from {name}?",
+    "askHero": "How was the recovery with {name}?",
+    "title": "Reviews by you and {name}",
+    "blind": "You can read each other’s review once you have both written one, or after {date}.",
+    "otherWrote": "{name} already wrote a review. Write yours to read it, until {date}.",
+    "waiting": "✓ Sent. Visible once {name} writes too, or after {date}.",
+    "theirs": "{name} about you",
+    "mine": "Your review",
+    "closed": "The 14 days to write a review are over.",
+    "write": "Write your review",
+    "view": "View reviews",
+    "my": "My reviews",
+    "link": "Reviews",
+    "profileOf": "Reviews of {name}",
+    "count": "{n, plural, one {1 review} other {# reviews}}",
+    "none": "No reviews yet",
+    "helped": "{n, plural, one {1 recovery done} other {# recoveries done}}",
+    "asHero": "as a Hero",
+    "asAdventurer": "as an adventurer",
+    "report": "Report review"
   },
   "profile": {
     "saved": "Saved.",
@@ -352,7 +371,8 @@
       "type": "Invalid type",
       "target": "Invalid target",
       "reason": "Give a reason (at least 3 characters)"
-    }
+    },
+    "titleREVIEW": "Report a review"
   },
   "public": {
     "title": "Recovery needed",
@@ -397,7 +417,11 @@
     "doneBody": "Rate your Hero.",
     "confirmedTitle": "Recovery confirmed, well done!",
     "confirmedBody": "The adventurer confirms the help.",
-    "cancelledTitle": "Call cancelled, no need to go"
+    "cancelledTitle": "Call cancelled, no need to go",
+    "reviewTitle": "⭐ {name} wrote a review about you",
+    "reviewBody": "Write yours to read it.",
+    "reviewReadTitle": "⭐ Your new review is ready",
+    "reviewReadBody": "Read what the other wrote about you."
   },
   "admin": {
     "nav": {
@@ -421,7 +445,8 @@
         "IN_REVIEW": "In review",
         "RESOLVED": "Resolved",
         "DISMISSED": "Dismissed"
-      }
+      },
+      "removeReview": "Remove review"
     },
     "audit": {
       "title": "Audit log (last 200)",

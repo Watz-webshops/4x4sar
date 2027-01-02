@@ -9,7 +9,7 @@ import { processEscalations } from '@/lib/escalate';
 import { demoEnabled } from '@/lib/session';
 import { ESCALATION_STEPS } from '@/lib/escalation';
 import ShareButtons from '@/components/ShareButtons';
-import ReviewForm from '@/components/ReviewForm';
+import ReviewPanel from '@/components/ReviewPanel';
 import LiveTrack from '@/components/LiveTrack';
 import { confirmHelped } from '@/app/actions';
 import Avatar from '@/components/Avatar';
@@ -41,8 +41,6 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
   if (inc.assignedHeroId) [hero] = await db.select().from(schema.users).where(eq(schema.users.id, inc.assignedHeroId));
   const cancelled = inc.status === 'CANCELLED';
   const open = inc.status !== 'CLOSED' && !cancelled;
-  const [myReview] = await db.select().from(schema.reviews).where(eq(schema.reviews.incidentId, id))
-    .then((rs) => rs.filter((r) => r.reviewerId === s.user.id));
   const links = hero?.sharePhone ? contactLinks(decryptPII(hero.phone)) : null;
   const helpers = await helpersOf(id);
   const lines = await helperLines(id);
@@ -73,7 +71,9 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
         {waiting && responses.length === 0 && <p className="mt-2 rounded bg-amber-50 p-2 text-sm">{t('incident.nobodyYet')}</p>}
         {hero && !cancelled && (
           <div className="mt-2 flex items-center gap-3 rounded bg-emerald-50 p-2">
-            <Avatar file={hero.avatarFile} name={hero.nickname ?? hero.name} className="h-12 w-12 text-lg" />
+            <a href={`/app/user/${hero.id}`} aria-label={t('review.profileOf', { name: hero.nickname ?? hero.name })} className="flex shrink-0 flex-col items-center text-xs">
+              <Avatar file={hero.avatarFile} name={hero.nickname ?? hero.name} className="h-12 w-12 text-lg" /><span className="underline">{t('review.link')}</span>
+            </a>
             <p>{t('incident.comes', { name: hero.name })}{inc.etaMinutes ? ` — ${t('incident.eta', { min: inc.etaMinutes })}` : ''}.{' '}
             <a className="text-xs underline" href={`/app/report?type=USER&id=${hero.id}`}>{t('incident.reportHero')}</a></p>
           </div>
@@ -126,9 +126,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
           <a href={`/incident/${inc.id}`} className="text-sm underline">{t('incident.publicPage')}</a>
         </section>
       )}
-      {done && hero && (myReview
-        ? <p className="rounded bg-green-50 p-2 text-sm">{t('incident.rated', { name: hero.name, rating: myReview.rating })}</p>
-        : <ReviewForm incidentId={inc.id} label={t('incident.reviewQuestion', { name: hero.name })} />)}
+      {done && <ReviewPanel userId={s.user.id} incidentId={inc.id} />}
       {['ARRIVED', 'RECOVERING'].includes(inc.status) && (
         <form action={confirmHelped} className="dock">
           <input type="hidden" name="incidentId" value={inc.id} />

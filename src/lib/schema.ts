@@ -113,6 +113,9 @@ export const reviews = pgTable('reviews', {
   targetId: text('target_id').notNull(),
   rating: integer('rating').notNull(),
   comment: text('comment'),
+  /** Set when both sides wrote, or 14 days after the recovery; until then only the writer sees it. */
+  publishedAt: timestamp('published_at'),
+  removedAt: timestamp('removed_at'), // by a moderator
   createdAt: timestamp('created_at').notNull().defaultNow(),
 });
 

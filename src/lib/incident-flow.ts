@@ -15,7 +15,7 @@ const { incidents, heroResponses, heroProfiles, incidentTracks, incidentHelpers 
 export type AcceptResult = 'ACCEPTED' | 'TAKEN' | 'NOT_NOTIFIED' | 'BUSY';
 
 /** In-app entry plus push, in the recipient's own language. */
-async function tell(userId: string, incidentId: string, url: string, title: string, body: string, values: Record<string, string | number> = {}) {
+export async function tell(userId: string, incidentId: string, url: string, title: string, body: string, values: Record<string, string | number> = {}) {
   const t = await langOf(userId);
   const [a, b] = [t(title, values), t(body, values)];
   await recordInApp(userId, incidentId, a, b);

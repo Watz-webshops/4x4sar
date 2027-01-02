@@ -74,7 +74,7 @@ export async function seed() {
     { id: 'seed-r7', incidentId: 'seed-4', reviewerId: DEMO.farHero, targetId: DEMO.adventurer, rating: 4 },
     { id: 'seed-r8', incidentId: 'seed-5', reviewerId: DEMO.hero, targetId: DEMO.both, rating: 5 },
     { id: 'seed-r9', incidentId: 'seed-6', reviewerId: DEMO.farHero, targetId: DEMO.both, rating: 4 },
-  ]).onConflictDoNothing();
+  ].map((r) => ({ ...r, publishedAt: new Date() }))).onConflictDoNothing();
   await encryptExistingPII();
   return first;
 }
