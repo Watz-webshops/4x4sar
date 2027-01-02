@@ -100,6 +100,7 @@ export async function moveTo(incidentId: string, from: string[], to: 'EN_ROUTE' 
     const helpers = await db.select({ id: incidentHelpers.heroId }).from(incidentHelpers)
       .where(and(eq(incidentHelpers.incidentId, incidentId), eq(incidentHelpers.status, 'ACCEPTED')));
     await release([...(hero ? [hero] : []), ...helpers.map((h) => h.id)]);
+    for (const h of helpers) await tell(h.id, incidentId, `/app/review/${incidentId}`, 'notify.helperDoneTitle', 'notify.helperDoneBody');
     // Tell the side that did not tap.
     if (byOwner && hero) await tell(hero, incidentId, '/app/hero', 'notify.confirmedTitle', 'notify.confirmedBody');
     else if (!byOwner) await tell(ownerId, incidentId, ownerUrl(incidentId), 'notify.doneTitle', 'notify.doneBody');

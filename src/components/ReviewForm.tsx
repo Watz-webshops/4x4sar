@@ -2,11 +2,12 @@ import { useTranslations } from 'next-intl';
 import { submitReview } from '@/app/profile-actions';
 
 /** Plain form: stars and sending also work while the page's scripts are still loading on a bad connection. */
-export default function ReviewForm({ incidentId, role }: { incidentId: string; role: 'owner' | 'hero' }) {
+export default function ReviewForm({ incidentId, targetId, role }: { incidentId: string; targetId: string; role: 'owner' | 'hero' }) {
   const t = useTranslations('review');
   return (
     <form action={submitReview} className="space-y-3">
       <input type="hidden" name="incidentId" value={incidentId} />
+      <input type="hidden" name="targetId" value={targetId} />
       <fieldset className="star-input flex items-center">
         <legend className="sr-only">{t('stars')}</legend>
         {[1, 2, 3, 4, 5].map((x) => (

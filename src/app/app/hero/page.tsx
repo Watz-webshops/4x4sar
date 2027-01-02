@@ -1,5 +1,5 @@
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { and, eq, inArray, notInArray } from 'drizzle-orm';
+import { and, eq, inArray, notInArray, or } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { requireSession } from '@/lib/session';
 import AutoRefresh from '@/components/AutoRefresh';
@@ -54,8 +54,9 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
   const helping = await db.select({ inc: I, h: H2 }).from(H2).innerJoin(I, eq(H2.incidentId, I.id))
     .where(and(eq(H2.heroId, s.user.id), eq(H2.status, 'ACCEPTED'), notInArray(I.status, [...INACTIVE])));
 
+  const helpedIds = (await db.select({ id: H2.incidentId }).from(H2).where(and(eq(H2.heroId, s.user.id), eq(H2.status, 'ACCEPTED')))).map((x) => x.id);
   const history = (await db.select().from(I)
-    .where(and(eq(I.assignedHeroId, s.user.id), inArray(I.status, [...FINISHED]))).orderBy(desc(I.createdAt)).limit(5));
+    .where(and(or(eq(I.assignedHeroId, s.user.id), helpedIds.length ? inArray(I.id, helpedIds) : undefined), inArray(I.status, [...FINISHED]))).orderBy(desc(I.createdAt)).limit(5));
   const toReview = await reviewable(s.user.id, history);
 
   const log = await db.select().from(schema.notifications)
@@ -272,7 +273,7 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
       {history.length === 0 && <p className="text-slate-500">{t('hero.noHistory')}</p>}
       {history.map((i) => (
         <a key={i.id} href={`/app/review/${i.id}`} className="card flex min-h-12 items-center justify-between py-3 text-sm">
-          <span>{f.dateTime(i.createdAt, { dateStyle: 'short' })}</span>
+          <span>{f.dateTime(i.createdAt, { dateStyle: 'short' })}{i.assignedHeroId !== s.user.id && ` · 🤝 ${t('review.extraHero')}`}</span>
           {toReview.has(i.id) ? <b>⭐ {t('review.write')} ›</b> : <span>{t('review.view')} ›</span>}
         </a>
       ))}

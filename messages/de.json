@@ -279,7 +279,8 @@
     "helped": "{n, plural, one {1 Bergung durchgeführt} other {# Bergungen durchgeführt}}",
     "asHero": "als Hero",
     "asAdventurer": "als Abenteurer",
-    "report": "Bewertung melden"
+    "report": "Bewertung melden",
+    "extraHero": "Zusätzlicher Hero"
   },
   "profile": {
     "saved": "Gespeichert.",
@@ -421,7 +422,9 @@
     "reviewTitle": "⭐ {name} hat dich bewertet",
     "reviewBody": "Schreib auch deine, um sie zu lesen.",
     "reviewReadTitle": "⭐ Deine neue Bewertung ist da",
-    "reviewReadBody": "Lies, was der andere über dich geschrieben hat."
+    "reviewReadBody": "Lies, was der andere über dich geschrieben hat.",
+    "helperDoneTitle": "🏁 Bergung abgeschlossen, danke für deine Hilfe!",
+    "helperDoneBody": "Schreib eine Bewertung über den Abenteurer."
   },
   "admin": {
     "nav": {

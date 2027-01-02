@@ -279,7 +279,8 @@
     "helped": "{n, plural, one {1 dépannage effectué} other {# dépannages effectués}}",
     "asHero": "comme Hero",
     "asAdventurer": "comme aventurier",
-    "report": "Signaler cet avis"
+    "report": "Signaler cet avis",
+    "extraHero": "Hero en renfort"
   },
   "profile": {
     "saved": "Enregistré.",
@@ -421,7 +422,9 @@
     "reviewTitle": "⭐ {name} a écrit un avis sur toi",
     "reviewBody": "Écris aussi le tien pour le lire.",
     "reviewReadTitle": "⭐ Ton nouvel avis est disponible",
-    "reviewReadBody": "Lis ce que l’autre a écrit sur toi."
+    "reviewReadBody": "Lis ce que l’autre a écrit sur toi.",
+    "helperDoneTitle": "🏁 Dépannage terminé, merci pour ton aide !",
+    "helperDoneBody": "Écris un avis sur l’aventurier."
   },
   "admin": {
     "nav": {

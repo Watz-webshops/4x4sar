@@ -279,7 +279,8 @@
     "helped": "{n, plural, one {1 recovery done} other {# recoveries done}}",
     "asHero": "as a Hero",
     "asAdventurer": "as an adventurer",
-    "report": "Report review"
+    "report": "Report review",
+    "extraHero": "Extra Hero"
   },
   "profile": {
     "saved": "Saved.",
@@ -421,7 +422,9 @@
     "reviewTitle": "⭐ {name} wrote a review about you",
     "reviewBody": "Write yours to read it.",
     "reviewReadTitle": "⭐ Your new review is ready",
-    "reviewReadBody": "Read what the other wrote about you."
+    "reviewReadBody": "Read what the other wrote about you.",
+    "helperDoneTitle": "🏁 Recovery finished, thanks for helping!",
+    "helperDoneBody": "Write a review about the adventurer."
   },
   "admin": {
     "nav": {

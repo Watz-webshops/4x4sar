@@ -579,6 +579,9 @@ T = {
 'notify.reviewBody': ('Schrijf ook de jouwe om hem te lezen.', 'Écris aussi le tien pour le lire.', 'Write yours to read it.', 'Schreib auch deine, um sie zu lesen.'),
 'notify.reviewReadTitle': ('⭐ Je nieuwe review staat klaar', '⭐ Ton nouvel avis est disponible', '⭐ Your new review is ready', '⭐ Deine neue Bewertung ist da'),
 'notify.reviewReadBody': ('Lees wat de ander over jou schreef.', 'Lis ce que l’autre a écrit sur toi.', 'Read what the other wrote about you.', 'Lies, was der andere über dich geschrieben hat.'),
+'review.extraHero': ('Extra Hero', 'Hero en renfort', 'Extra Hero', 'Zusätzlicher Hero'),
+'notify.helperDoneTitle': ('🏁 Recovery afgerond, bedankt voor je hulp!', '🏁 Dépannage terminé, merci pour ton aide !', '🏁 Recovery finished, thanks for helping!', '🏁 Bergung abgeschlossen, danke für deine Hilfe!'),
+'notify.helperDoneBody': ('Schrijf een review over de avonturier.', 'Écris un avis sur l’aventurier.', 'Write a review about the adventurer.', 'Schreib eine Bewertung über den Abenteurer.'),
 }
 
 def nest(flat, idx):

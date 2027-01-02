@@ -200,6 +200,6 @@ export async function submitReview(formData: FormData) {
   const s = await getSession();
   if (!s) redirect('/');
   const incidentId = String(formData.get('incidentId'));
-  await writeReview(s.user.id, incidentId, Number(formData.get('rating')), String(formData.get('comment') || '').trim().slice(0, 500) || null);
+  await writeReview(s.user.id, incidentId, String(formData.get('targetId')), Number(formData.get('rating')), String(formData.get('comment') || '').trim().slice(0, 500) || null);
   redirect(`/app/review/${incidentId}`);
 }

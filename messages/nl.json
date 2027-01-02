@@ -279,7 +279,8 @@
     "helped": "{n, plural, one {1 recovery gedaan} other {# recoveries gedaan}}",
     "asHero": "als Hero",
     "asAdventurer": "als avonturier",
-    "report": "Review melden"
+    "report": "Review melden",
+    "extraHero": "Extra Hero"
   },
   "profile": {
     "saved": "Opgeslagen.",
@@ -421,7 +422,9 @@
     "reviewTitle": "⭐ {name} schreef een review over jou",
     "reviewBody": "Schrijf ook de jouwe om hem te lezen.",
     "reviewReadTitle": "⭐ Je nieuwe review staat klaar",
-    "reviewReadBody": "Lees wat de ander over jou schreef."
+    "reviewReadBody": "Lees wat de ander over jou schreef.",
+    "helperDoneTitle": "🏁 Recovery afgerond, bedankt voor je hulp!",
+    "helperDoneBody": "Schrijf een review over de avonturier."
   },
   "admin": {
     "nav": {

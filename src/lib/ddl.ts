@@ -93,6 +93,8 @@ INSERT INTO vehicle_photos (vehicle_id, file) SELECT id, photo_file FROM vehicle
 ALTER TABLE reviews ADD COLUMN IF NOT EXISTS published_at timestamp DEFAULT now();
 ALTER TABLE reviews ALTER COLUMN published_at DROP DEFAULT;
 ALTER TABLE reviews ADD COLUMN IF NOT EXISTS removed_at timestamp;
+ALTER TABLE reviews DROP CONSTRAINT IF EXISTS reviews_incident_id_reviewer_id_key;
+CREATE UNIQUE INDEX IF NOT EXISTS reviews_pair_idx ON reviews (incident_id, reviewer_id, target_id);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_file text;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS share_phone boolean NOT NULL DEFAULT false;
 CREATE TABLE IF NOT EXISTS incident_messages (
