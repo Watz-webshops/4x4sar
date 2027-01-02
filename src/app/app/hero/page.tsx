@@ -75,7 +75,7 @@ export default async function HeroPage({ searchParams }: { searchParams: Promise
   async function vehicleOf(vid: string | null) {
     if (!vid) return null;
     const [v] = await db.select().from(V).where(eq(V.id, vid));
-    return v ? `${v.brand} ${v.model}${v.weightKg ? ` · ${v.weightKg} kg` : ''}` : null;
+    return v ? `${v.brand} ${v.model}${v.weightKg ? ` · ${v.weightKg} kg` : ''}${v.lezAllowed ? ` · ${t('profile.lezShort')}` : ''}` : null;
   }
 
   return (

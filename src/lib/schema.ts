@@ -39,6 +39,8 @@ export const vehicles = pgTable('vehicles', {
   model: text('model').notNull(),
   year: integer('year'),
   weightKg: integer('weight_kg'),
+  /** Allowed in low-emission zones, as stated by the owner; not checked. */
+  lezAllowed: boolean('lez_allowed').notNull().default(false),
   plate: text('plate'),
   photoFile: text('photo_file'),
   deletedAt: timestamp('deleted_at'),

@@ -7,7 +7,7 @@ const inc = {
   vehicleLat: 50.851234, vehicleLng: 4.352345, meetingLat: 50.9, meetingLng: 4.4, description: 'GEHEIME BESCHRIJVING', urgency: 'HOOG',
   assignedHeroId: 'hero1', assignedAt: new Date(), etaMinutes: 20, visibilityRadiusM: 500, escalationStep: 0, shareSuggestedAt: null, createdAt: new Date(),
 };
-const veh = { id: 'v1', userId: 'u-secret-owner', brand: 'Toyota', model: 'Land Cruiser', year: 1995, weightKg: 2300, plate: '1-ABC-123', photoFile: null, deletedAt: null };
+const veh = { id: 'v1', userId: 'u-secret-owner', brand: 'Toyota', model: 'Land Cruiser', year: 1995, weightKg: 2300, plate: '1-ABC-123', photoFile: null, lezAllowed: false, deletedAt: null };
 
 describe('privacy serializers', () => {
   it('public view never leaks contact data, plate or exact GPS', () => {

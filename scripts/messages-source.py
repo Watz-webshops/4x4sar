@@ -552,6 +552,8 @@ T = {
 'profile.avatarPhoto': ('Wagenfoto {n}', 'Photo de voiture {n}', 'Vehicle photo {n}', 'Fahrzeugfoto {n}'),
 'profile.avatarClose': ('Sluiten', 'Fermer', 'Close', 'Schließen'),
 'profile.avatarInfo': ('Je profielfoto is zichtbaar voor andere gebruikers. Kies liefst een foto zonder nummerplaat.', 'Ta photo de profil est visible pour les autres utilisateurs. Choisis de préférence une photo sans plaque d’immatriculation.', 'Other users can see your profile photo. Preferably pick a photo without a licence plate.', 'Dein Profilfoto ist für andere Nutzer sichtbar. Wähle am besten ein Foto ohne Kennzeichen.'),
+'profile.lez': ('Toegelaten in LEZ (lage-emissiezone)', 'Autorisé en LEZ/ZFE (zone de basses émissions)', 'Allowed in low-emission zones (LEZ)', 'In Umweltzonen (LEZ) zugelassen'),
+'profile.lezShort': ('LEZ ✓', 'LEZ/ZFE ✓', 'LEZ ✓', 'Umweltzone ✓'),
 }
 
 def nest(flat, idx):

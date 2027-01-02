@@ -3,7 +3,7 @@ import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { requireSession } from '@/lib/session';
 import { MAX_VEHICLE_PHOTOS } from '@/lib/vehicle-photos';
-import { addVehicle, addVehiclePhotos, deleteVehicle, deleteVehiclePhoto, saveHeroProfile, saveProfile } from '@/app/profile-actions';
+import { addVehicle, addVehiclePhotos, deleteVehicle, deleteVehiclePhoto, saveHeroProfile, saveProfile, setVehicleLez } from '@/app/profile-actions';
 import { sendPhoneCode, verifyPhoneCode } from '@/app/auth-actions';
 import { deleteAccount } from '@/app/gdpr-actions';
 import { AVAILABILITY_LABELS, EQUIPMENT_LABELS, EXPERIENCE_LABELS, RADIUS_OPTIONS } from '@/lib/labels';
@@ -85,6 +85,14 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
                 <span className="flex-1">{v.brand} {v.model} {v.year ?? ''} {v.weightKg ? `· ${v.weightKg} kg` : ''}</span>
                 <button className="min-h-11 rounded border px-3 text-sm">{t('profile.remove')}</button>
               </form>
+              <form action={setVehicleLez}>
+                <input type="hidden" name="vehicleId" value={v.id} />
+                <input type="hidden" name="allowed" value={v.lezAllowed ? '0' : '1'} />
+                <button role="checkbox" aria-checked={v.lezAllowed} className="flex min-h-11 items-center gap-2 text-sm">
+                  <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded border text-xs font-bold ${v.lezAllowed ? 'border-moss-500 bg-moss-500 text-white' : 'bg-white'}`}>{v.lezAllowed ? '✓' : ''}</span>
+                  {t('profile.lez')}
+                </button>
+              </form>
               {ph.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {ph.map((x) => (
@@ -115,6 +123,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
           <input name="year" type="number" placeholder={t('profile.year')} className={input} />
           <input name="weightKg" type="number" placeholder={t('profile.weight')} className={input} />
           <input name="plate" placeholder={t('profile.plate')} className={`${input} col-span-2`} />
+          <label className="col-span-2 flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="lezAllowed" className="h-5 w-5" /> {t('profile.lez')}</label>
           <label className="col-span-2 text-sm">{t('profile.vehiclePhoto')}
             <PhotoInput name="photo" className="mt-1 block w-full" />
             <span className="block text-xs text-slate-500">{t('profile.photosHint', { max: MAX_VEHICLE_PHOTOS })}</span>

@@ -59,12 +59,20 @@ export async function addVehicle(formData: FormData) {
   const id = randomUUID();
   await db.insert(vehicles).values({
     id, userId: s.user.id, brand: brand.slice(0, 40), model: model.slice(0, 60),
-    year: count(formData.get('year')), weightKg: count(formData.get('weightKg')),
+    year: count(formData.get('year')), weightKg: count(formData.get('weightKg')), lezAllowed: formData.get('lezAllowed') === 'on',
     plate: encryptPII(String(formData.get('plate') || '').slice(0, 20)),
     photoFile: null,
   });
   const refused = await storeVehiclePhotos(s.user.id, id, formData.getAll('photo'));
   redirect(refused ? `/app/profile?photos=${refused}#vehicles` : '/app/profile?saved=1#vehicles');
+}
+
+export async function setVehicleLez(formData: FormData) {
+  const s = await getSession();
+  if (!s) redirect('/');
+  await (await getDb()).update(vehicles).set({ lezAllowed: formData.get('allowed') === '1' })
+    .where(and(eq(vehicles.id, String(formData.get('vehicleId'))), eq(vehicles.userId, s.user.id)));
+  redirect('/app/profile#vehicles');
 }
 
 /** Stores at most five photos per vehicle (existing ones count); says why photos were left out. */

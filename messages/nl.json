@@ -327,7 +327,9 @@
     "avatarButton": "Profielfoto wijzigen",
     "avatarPhoto": "Wagenfoto {n}",
     "avatarClose": "Sluiten",
-    "avatarInfo": "Je profielfoto is zichtbaar voor andere gebruikers. Kies liefst een foto zonder nummerplaat."
+    "avatarInfo": "Je profielfoto is zichtbaar voor andere gebruikers. Kies liefst een foto zonder nummerplaat.",
+    "lez": "Toegelaten in LEZ (lage-emissiezone)",
+    "lezShort": "LEZ ✓"
   },
   "leaderboard": {
     "always": "Altijd",

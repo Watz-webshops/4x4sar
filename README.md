@@ -149,6 +149,9 @@ The share message holds text with vehicle and **region**, the link to the call a
 - Chat photos (only readable by people on the call, metadata removed), quick replies, "seen by", an unread counter on the call and on the home screen, and a report link.
 - **Call and WhatsApp buttons** appear only when the other side switched on "Toon mijn nummer tijdens een oproep" in the profile (off by default), and only between the adventurer and the assigned Hero. They open the phone's own dialer or WhatsApp.
 
+## Vehicles and low-emission zones
+Each vehicle has a "Toegelaten in LEZ" checkbox. It is the owner's own statement (rules differ per city and are not checked) and is shown to Heroes next to the vehicle on a call.
+
 ## Avatar
 On the profile page the round photo in the header is a button that opens a menu: own photo, any photo of your own vehicles, or clear. It is shown in the header, leaderboards, chat and to the adventurer when you are on your way; without one, the first letter of the name is used. Deleting the photo, the vehicle or the account removes it; an uploaded avatar is deleted from storage once replaced.
 

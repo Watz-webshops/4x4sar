@@ -327,7 +327,9 @@
     "avatarButton": "Change profile photo",
     "avatarPhoto": "Vehicle photo {n}",
     "avatarClose": "Close",
-    "avatarInfo": "Other users can see your profile photo. Preferably pick a photo without a licence plate."
+    "avatarInfo": "Other users can see your profile photo. Preferably pick a photo without a licence plate.",
+    "lez": "Allowed in low-emission zones (LEZ)",
+    "lezShort": "LEZ ✓"
   },
   "leaderboard": {
     "always": "All time",

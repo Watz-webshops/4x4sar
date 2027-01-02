@@ -73,6 +73,7 @@ CREATE INDEX IF NOT EXISTS audit_log_created_idx ON audit_log (created_at);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS deleted_at timestamp;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS blocked_at timestamp;
 ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS photo_file text;
+ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS lez_allowed boolean NOT NULL DEFAULT false;
 ALTER TABLE hero_profiles ADD COLUMN IF NOT EXISTS winch_capacity_kg integer;
 ALTER TABLE hero_profiles ADD COLUMN IF NOT EXISTS last_known_at timestamp;
 ALTER TABLE incidents ADD COLUMN IF NOT EXISTS meeting_lat double precision;

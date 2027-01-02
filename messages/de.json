@@ -327,7 +327,9 @@
     "avatarButton": "Profilfoto ändern",
     "avatarPhoto": "Fahrzeugfoto {n}",
     "avatarClose": "Schließen",
-    "avatarInfo": "Dein Profilfoto ist für andere Nutzer sichtbar. Wähle am besten ein Foto ohne Kennzeichen."
+    "avatarInfo": "Dein Profilfoto ist für andere Nutzer sichtbar. Wähle am besten ein Foto ohne Kennzeichen.",
+    "lez": "In Umweltzonen (LEZ) zugelassen",
+    "lezShort": "Umweltzone ✓"
   },
   "leaderboard": {
     "always": "Immer",
