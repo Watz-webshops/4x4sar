@@ -12,6 +12,7 @@ import ShareButtons from '@/components/ShareButtons';
 import ReviewForm from '@/components/ReviewForm';
 import LiveTrack from '@/components/LiveTrack';
 import { confirmHelped } from '@/app/actions';
+import Avatar from '@/components/Avatar';
 import Chat from '@/components/Chat';
 import { contactLinks } from '@/lib/contact';
 import { decryptPII } from '@/lib/crypto';
@@ -71,10 +72,11 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
         {waiting && <p className="text-sm">{t('incident.notified', { n: responses.filter((r) => r.status !== 'QUEUED').length })}</p>}
         {waiting && responses.length === 0 && <p className="mt-2 rounded bg-amber-50 p-2 text-sm">{t('incident.nobodyYet')}</p>}
         {hero && !cancelled && (
-          <p className="mt-2 rounded bg-emerald-50 p-2">
-            {t('incident.comes', { name: hero.name })}{inc.etaMinutes ? ` — ${t('incident.eta', { min: inc.etaMinutes })}` : ''}.{' '}
-            <a className="text-xs underline" href={`/app/report?type=USER&id=${hero.id}`}>{t('incident.reportHero')}</a>
-          </p>
+          <div className="mt-2 flex items-center gap-3 rounded bg-emerald-50 p-2">
+            <Avatar file={hero.avatarFile} name={hero.nickname ?? hero.name} className="h-12 w-12 text-lg" />
+            <p>{t('incident.comes', { name: hero.name })}{inc.etaMinutes ? ` — ${t('incident.eta', { min: inc.etaMinutes })}` : ''}.{' '}
+            <a className="text-xs underline" href={`/app/report?type=USER&id=${hero.id}`}>{t('incident.reportHero')}</a></p>
+          </div>
         )}
         {!hero && open && <p className="mt-2 text-sm text-slate-600">{t('incident.waiting')}</p>}
         {(helpersIn > 0 || helpersAsked > 0) && !done && <p className="mt-2 rounded bg-moss-100 p-2 text-sm">🤝 {t('support.ownerStatus', { joined: helpersIn, asked: helpersAsked })}{lines.filter((l) => l.eta).map((l) => <span key={l.name} className="block">{t('support.helperLine', { name: l.name, min: l.eta! })}</span>)}</p>}

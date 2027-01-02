@@ -22,6 +22,8 @@ export const users = pgTable('users', {
   blockedAt: timestamp('blocked_at'),
   nickname: text('nickname'),
   phone: text('phone'),
+  /** One of the user's own vehicle photos. */
+  avatarFile: text('avatar_file'),
   /** Opt-in: the other side of a running call may see the number. */
   sharePhone: boolean('share_phone').notNull().default(false),
   showInLeaderboard: boolean('show_in_leaderboard').notNull().default(true),

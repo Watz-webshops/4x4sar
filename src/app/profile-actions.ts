@@ -4,7 +4,7 @@ import { isLocale } from '@/i18n/config';
 import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import { parseLatLng, TEST_LOCATION } from '@/lib/geo';
@@ -12,6 +12,7 @@ import { EQUIPMENT_LABELS } from '@/lib/labels';
 import { encryptPII } from '@/lib/crypto';
 import { computeRating } from '@/lib/rating';
 import { MAX_PHOTO_BYTES, photoRoom } from '@/lib/vehicle-photos';
+import { setAvatar } from '@/lib/avatar';
 import { stripPhotoMetadata } from '@/lib/photo';
 import { consume } from '@/lib/ratelimit';
 
@@ -107,19 +108,60 @@ export async function deleteVehiclePhoto(formData: FormData) {
   if (v) {
     // Only a photo of this vehicle: the file name comes from the form.
     const gone = await db.delete(schema.vehiclePhotos).where(and(eq(schema.vehiclePhotos.vehicleId, id), eq(schema.vehiclePhotos.file, file))).returning({ f: schema.vehiclePhotos.file });
-    if (gone.length) await db.delete(schema.photoBlobs).where(eq(schema.photoBlobs.file, file));
+    if (gone.length) {
+      await db.delete(schema.photoBlobs).where(eq(schema.photoBlobs.file, file));
+      await db.update(schema.users).set({ avatarFile: null }).where(and(eq(schema.users.id, s.user.id), eq(schema.users.avatarFile, file)));
+    }
     const [first] = await db.select().from(schema.vehiclePhotos).where(eq(schema.vehiclePhotos.vehicleId, id));
     await db.update(vehicles).set({ photoFile: first?.file ?? null }).where(eq(vehicles.id, id));
   }
   redirect('/app/profile#vehicles');
 }
 
+/** Uses one of my own vehicle photos as my avatar; choosing the current one again removes it. */
+export async function toggleAvatar(formData: FormData) {
+  const s = await getSession();
+  if (!s) redirect('/');
+  const db = await getDb();
+  const file = String(formData.get('file'));
+  const [mine] = await db.select({ file: schema.vehiclePhotos.file }).from(schema.vehiclePhotos)
+    .innerJoin(vehicles, eq(vehicles.id, schema.vehiclePhotos.vehicleId))
+    .where(and(eq(schema.vehiclePhotos.file, file), eq(vehicles.userId, s.user.id), isNull(vehicles.deletedAt)));
+  if (mine) await setAvatar(s.user.id, s.user.avatarFile === file ? null : file);
+  redirect('/app/profile#vehicles');
+}
+
+/** A photo that is only used as avatar. */
+export async function uploadAvatar(formData: FormData) {
+  const s = await getSession();
+  if (!s) redirect('/');
+  const f = formData.get('photo');
+  if (!(f instanceof File) || !f.size || !(await consume('photo', s.user.id)).ok) redirect('/app/profile');
+  const data = f.size <= MAX_PHOTO_BYTES ? stripPhotoMetadata(Buffer.from(await f.arrayBuffer())) : null;
+  if (!data) redirect('/app/profile?photos=type');
+  const file = `${randomUUID()}.jpg`;
+  await (await getDb()).insert(schema.photoBlobs).values({ file, data });
+  await setAvatar(s.user.id, file);
+  redirect('/app/profile?saved=1');
+}
+
+export async function removeAvatar() {
+  const s = await getSession();
+  if (!s) redirect('/');
+  await setAvatar(s.user.id, null);
+  redirect('/app/profile');
+}
+
 export async function deleteVehicle(formData: FormData) {
   const s = await getSession();
   if (!s) redirect('/');
   const db = await getDb();
-  await db.update(vehicles).set({ deletedAt: new Date() })
-    .where(and(eq(vehicles.id, String(formData.get('vehicleId'))), eq(vehicles.userId, s.user.id)));
+  const [gone] = await db.update(vehicles).set({ deletedAt: new Date() })
+    .where(and(eq(vehicles.id, String(formData.get('vehicleId'))), eq(vehicles.userId, s.user.id))).returning({ id: vehicles.id });
+  if (gone && s.user.avatarFile) {
+    const files = await db.select({ f: schema.vehiclePhotos.file }).from(schema.vehiclePhotos).where(eq(schema.vehiclePhotos.vehicleId, gone.id));
+    if (files.some((x) => x.f === s.user.avatarFile)) await db.update(schema.users).set({ avatarFile: null }).where(eq(schema.users.id, s.user.id));
+  }
   redirect('/app/profile');
 }
 

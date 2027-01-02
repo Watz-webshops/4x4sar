@@ -37,7 +37,7 @@ export async function readChat(userId: string, incidentId: string, a: Access, se
   const db = await getDb();
   const rows = (await db.select({
     id: incidentMessages.id, senderId: incidentMessages.senderId, body: incidentMessages.body, createdAt: incidentMessages.createdAt,
-    photo: sql<boolean>`${incidentMessages.photo} is not null`, nickname: users.nickname, name: users.name,
+    photo: sql<boolean>`${incidentMessages.photo} is not null`, nickname: users.nickname, name: users.name, avatar: users.avatarFile,
   }).from(incidentMessages).innerJoin(users, eq(users.id, incidentMessages.senderId))
     .where(and(eq(incidentMessages.incidentId, incidentId), gte(incidentMessages.createdAt, a.since)))
     .orderBy(desc(incidentMessages.createdAt)).limit(SHOWN)).reverse();
@@ -53,7 +53,7 @@ export async function readChat(userId: string, incidentId: string, a: Access, se
       .onConflictDoUpdate({ target: [incidentReads.incidentId, incidentReads.userId], set: { readAt: last.createdAt } });
   }
   return {
-    messages: rows.map((m) => ({ id: m.id, mine: m.senderId === userId, name: shortName(m), text: decryptPII(m.body) ?? '', photo: m.photo, at: m.createdAt.toISOString() })),
+    messages: rows.map((m) => ({ id: m.id, mine: m.senderId === userId, name: shortName(m), avatar: m.avatar, text: decryptPII(m.body) ?? '', photo: m.photo, at: m.createdAt.toISOString() })),
     seenBy: last ? reads.filter((r) => r.userId !== userId && r.at >= last.createdAt).map((r) => shortName(r)) : [],
     unread: seen ? 0 : unread,
   };

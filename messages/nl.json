@@ -320,7 +320,13 @@
     "photosType": "Een van de foto’s kon niet gelezen worden. Gebruik JPG of PNG.",
     "photosRate": "Je hebt vandaag het maximum aantal foto’s bereikt. Probeer het morgen opnieuw.",
     "sharePhone": "Toon mijn nummer tijdens een oproep",
-    "sharePhoneInfo": "Alleen de avonturier en de toegewezen Hero zien elkaars nummer, zolang de oproep loopt. Wie je belt, houdt je nummer wel in de belgeschiedenis."
+    "sharePhoneInfo": "Alleen de avonturier en de toegewezen Hero zien elkaars nummer, zolang de oproep loopt. Wie je belt, houdt je nummer wel in de belgeschiedenis.",
+    "avatarPick": "Of kies een wagenfoto",
+    "avatarUpload": "Eigen foto",
+    "avatarClear": "Avatar wissen",
+    "avatarSet": "Als avatar",
+    "avatarOn": "✓ Avatar, wis",
+    "avatarInfo": "Je avatar is zichtbaar voor andere gebruikers. Kies liefst een foto zonder nummerplaat."
   },
   "leaderboard": {
     "always": "Altijd",

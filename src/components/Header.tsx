@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import type { Session } from '@/lib/session';
+import Avatar from './Avatar';
 import PushToggle from './PushToggle';
 import { pushConfigured } from '@/lib/notify';
 
@@ -18,6 +19,7 @@ export default async function Header({ s }: { s: Session }) {
             {t('header.switchTo', { role: t(`role.${s.view === 'hero' ? 'adventurer' : 'hero'}`) })}
           </a>
         ) : <span>{s.user.nickname ?? s.user.name}</span>}
+        <a href="/app/profile" aria-label={t('header.profile')} className="flex min-h-11 min-w-11 items-center justify-center"><Avatar file={s.user.avatarFile} name={s.user.nickname ?? s.user.name} className="h-9 w-9 text-base" /></a>
       </div>
     </header>
   );

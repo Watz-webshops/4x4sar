@@ -1,9 +1,10 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import Avatar from './Avatar';
 import { compress } from '@/lib/compress';
 
-interface Message { id: string; mine: boolean; name: string; text: string; photo: boolean; at: string }
+interface Message { id: string; mine: boolean; name: string; avatar: string | null; text: string; photo: boolean; at: string }
 interface View { messages: Message[]; seenBy: string[]; unread: number }
 interface Props {
   incidentId: string;
@@ -92,7 +93,8 @@ export default function Chat({ incidentId, role, contact, hintShare }: Props) {
       <ol ref={list} aria-live="polite" className="max-h-64 space-y-2 overflow-y-auto">
         {messages.length === 0 && <li className="text-sm text-slate-600">{t('empty')}</li>}
         {messages.map((m) => (
-          <li key={m.id} className={`flex ${m.mine ? 'justify-end' : ''}`}>
+          <li key={m.id} className={`flex items-end gap-2 ${m.mine ? 'justify-end' : ''}`}>
+            {!m.mine && <Avatar file={m.avatar} name={m.name} />}
             <div className={`max-w-[85%] rounded-lg px-3 py-2 ${m.mine ? 'bg-moss-100' : 'bg-slate-100'}`}>
               {!m.mine && <p className="text-xs font-bold">{m.name}</p>}
               {m.photo && (

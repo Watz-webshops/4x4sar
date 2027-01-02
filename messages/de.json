@@ -320,7 +320,13 @@
     "photosType": "Eines der Fotos war nicht lesbar. Nutze JPG oder PNG.",
     "photosRate": "Du hast das heutige Fotolimit erreicht. Versuche es morgen erneut.",
     "sharePhone": "Meine Nummer während eines Hilferufs zeigen",
-    "sharePhoneInfo": "Nur Abenteurer und zugewiesener Hero sehen die Nummer des anderen, solange der Hilferuf läuft. Wer dich anruft, behält deine Nummer aber in der Anrufliste."
+    "sharePhoneInfo": "Nur Abenteurer und zugewiesener Hero sehen die Nummer des anderen, solange der Hilferuf läuft. Wer dich anruft, behält deine Nummer aber in der Anrufliste.",
+    "avatarPick": "Oder wähle ein Fahrzeugfoto",
+    "avatarUpload": "Eigenes Foto",
+    "avatarClear": "Avatar entfernen",
+    "avatarSet": "Als Avatar",
+    "avatarOn": "✓ Avatar, entfernen",
+    "avatarInfo": "Dein Avatar ist für andere Nutzer sichtbar. Wähle am besten ein Foto ohne Kennzeichen."
   },
   "leaderboard": {
     "always": "Immer",

@@ -320,7 +320,13 @@
     "photosType": "One of the photos could not be read. Use JPG or PNG.",
     "photosRate": "You reached today’s photo limit. Try again tomorrow.",
     "sharePhone": "Show my number during a call",
-    "sharePhoneInfo": "Only the adventurer and the assigned Hero see each other’s number, while the call runs. Whoever calls you does keep your number in their call history."
+    "sharePhoneInfo": "Only the adventurer and the assigned Hero see each other’s number, while the call runs. Whoever calls you does keep your number in their call history.",
+    "avatarPick": "Or pick a vehicle photo",
+    "avatarUpload": "Own photo",
+    "avatarClear": "Remove avatar",
+    "avatarSet": "Use as avatar",
+    "avatarOn": "✓ Avatar, clear",
+    "avatarInfo": "Other users can see your avatar. Preferably pick a photo without a licence plate."
   },
   "leaderboard": {
     "always": "All time",

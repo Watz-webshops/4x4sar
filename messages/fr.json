@@ -320,7 +320,13 @@
     "photosType": "Une des photos est illisible. Utilise JPG ou PNG.",
     "photosRate": "Tu as atteint le nombre maximal de photos pour aujourd’hui. Réessaie demain.",
     "sharePhone": "Afficher mon numéro pendant un appel",
-    "sharePhoneInfo": "Seuls l’aventurier et le Hero assigné voient le numéro de l’autre, tant que l’appel est en cours. Ton numéro reste toutefois dans l’historique de la personne qui t’appelle."
+    "sharePhoneInfo": "Seuls l’aventurier et le Hero assigné voient le numéro de l’autre, tant que l’appel est en cours. Ton numéro reste toutefois dans l’historique de la personne qui t’appelle.",
+    "avatarPick": "Ou choisis une photo de voiture",
+    "avatarUpload": "Ma photo",
+    "avatarClear": "Retirer l’avatar",
+    "avatarSet": "Comme avatar",
+    "avatarOn": "✓ Avatar, retirer",
+    "avatarInfo": "Ton avatar est visible pour les autres utilisateurs. Choisis de préférence une photo sans plaque d’immatriculation."
   },
   "leaderboard": {
     "always": "Toujours",

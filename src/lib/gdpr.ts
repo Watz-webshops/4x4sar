@@ -6,6 +6,7 @@ import { INACTIVE } from './status';
 
 const { users, vehicles, heroProfiles, incidents, incidentPhotos, photoBlobs, reviews, reports, notifications,
   pushSubscriptions, accounts, verificationTokens, auditLog, rateEvents, incidentTracks, incidentHelpers } = schema;
+import { setAvatar } from './avatar';
 import { purgeOldMessages } from './chat';
 import { purgeOldTracks } from './incident-flow';
 
@@ -34,7 +35,7 @@ export async function exportUserData(userId: string) {
   void _code;
   return {
     exportedAt: new Date().toISOString(),
-    user: { ...user, phone: decryptPII(u.phone) },
+    user: { ...user, phone: decryptPII(u.phone), avatar: u.avatarFile ? `/api/photo/${u.avatarFile}` : null },
     vehicles: vs.map((v) => ({ ...v, plate: decryptPII(v.plate), photos: vPhotos.filter((p) => p.vehicleId === v.id).map((p) => `/api/photo/${p.file}`) })),
     heroProfile: hp ?? null,
     incidentsAsAdventurer: owned,
@@ -75,8 +76,9 @@ export async function anonymizeUser(userId: string) {
   await db.delete(schema.incidentMessages).where(eq(schema.incidentMessages.senderId, userId));
   await db.delete(schema.incidentReads).where(eq(schema.incidentReads.userId, userId));
   await db.delete(incidentTracks).where(eq(incidentTracks.role, `helper:${userId}`));
+  await setAvatar(userId, null); // also deletes a photo uploaded only as avatar
   await db.update(users).set({
-    name: 'Verwijderde gebruiker', nickname: null, phone: null, phoneCode: null, phoneVerified: false, sharePhone: false,
+    name: 'Verwijderde gebruiker', nickname: null, phone: null, phoneCode: null, phoneVerified: false, sharePhone: false, avatarFile: null,
     email: `deleted-${userId}@deleted.invalid`, roles: '', isAdmin: false, showInLeaderboard: false, deletedAt: now,
   }).where(eq(users.id, userId));
   const vehiclePhotos = (await db.select({ f: vehicles.photoFile }).from(vehicles).where(eq(vehicles.userId, userId)))

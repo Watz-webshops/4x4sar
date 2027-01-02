@@ -545,6 +545,12 @@ T = {
 'chat.photoBad': ('Deze foto kan niet gelezen worden. Neem een nieuwe.', 'Cette photo est illisible. Prends-en une nouvelle.', 'This photo cannot be read. Take a new one.', 'Dieses Foto ist nicht lesbar. Mach ein neues.'),
 'chat.retry': ('Opnieuw sturen', 'Renvoyer', 'Send again', 'Erneut senden'),
 'chat.report': ('Ongepast bericht melden', 'Signaler un message inapproprié', 'Report an inappropriate message', 'Unangemessene Nachricht melden'),
+'profile.avatarPick': ('Of kies een wagenfoto', 'Ou choisis une photo de voiture', 'Or pick a vehicle photo', 'Oder wähle ein Fahrzeugfoto'),
+'profile.avatarUpload': ('Eigen foto', 'Ma photo', 'Own photo', 'Eigenes Foto'),
+'profile.avatarClear': ('Avatar wissen', 'Retirer l’avatar', 'Remove avatar', 'Avatar entfernen'),
+'profile.avatarSet': ('Als avatar', 'Comme avatar', 'Use as avatar', 'Als Avatar'),
+'profile.avatarOn': ('✓ Avatar, wis', '✓ Avatar, retirer', '✓ Avatar, clear', '✓ Avatar, entfernen'),
+'profile.avatarInfo': ('Je avatar is zichtbaar voor andere gebruikers. Kies liefst een foto zonder nummerplaat.', 'Ton avatar est visible pour les autres utilisateurs. Choisis de préférence une photo sans plaque d’immatriculation.', 'Other users can see your avatar. Preferably pick a photo without a licence plate.', 'Dein Avatar ist für andere Nutzer sichtbar. Wähle am besten ein Foto ohne Kennzeichen.'),
 }
 
 def nest(flat, idx):
