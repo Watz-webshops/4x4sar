@@ -547,10 +547,11 @@ T = {
 'chat.report': ('Ongepast bericht melden', 'Signaler un message inapproprié', 'Report an inappropriate message', 'Unangemessene Nachricht melden'),
 'profile.avatarPick': ('Of kies een wagenfoto', 'Ou choisis une photo de voiture', 'Or pick a vehicle photo', 'Oder wähle ein Fahrzeugfoto'),
 'profile.avatarUpload': ('Eigen foto', 'Ma photo', 'Own photo', 'Eigenes Foto'),
-'profile.avatarClear': ('Avatar wissen', 'Retirer l’avatar', 'Remove avatar', 'Avatar entfernen'),
-'profile.avatarSet': ('Als avatar', 'Comme avatar', 'Use as avatar', 'Als Avatar'),
-'profile.avatarOn': ('✓ Avatar, wis', '✓ Avatar, retirer', '✓ Avatar, clear', '✓ Avatar, entfernen'),
-'profile.avatarInfo': ('Je avatar is zichtbaar voor andere gebruikers. Kies liefst een foto zonder nummerplaat.', 'Ton avatar est visible pour les autres utilisateurs. Choisis de préférence une photo sans plaque d’immatriculation.', 'Other users can see your avatar. Preferably pick a photo without a licence plate.', 'Dein Avatar ist für andere Nutzer sichtbar. Wähle am besten ein Foto ohne Kennzeichen.'),
+'profile.avatarClear': ('Profielfoto wissen', 'Retirer la photo', 'Remove photo', 'Profilfoto entfernen'),
+'profile.avatarButton': ('Profielfoto wijzigen', 'Changer la photo de profil', 'Change profile photo', 'Profilfoto ändern'),
+'profile.avatarPhoto': ('Wagenfoto {n}', 'Photo de voiture {n}', 'Vehicle photo {n}', 'Fahrzeugfoto {n}'),
+'profile.avatarClose': ('Sluiten', 'Fermer', 'Close', 'Schließen'),
+'profile.avatarInfo': ('Je profielfoto is zichtbaar voor andere gebruikers. Kies liefst een foto zonder nummerplaat.', 'Ta photo de profil est visible pour les autres utilisateurs. Choisis de préférence une photo sans plaque d’immatriculation.', 'Other users can see your profile photo. Preferably pick a photo without a licence plate.', 'Dein Profilfoto ist für andere Nutzer sichtbar. Wähle am besten ein Foto ohne Kennzeichen.'),
 }
 
 def nest(flat, idx):

@@ -323,10 +323,11 @@
     "sharePhoneInfo": "Only the adventurer and the assigned Hero see each other’s number, while the call runs. Whoever calls you does keep your number in their call history.",
     "avatarPick": "Or pick a vehicle photo",
     "avatarUpload": "Own photo",
-    "avatarClear": "Remove avatar",
-    "avatarSet": "Use as avatar",
-    "avatarOn": "✓ Avatar, clear",
-    "avatarInfo": "Other users can see your avatar. Preferably pick a photo without a licence plate."
+    "avatarClear": "Remove photo",
+    "avatarButton": "Change profile photo",
+    "avatarPhoto": "Vehicle photo {n}",
+    "avatarClose": "Close",
+    "avatarInfo": "Other users can see your profile photo. Preferably pick a photo without a licence plate."
   },
   "leaderboard": {
     "always": "All time",

@@ -118,17 +118,16 @@ export async function deleteVehiclePhoto(formData: FormData) {
   redirect('/app/profile#vehicles');
 }
 
-/** Uses one of my own vehicle photos as my avatar; choosing the current one again removes it. */
-export async function toggleAvatar(formData: FormData) {
+/** Uses one of my own vehicle photos as my avatar. */
+export async function chooseAvatar(file: string) {
   const s = await getSession();
   if (!s) redirect('/');
   const db = await getDb();
-  const file = String(formData.get('file'));
   const [mine] = await db.select({ file: schema.vehiclePhotos.file }).from(schema.vehiclePhotos)
     .innerJoin(vehicles, eq(vehicles.id, schema.vehiclePhotos.vehicleId))
-    .where(and(eq(schema.vehiclePhotos.file, file), eq(vehicles.userId, s.user.id), isNull(vehicles.deletedAt)));
-  if (mine) await setAvatar(s.user.id, s.user.avatarFile === file ? null : file);
-  redirect('/app/profile#vehicles');
+    .where(and(eq(schema.vehiclePhotos.file, String(file)), eq(vehicles.userId, s.user.id), isNull(vehicles.deletedAt)));
+  if (mine) await setAvatar(s.user.id, mine.file);
+  redirect('/app/profile');
 }
 
 /** A photo that is only used as avatar. */

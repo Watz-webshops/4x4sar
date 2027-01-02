@@ -323,10 +323,11 @@
     "sharePhoneInfo": "Seuls l’aventurier et le Hero assigné voient le numéro de l’autre, tant que l’appel est en cours. Ton numéro reste toutefois dans l’historique de la personne qui t’appelle.",
     "avatarPick": "Ou choisis une photo de voiture",
     "avatarUpload": "Ma photo",
-    "avatarClear": "Retirer l’avatar",
-    "avatarSet": "Comme avatar",
-    "avatarOn": "✓ Avatar, retirer",
-    "avatarInfo": "Ton avatar est visible pour les autres utilisateurs. Choisis de préférence une photo sans plaque d’immatriculation."
+    "avatarClear": "Retirer la photo",
+    "avatarButton": "Changer la photo de profil",
+    "avatarPhoto": "Photo de voiture {n}",
+    "avatarClose": "Fermer",
+    "avatarInfo": "Ta photo de profil est visible pour les autres utilisateurs. Choisis de préférence une photo sans plaque d’immatriculation."
   },
   "leaderboard": {
     "always": "Toujours",

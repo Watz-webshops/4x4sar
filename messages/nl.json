@@ -323,10 +323,11 @@
     "sharePhoneInfo": "Alleen de avonturier en de toegewezen Hero zien elkaars nummer, zolang de oproep loopt. Wie je belt, houdt je nummer wel in de belgeschiedenis.",
     "avatarPick": "Of kies een wagenfoto",
     "avatarUpload": "Eigen foto",
-    "avatarClear": "Avatar wissen",
-    "avatarSet": "Als avatar",
-    "avatarOn": "✓ Avatar, wis",
-    "avatarInfo": "Je avatar is zichtbaar voor andere gebruikers. Kies liefst een foto zonder nummerplaat."
+    "avatarClear": "Profielfoto wissen",
+    "avatarButton": "Profielfoto wijzigen",
+    "avatarPhoto": "Wagenfoto {n}",
+    "avatarClose": "Sluiten",
+    "avatarInfo": "Je profielfoto is zichtbaar voor andere gebruikers. Kies liefst een foto zonder nummerplaat."
   },
   "leaderboard": {
     "always": "Altijd",

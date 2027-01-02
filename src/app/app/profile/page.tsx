@@ -3,15 +3,13 @@ import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { requireSession } from '@/lib/session';
 import { MAX_VEHICLE_PHOTOS } from '@/lib/vehicle-photos';
-import { addVehicle, addVehiclePhotos, deleteVehicle, deleteVehiclePhoto, toggleAvatar, saveHeroProfile, saveProfile } from '@/app/profile-actions';
+import { addVehicle, addVehiclePhotos, deleteVehicle, deleteVehiclePhoto, saveHeroProfile, saveProfile } from '@/app/profile-actions';
 import { sendPhoneCode, verifyPhoneCode } from '@/app/auth-actions';
 import { deleteAccount } from '@/app/gdpr-actions';
 import { AVAILABILITY_LABELS, EQUIPMENT_LABELS, EXPERIENCE_LABELS, RADIUS_OPTIONS } from '@/lib/labels';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import PhotoInput from '@/components/PhotoInput';
 import HomeLocation from '@/components/HomeLocation';
-import Avatar from '@/components/Avatar';
-import AvatarUpload from '@/components/AvatarUpload';
 import LevelCard from '@/components/LevelCard';
 import { loadHeroStats } from '@/lib/gamification-data';
 
@@ -30,14 +28,6 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
   return (
     <div className="space-y-6">
       <LanguageSwitcher back="/app/profile" />
-      <div className="flex items-center gap-3">
-        <Avatar file={u.avatarFile} name={u.nickname ?? u.name} className="h-16 w-16 text-2xl" />
-        <div className="min-w-0">
-          <p className="truncate text-xl font-extrabold">{u.nickname ?? u.name}</p>
-          <AvatarUpload hasAvatar={!!u.avatarFile} />
-          <a href="#vehicles" className="inline-flex min-h-11 items-center text-sm underline">{t('profile.avatarPick')}</a>
-        </div>
-      </div>
       {s.roles.includes('hero') && <LevelCard stats={await loadHeroStats(s.user.id)} name={s.user.name} />}
       {photosMsg === 'type' && <p className="rounded bg-amber-50 p-2 text-sm">{t('profile.photosType')}</p>}
       {photosMsg === 'rate' && <p className="rounded bg-amber-50 p-2 text-sm">{t('profile.photosRate')}</p>}
@@ -102,14 +92,12 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
                       <input type="hidden" name="vehicleId" value={v.id} />
                       <input type="hidden" name="file" value={x.file} />
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/api/photo/${x.file}`} alt={`${v.brand} ${v.model}`} className={`h-20 w-24 rounded object-cover ${u.avatarFile === x.file ? 'ring-4 ring-trail-500' : ''}`} />
-                      <button formAction={toggleAvatar} aria-pressed={u.avatarFile === x.file} className="min-h-11 w-24 text-xs underline">{t(u.avatarFile === x.file ? 'profile.avatarOn' : 'profile.avatarSet')}</button>
+                      <img src={`/api/photo/${x.file}`} alt={`${v.brand} ${v.model}`} className="h-16 w-20 rounded object-cover" />
                       <button aria-label={t('profile.removePhoto')} className="absolute -right-2 -top-2 h-7 w-7 rounded-full bg-slate-800 text-xs text-white">✕</button>
                     </form>
                   ))}
                 </div>
               )}
-              {ph.length > 0 && <p className="text-xs text-slate-600">{t('profile.avatarInfo')}</p>}
               <p className="text-xs text-slate-500">{t('profile.photoCount', { n: ph.length, max: MAX_VEHICLE_PHOTOS })}</p>
               {ph.length < MAX_VEHICLE_PHOTOS && (
                 <form action={addVehiclePhotos} className="flex items-center gap-2">

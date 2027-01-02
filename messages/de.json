@@ -323,10 +323,11 @@
     "sharePhoneInfo": "Nur Abenteurer und zugewiesener Hero sehen die Nummer des anderen, solange der Hilferuf läuft. Wer dich anruft, behält deine Nummer aber in der Anrufliste.",
     "avatarPick": "Oder wähle ein Fahrzeugfoto",
     "avatarUpload": "Eigenes Foto",
-    "avatarClear": "Avatar entfernen",
-    "avatarSet": "Als Avatar",
-    "avatarOn": "✓ Avatar, entfernen",
-    "avatarInfo": "Dein Avatar ist für andere Nutzer sichtbar. Wähle am besten ein Foto ohne Kennzeichen."
+    "avatarClear": "Profilfoto entfernen",
+    "avatarButton": "Profilfoto ändern",
+    "avatarPhoto": "Fahrzeugfoto {n}",
+    "avatarClose": "Schließen",
+    "avatarInfo": "Dein Profilfoto ist für andere Nutzer sichtbar. Wähle am besten ein Foto ohne Kennzeichen."
   },
   "leaderboard": {
     "always": "Immer",
